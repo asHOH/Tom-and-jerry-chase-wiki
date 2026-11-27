@@ -35,7 +35,7 @@ describe('getOnThisDayEvents', () => {
     expect(entries.others.map((entry) => entry.description)).toEqual(['甲', '丙', '测试期间']);
   });
 
-  it('keeps milestone spans above ordinary point-in-time events', () => {
+  it('ranks the exact-date event above a milestone span', () => {
     const events = [
       createEvent({ year: 2018, description: '单日事件' }),
       createEvent({ year: 2019, date: '5.1-5.20', description: '里程碑测试', milestone: '里程碑' }),
@@ -43,8 +43,8 @@ describe('getOnThisDayEvents', () => {
 
     const entries = getOnThisDayEvents(events, new Date(2026, 4, 13));
 
-    expect(entries.topTier.map((entry) => entry.description)).toEqual(['里程碑测试']);
-    expect(entries.others.map((entry) => entry.description)).toEqual(['单日事件']);
+    expect(entries.topTier.map((entry) => entry.description)).toEqual(['单日事件']);
+    expect(entries.others.map((entry) => entry.description)).toEqual(['里程碑测试']);
   });
 
   it('returns the same groups regardless of input order', () => {
