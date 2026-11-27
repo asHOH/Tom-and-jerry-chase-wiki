@@ -38,7 +38,10 @@ function ActiveDialog({ request }: { request: DialogRequest }) {
           finishDialog(request, request.kind === 'prompt' ? value : true);
         }}
       >
-        <p id={descriptionId} className='whitespace-pre-wrap text-gray-900 dark:text-slate-100'>
+        <p
+          id={descriptionId}
+          className='break-words whitespace-pre-wrap text-gray-900 dark:text-slate-100'
+        >
           {request.message}
         </p>
         {request.kind === 'prompt' &&
