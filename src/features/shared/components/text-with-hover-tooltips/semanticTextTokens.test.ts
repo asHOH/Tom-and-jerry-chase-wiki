@@ -42,6 +42,47 @@ describe('buildSemanticTextTokens', () => {
     ]);
   });
 
+  it.each([
+    ['{推速}+2.5%/秒；{移速}×1.1', '2.5%/秒'],
+    ['额外固定增加7%/s推速。', '7%/s'],
+    ['推奶酪速度固定提升5.75%/秒。', '5.75%/秒'],
+    ['{移速}×1.1；{推速}+3.0%/秒', '3.0%/秒'],
+  ])('recognizes cheese pushing rates in their full clause: %s', (text, rate) => {
+    expect(
+      buildSemanticTextTokens(text, true).filter((token) => token.type === 'unitQuantity')
+    ).toEqual([
+      {
+        type: 'unitQuantity',
+        kind: 'cheesePushSpeed',
+        text: rate,
+        sourceIndex: text.indexOf(rate),
+      },
+    ]);
+  });
+
+  it.each([
+    '电量以0.5%/秒的速度下降',
+    '怜悯值原有增长速度为1.5%/s',
+    '推速增加20%，电量以0.5%/秒的速度下降',
+    '电量以0.5%/秒的速度下降；推速增加20%',
+    '推速单位换算：1点=5%/秒',
+    '推速单位换算：5%/秒＝1点',
+  ])('does not classify resource rates or unit definitions as pushing rates: %s', (text) => {
+    expect(
+      buildSemanticTextTokens(text, true).filter((token) => token.type === 'unitQuantity')
+    ).toEqual([]);
+  });
+
+  it('preserves movement and pushing quantities in one description', () => {
+    const quantities = buildSemanticTextTokens('移速790单位长/s，{推速}+2.5%/秒', true).filter(
+      (token) => token.type === 'unitQuantity'
+    );
+    expect(quantities.map(({ text, kind }) => ({ text, kind }))).toEqual([
+      { text: '790单位长/s', kind: 'length' },
+      { text: '2.5%/秒', kind: 'cheesePushSpeed' },
+    ]);
+  });
+
   it('tokenizes bare per-second rates', () => {
     expect(compactTokens('以100/s的速度飞行，上限2000/s', true)).toEqual([
       { type: 'text', text: '以' },

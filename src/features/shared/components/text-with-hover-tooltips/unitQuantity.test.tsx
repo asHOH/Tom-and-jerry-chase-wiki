@@ -10,4 +10,13 @@ describe('UnitQuantity', () => {
     expect(link).toHaveAttribute('href', '/mechanics/move');
     expect(link).toHaveClass('text-blue-500', 'underline', 'dark:text-sky-300');
   });
+
+  it('links cheese pushing rates to their unit definition', () => {
+    render(<UnitQuantity text='2.5%/秒' kind='cheesePushSpeed' />);
+
+    expect(screen.getByRole('link', { name: '2.5%/秒' })).toHaveAttribute(
+      'href',
+      '/mechanics/object'
+    );
+  });
 });

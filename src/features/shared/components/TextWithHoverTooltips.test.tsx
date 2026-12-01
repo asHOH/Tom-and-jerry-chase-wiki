@@ -120,6 +120,44 @@ describe('TextWithHoverTooltips', () => {
     );
   });
 
+  it.each(['{推速}+2.5%/秒', '额外固定增加2.5%/秒推速'])(
+    'renders pushing rates with their own conversion and mechanics link: %s',
+    (text) => {
+      render(<TextWithHoverTooltips text={text} />);
+
+      const rate = screen.getByRole('link', { name: '2.5%/秒' });
+      expect(rate).toHaveAttribute('href', '/mechanics/object');
+      expect(rate.closest('[data-tooltip]')).toHaveAttribute(
+        'data-tooltip',
+        expect.stringContaining('1点=5%/秒')
+      );
+      expect(rate.closest('[data-tooltip]')).not.toHaveAttribute(
+        'data-tooltip',
+        expect.stringContaining('单位长')
+      );
+    }
+  );
+
+  it('does not explain the English seconds abbreviation for a Chinese movement rate', () => {
+    render(<TextWithHoverTooltips text='移速790单位长/秒' />);
+
+    expect(screen.getByText('790单位长/秒').closest('[data-tooltip]')).not.toHaveAttribute(
+      'data-tooltip',
+      expect.stringContaining('“/s”表示每秒')
+    );
+  });
+
+  it('keeps existing manual pushing tooltips without nesting unit links', () => {
+    const { container } = render(
+      <TextWithHoverTooltips text='[推速固定提高3%/秒](固定值加成，推速提高3%/秒)' />
+    );
+
+    expect(container.querySelector('[data-tooltip="固定值加成，推速提高3%/秒"]')).toHaveTextContent(
+      '推速固定提高3%/秒'
+    );
+    expect(container.querySelector('a[href="/mechanics/object"]')).not.toBeInTheDocument();
+  });
+
   it('does not link low-value resource rates to movement mechanics', () => {
     const { container } = render(<TextWithHoverTooltips text='Hp恢复速度提升1.5/秒' />);
 

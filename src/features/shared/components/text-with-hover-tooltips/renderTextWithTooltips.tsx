@@ -59,7 +59,13 @@ export const renderTextWithTooltips = (
     }
 
     if (token.type === 'unitQuantity') {
-      parts.push(<UnitQuantity key={`unit-${index}-${token.sourceIndex}`} text={token.text} />);
+      parts.push(
+        <UnitQuantity
+          key={`unit-${index}-${token.sourceIndex}`}
+          text={token.text}
+          kind={token.kind}
+        />
+      );
       continue;
     }
 
