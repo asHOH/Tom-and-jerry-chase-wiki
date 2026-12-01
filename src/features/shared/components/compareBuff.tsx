@@ -10,7 +10,9 @@
 // 常量
 // ============================================================
 
-const CONNECTOR_REGEX = /^(也|且|并|或|但|同时|而且|以及|另外)(.*)$/;
+// Only these recurring boilerplate prefixes are interchangeable with their bare clauses.
+const BOILERPLATE_CONNECTOR_REGEX =
+  /^(?:也(?=可被\[强制移除\]\()|且(?=不会被\[强制移除\]\(|播放.+音效$))/;
 
 const GROUP_FIELD_REGEX = /^隶属于?分组(\d+(?:\s*[,，、]\s*\d+)*)$/;
 
@@ -212,10 +214,8 @@ function splitTopLevel(text: string, separators: string[]): string[] {
   return result;
 }
 
-function stripConnector(text: string): { text: string; connector: string } {
-  const m = text.match(CONNECTOR_REGEX);
-  if (m) return { text: (m[2] ?? '').trim(), connector: m[1] ?? '' };
-  return { text, connector: '' };
+function normalizeBoilerplateConnector(text: string): string {
+  return text.replace(BOILERPLATE_CONNECTOR_REGEX, '');
 }
 
 // ============================================================
@@ -484,7 +484,7 @@ function classifyField(text: string): Unit {
   }
 
   const ic = classifyImmuneClear(trimmed);
-  if (ic) {
+  if (ic && ic.items.expanded.length > 0) {
     return { raw: trimmed, text: trimmed, kind: 'immuneClear', ic };
   }
 
@@ -510,7 +510,7 @@ function splitToUnits(body: string): Unit[] {
     // 按 ， 拆分
     const subs = splitTopLevel(field, ['，']);
     for (const sub of subs) {
-      const { text } = stripConnector(sub);
+      const text = normalizeBoilerplateConnector(sub);
       const classified = classifyField(text);
       classified.raw = sub;
       units.push(classified);
@@ -562,12 +562,11 @@ function computeDiffNames(
   for (const e of expList) {
     const raw = rawMap.get(e) ?? e;
     if (processedRaw.has(raw)) continue;
-    processedRaw.add(raw);
-
     const variants = expandVariantName(raw);
     const allInSet = variants.every((v) => expSet.has(v));
     if (allInSet && variants.length > 1) {
       // 整组合并名都在集合中 → 保留合并名
+      processedRaw.add(raw);
       result.push(raw);
     } else {
       // 部分在集合中 → 拆开输出
@@ -907,10 +906,15 @@ function getICLabel(key: string): string {
 // 主入口
 // ============================================================
 
-export function compareBuffDescriptions(desc1: string, desc2: string, name2: string): string {
+/** Returns a diff, '' for equivalent clauses, or null when comparison is inconclusive. */
+export function compareBuffDescriptions(
+  desc1: string,
+  desc2: string,
+  name2: string
+): string | null {
   const p1 = parseDescription(desc1);
   const p2 = parseDescription(desc2);
-  if (!p1 || !p2) return '';
+  if (!p1 || !p2) return null;
 
   const units1 = splitToUnits(p1.body);
   const units2 = splitToUnits(p2.body);
@@ -971,7 +975,13 @@ export function compareBuffDescriptions(desc1: string, desc2: string, name2: str
   }
 
   const processedContent = result.join('；');
-  if (!processedContent) return '';
+  if (!processedContent) {
+    // An empty semantic diff alone does not establish equivalence: specialized
+    // parsers may not represent every word. Retain full text in that case.
+    const clauses1 = units1.map((unit) => unit.text).sort();
+    const clauses2 = units2.map((unit) => unit.text).sort();
+    return arraysEqual(clauses1, clauses2) ? '' : null;
+  }
 
   return `${p1.nameDisplay}：相比“${name2}”：${processedContent}。`;
 }

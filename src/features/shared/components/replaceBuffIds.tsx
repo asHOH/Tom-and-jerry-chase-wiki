@@ -27,10 +27,11 @@ export function replaceBuffIds(text: string): string {
 
     const name2 = extractFirstQuotedContent(desc2);
     if (!name2) {
-      return desc2;
+      return desc1;
     }
 
     const diff = compareBuffDescriptions(desc1, desc2, name2);
+    if (diff === null) return desc1;
     if (diff) {
       return diff;
     } else {

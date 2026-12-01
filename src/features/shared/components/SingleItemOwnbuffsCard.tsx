@@ -215,10 +215,11 @@ function addBuffGroupTooltips(description: string, membersByGroup: BuffGroupMemb
  * 生成「curr 相对 reference」的比对展示文本。
  * 若两者内容等价，退化为「与 X 效果相同」的短提示。
  */
-function buildCompareText(curr: BuffEntry, reference: BuffEntry): string {
+function buildCompareText(curr: BuffEntry, reference: BuffEntry): string | null {
   const currName = extractFullName(curr.description);
   const refName = extractFullName(reference.description);
   const diff = compareBuffDescriptions(curr.description, reference.description, refName);
+  if (diff === null) return null;
   if (diff) return diff;
   return `“${currName}”：与“${refName}”效果相同。`;
 }
@@ -251,7 +252,7 @@ function buildGroupDisplay(group: BuffEntry[]): BuffEntry[] {
     for (let k = 1; k <= maxLookback; k++) {
       const reference = group[i - k]!;
       const candidate = buildCompareText(curr, reference);
-      if (effectiveLength(candidate) <= maxLen) {
+      if (candidate !== null && effectiveLength(candidate) <= maxLen) {
         chosen = candidate;
         referenceId = reference.id;
         break;
