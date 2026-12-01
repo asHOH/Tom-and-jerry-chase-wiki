@@ -95,6 +95,7 @@ npm() {
       ;;
     'run build')
       assert_live_files || return 90
+      [ "$GAME_DATA_BASELINE_DIR" = "$(cat "$TEST_ROOT/active")" ] || return 91
       [ "$NEXT_CPU_COUNT" = 1 ] && [ "$SKIP_BUILD_CHECKS" = true ] || return 91
       echo build >> "$TEST_ROOT/events"
       mkdir -p .next/cache

@@ -6,6 +6,7 @@ import nextEnv from '@next/env';
 import { createClient } from '@supabase/supabase-js';
 import { createJiti } from 'jiti';
 
+import { checkBaselineActionOverlap } from './lib/check-baseline-action-overlap.mjs';
 import { BuildOutputError, runBuildOutput } from './lib/run-build-output.mjs';
 
 const { loadEnvConfig } = nextEnv;
@@ -43,6 +44,7 @@ const { queryApprovedPublicActionSource } = jiti('../src/lib/gameData/publicActi
 const { readApprovedReplayEpoch } = jiti('../src/lib/gameData/approvedReplayEpoch.ts');
 const { querySyncedHistorySource } = jiti('../src/lib/gameData/syncedHistorySourceQuery.ts');
 const { fetchWithRetry } = jiti('../src/lib/supabase/fetch-retry.ts');
+const { findBaselineActionOverlaps } = jiti('../src/lib/gameData/baselineActionOverlap.ts');
 
 const outputScript = process.argv[2];
 if (!['build:output', 'build:output:debug', 'build:output:skip-images'].includes(outputScript)) {
@@ -119,6 +121,14 @@ await runBuildAttemptCoordinator({
   runOutputPipeline: async (_attempt, artifactPath) => {
     const artifact = await readBuildGameDataArtifactFile(artifactPath, deploymentIdentity);
     const approvedActions = parseApprovedActionArtifactPayload(artifact.approvedActions);
+    if (!deliberatelyDisabled) {
+      checkBaselineActionOverlap({
+        baselineDirectory: process.env.GAME_DATA_BASELINE_DIR?.trim(),
+        candidateDirectory: projectRoot,
+        snapshot: approvedActions.snapshot,
+        findOverlaps: findBaselineActionOverlaps,
+      });
+    }
     await runBuildOutput(outputScript, {
       cwd: projectRoot,
       env: {

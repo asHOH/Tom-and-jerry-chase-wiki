@@ -755,7 +755,8 @@ if [ "${#BUILD_REASONS[@]}" -gt 0 ]; then
 
   # Keep build-only limits out of the serving process and any rollback process.
   if NODE_OPTIONS="--max-old-space-size=$NODE_MEMORY_LIMIT" NEXT_CPU_COUNT=1 \
-    UV_THREADPOOL_SIZE=1 SKIP_BUILD_CHECKS=true NEXT_TELEMETRY_DISABLED=1 npm run build; then
+    UV_THREADPOOL_SIZE=1 SKIP_BUILD_CHECKS=true NEXT_TELEMETRY_DISABLED=1 \
+    GAME_DATA_BASELINE_DIR="$ACTIVE_RELEASE" npm run build; then
     if ! build_output_is_valid; then
       echo "Fatal: build completed but .next output is missing required production files."
       exit 1
