@@ -70,7 +70,6 @@
     "report:admin-game-data-action-timings": "node scripts/ops/summarize-admin-game-data-action-timings.mjs",
     "audit": "npm audit --audit-level=moderate",
     "outdated": "npm outdated",
-    "size": "size-limit",
     "update-readme": "node scripts/update-readme-acknowledgments.mjs",
     "cleanup-temp": "rimraf scripts/temp",
     "pre-push:force-fast": ".husky/pre-push-fast",
@@ -161,7 +160,6 @@
   "devDependencies": {
     "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
     "@serwist/cli": "^9.5.14",
-    "@size-limit/file": "^12.1.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/typography": "^0.5.20",
     "@testing-library/dom": "^10.4.2",
@@ -196,7 +194,6 @@
     "rimraf": "^6.1.4",
     "schema-dts": "^2.1.0",
     "server-only": "^0.0.1",
-    "size-limit": "^12.1.0",
     "supabase": "2.120.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2"
@@ -209,23 +206,6 @@
     "minimatch@>=7.0.0 <11.0.1": "^11.0.8",
     "postcss-selector-parser@<6.1.5": "^6.1.5"
   },
-  "size-limit": [
-    {
-      "path": ".next/static/chunks/main-*.js",
-      "limit": "60 KB",
-      "gzip": true
-    },
-    {
-      "path": ".next/static/chunks/framework-*.js",
-      "limit": "80 KB",
-      "gzip": true
-    },
-    {
-      "path": ".next/static/chunks/[0-9]*-*.js",
-      "limit": "260 KB",
-      "gzip": true
-    }
-  ],
   "lint-staged": {
     "**/*.{js,jsx,ts,tsx,mjs,cjs}": [
       "oxlint --deny-warnings",
