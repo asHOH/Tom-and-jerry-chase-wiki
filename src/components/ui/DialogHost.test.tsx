@@ -12,10 +12,12 @@ it('queues confirmation and prompt requests and preserves their distinct results
     prompt = promptDialog('请输入理由', '默认理由');
   });
   expect(screen.getByRole('alertdialog')).toHaveTextContent('确定删除？');
+  expect(screen.getByRole('alertdialog')).toHaveClass('p-6');
   expect(screen.queryByLabelText('请输入理由')).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: '取消' }));
   await expect(confirmation).resolves.toBe(false);
   const input = screen.getByLabelText('请输入理由');
+  expect(screen.getByRole('dialog')).toHaveClass('p-6');
   expect(input).toHaveValue('默认理由');
   fireEvent.change(input, { target: { value: '新的理由' } });
   fireEvent.click(screen.getByRole('button', { name: '确定' }));
@@ -46,6 +48,7 @@ it('keeps an acknowledgement open until the user accepts or presses Escape', asy
   });
   expect(acknowledged).toBe(false);
   const panel = screen.getByRole('alertdialog');
+  expect(panel).toHaveClass('p-6');
   fireEvent.mouseDown(panel.previousElementSibling!);
   expect(screen.getByRole('alertdialog')).toBeInTheDocument();
   await act(async () => {

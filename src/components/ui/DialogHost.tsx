@@ -28,6 +28,7 @@ function ActiveDialog({ request }: { request: DialogRequest }) {
       ariaLabel={request.kind === 'prompt' ? '输入' : '提示'}
       ariaDescribedBy={descriptionId}
       size='sm'
+      panelClassName='p-6'
       closeOnOutsideClick={request.kind !== 'alert'}
     >
       <form
