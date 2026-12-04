@@ -152,40 +152,47 @@ export function CharacterSlotsSelector({
     <>
       <div className='mb-12 flex flex-wrap justify-center gap-4 dark:text-slate-200'>
         {selectedIds.map((id, index) => (
-          <div
-            key={index}
-            onClick={() => handleSlotClick(index)}
-            className={cn(
-              'relative flex h-24 w-24 cursor-pointer items-center justify-center rounded-xl border-2 border-dashed transition-all duration-200 hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20',
-              id
-                ? 'border-solid border-blue-500 bg-blue-50 dark:bg-blue-900/20'
-                : 'border-gray-300 dark:border-gray-600'
-            )}
-          >
-            {id ? (
-              <>
-                <Image
-                  src={getCharacterImageUrl(id)}
-                  alt={id}
-                  width={80}
-                  height={80}
-                  className='h-20 w-20 object-contain'
-                />
-                <Button
-                  variant='unstyled'
-                  onClick={(e) => handleRemove(e, index)}
-                  className='absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-white shadow-sm hover:bg-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400/60 dark:bg-red-600 dark:hover:bg-red-500 dark:focus-visible:ring-red-300/70'
-                  aria-label='移除已选择角色'
-                  type='button'
-                >
-                  <TrashIcon className='h-3 w-3' />
-                </Button>
-                <div className='absolute right-0 bottom-1 left-0 truncate px-1 text-center text-xs font-medium text-gray-700 dark:text-gray-300'>
-                  {id}
-                </div>
-              </>
-            ) : (
-              <PlusIcon className='h-8 w-8 text-gray-400' />
+          <div key={index} className='relative h-24 w-24'>
+            <Button
+              variant='unstyled'
+              onClick={() => handleSlotClick(index)}
+              aria-label={`选择第 ${index + 1} 个角色${id ? `，当前为${id}` : ''}`}
+              aria-haspopup='dialog'
+              aria-expanded={isSelectorOpen && activeSlotIndex === index}
+              className={cn(
+                'focus-visible:outline-focus relative flex h-full w-full cursor-pointer items-center justify-center rounded-xl border-2 border-dashed transition-all duration-200 hover:border-blue-500 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none dark:hover:bg-blue-900/20',
+                id
+                  ? 'border-solid border-blue-500 bg-blue-50 dark:bg-blue-900/20'
+                  : 'border-gray-300 dark:border-gray-600'
+              )}
+            >
+              {id ? (
+                <>
+                  <Image
+                    src={getCharacterImageUrl(id)}
+                    alt=''
+                    width={80}
+                    height={80}
+                    className='h-20 w-20 object-contain'
+                  />
+                  <span className='absolute right-0 bottom-1 left-0 truncate px-1 text-center text-xs font-medium text-gray-700 dark:text-gray-300'>
+                    {id}
+                  </span>
+                </>
+              ) : (
+                <PlusIcon className='h-8 w-8 text-gray-400' aria-hidden='true' />
+              )}
+            </Button>
+            {id && (
+              <Button
+                variant='unstyled'
+                onClick={(e) => handleRemove(e, index)}
+                className='absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-white shadow-sm hover:bg-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400/60 dark:bg-red-600 dark:hover:bg-red-500 dark:focus-visible:ring-red-300/70'
+                aria-label='移除已选择角色'
+                type='button'
+              >
+                <TrashIcon className='h-3 w-3' />
+              </Button>
             )}
           </div>
         ))}

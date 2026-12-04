@@ -1,5 +1,5 @@
 import { createElement, type ImgHTMLAttributes } from 'react';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 import { maps } from '@/data/static';
 
@@ -38,7 +38,7 @@ jest.mock('@/components/Image', () => ({
   }) => createElement('img', props),
 }));
 
-it('names both map previews and supports opening and closing with the keyboard', () => {
+it('locks scrolling, moves focus into the preview, and restores focus on dismissal', async () => {
   const map = { ...Object.values(maps)[0]!, name: '测试地图', mapImageUrl: '/preview.png' };
   render(<MapDetails map={map} fixtureNames={[]} modeNames={[]} charactersData={{}} />);
 
@@ -48,19 +48,27 @@ it('names both map previews and supports opening and closing with the keyboard',
   );
   const preview = screen.getByRole('button', { name: /点击放大/ });
   expect(preview).toHaveProperty('tabIndex', 0);
+  preview.focus();
   fireEvent.keyDown(preview, { key: 'Enter' });
 
   const dialog = screen.getByRole('dialog', { name: '全屏图片预览' });
+  expect(document.body.style.overflow).toBe('hidden');
+  await waitFor(() => expect(dialog).toHaveFocus());
   expect(within(dialog).getByRole('img', { name: '测试地图地图预览' })).toHaveAttribute(
     'src',
     '/preview.png'
   );
+  fireEvent.mouseDown(dialog.previousElementSibling!);
+  expect(dialog).toBeInTheDocument();
   fireEvent.keyDown(document, { key: 'Escape' });
-  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  expect(document.body.style.overflow).toBe('');
+  expect(preview).toHaveFocus();
 
   fireEvent.click(preview);
   fireEvent.click(screen.getByRole('button', { name: '关闭全屏预览' }));
-  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  expect(preview).toHaveFocus();
 });
 
 it('links to the interactive map with its scene-site thumbnail', () => {

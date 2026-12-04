@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import type { MapModeRelationCharacterLookup } from '@/lib/gameData/published/clientProjections';
 import { useEditableDomain, useEditableEntity } from '@/hooks/useEditableGameData';
@@ -17,6 +17,7 @@ import DetailReverseCard from '@/features/shared/detail-view/DetailReverseCard';
 import DetailShell, { DetailSection } from '@/features/shared/detail-view/DetailShell';
 import DetailTextSection from '@/features/shared/detail-view/DetailTextSection';
 import DetailTraitsCard from '@/features/shared/detail-view/DetailTraitsCard';
+import { BaseDialog } from '@/components/ui/BaseDialog';
 import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
 import { editable } from '@/components/ui/editable';
@@ -49,7 +50,6 @@ export default function MapDetailClient({
   const [imageAspectRatio, setImageAspectRatio] = useState<number | null>(null);
   const [isImageLoaded, setIsImageLoaded] = useState(false);
   const imageRef = useRef<HTMLDivElement>(null);
-  const modalBackgroundRef = useRef<HTMLDivElement>(null);
   const isMobile = useMobile();
 
   useSpecifyTypeKeyboardNavigation(effectiveMap.name, 'map');
@@ -79,21 +79,6 @@ export default function MapDetailClient({
   const handleImageClick = () => {
     setIsFullScreen(true);
   };
-
-  // 处理键盘事件
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isFullScreen) {
-        setIsFullScreen(false);
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isFullScreen]);
 
   if (!effectiveMap) return null;
 
@@ -273,74 +258,61 @@ export default function MapDetailClient({
       />
 
       {/* 全屏模态框 - 仅保留关闭按钮和ESC键关闭 */}
-      {isFullScreen && (
-        <div
-          ref={modalBackgroundRef}
-          className='fixed inset-0 z-50 flex items-center justify-center'
-          role='dialog'
-          aria-modal='true'
-          aria-label='全屏图片预览'
+      <BaseDialog
+        open={isFullScreen}
+        onOpenChange={setIsFullScreen}
+        ariaLabel='全屏图片预览'
+        fullScreen
+        closeOnOutsideClick={false}
+        panelClassName='flex items-center justify-center overflow-hidden overscroll-contain bg-black/95'
+      >
+        {/* 关闭按钮 */}
+        <Button
+          variant='unstyled'
+          className='absolute top-4 right-4 z-60 flex items-center justify-center rounded-full bg-black/60 text-2xl text-white hover:bg-black/80'
           style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.95)',
-            WebkitOverflowScrolling: 'touch',
-            overscrollBehavior: 'contain',
-            pointerEvents: 'auto',
-            zIndex: 50,
+            width: isMobile ? '50px' : '48px',
+            height: isMobile ? '50px' : '48px',
+            minWidth: '48px',
+            minHeight: '48px',
+          }}
+          onClick={() => setIsFullScreen(false)}
+          aria-label='关闭全屏预览'
+        >
+          ×
+        </Button>
+
+        {/* 图片容器 */}
+        <div
+          className='relative'
+          style={{
+            width: '100%',
+            height: '100%',
+            maxWidth: isMobile ? '95vw' : '90vw',
+            maxHeight: isMobile ? '95vh' : '90vh',
+            padding: isMobile ? '10px' : '20px',
+            aspectRatio: imageAspectRatio ? `${imageAspectRatio}` : '16/9',
           }}
         >
-          {/* 关闭按钮 */}
-          <Button
-            variant='unstyled'
-            className='absolute top-4 right-4 z-60 flex items-center justify-center rounded-full bg-black/60 text-2xl text-white hover:bg-black/80'
+          <Image
+            src={effectiveMap.mapImageUrl || ''}
+            alt={`${effectiveMap.name}地图预览`}
+            fill
+            className='object-contain'
+            sizes='100vw'
+            priority
             style={{
-              width: isMobile ? '50px' : '48px',
-              height: isMobile ? '50px' : '48px',
-              minWidth: '48px',
-              minHeight: '48px',
+              WebkitTouchCallout: 'none',
+              userSelect: 'none',
             }}
-            onClick={() => setIsFullScreen(false)}
-            aria-label='关闭全屏预览'
-          >
-            ×
-          </Button>
-
-          {/* 图片容器 */}
-          <div
-            className='relative'
-            style={{
-              width: '100%',
-              height: '100%',
-              maxWidth: isMobile ? '95vw' : '90vw',
-              maxHeight: isMobile ? '95vh' : '90vh',
-              padding: isMobile ? '10px' : '20px',
-              aspectRatio: imageAspectRatio ? `${imageAspectRatio}` : '16/9',
-            }}
-          >
-            <Image
-              src={effectiveMap.mapImageUrl || ''}
-              alt={`${effectiveMap.name}地图预览`}
-              fill
-              className='object-contain'
-              sizes='100vw'
-              priority
-              style={{
-                WebkitTouchCallout: 'none',
-                userSelect: 'none',
-              }}
-            />
-          </div>
-
-          {/* 提示信息 - 仅提示关闭按钮和ESC键 */}
-          <div className='absolute bottom-4 left-1/2 z-60 -translate-x-1/2 transform rounded-full bg-black/50 px-4 py-2 text-center text-sm whitespace-nowrap text-white/80'>
-            点击关闭按钮{isMobile ? '' : '或按ESC键'}退出
-          </div>
+          />
         </div>
-      )}
+
+        {/* 提示信息 - 仅提示关闭按钮和ESC键 */}
+        <div className='absolute bottom-4 left-1/2 z-60 -translate-x-1/2 transform rounded-full bg-black/50 px-4 py-2 text-center text-sm whitespace-nowrap text-white/80'>
+          点击关闭按钮{isMobile ? '' : '或按ESC键'}退出
+        </div>
+      </BaseDialog>
     </>
   );
 }

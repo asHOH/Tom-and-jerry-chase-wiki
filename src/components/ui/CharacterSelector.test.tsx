@@ -51,7 +51,7 @@ describe('ArticleCharacterSelector', () => {
 
 describe('CharacterSlotsSelector', () => {
   it('ignores Escape but closes from its backdrop', async () => {
-    const { container } = render(
+    render(
       <CharacterSlotsSelector
         title='选择测试角色'
         characters={[{ id: '汤姆' }]}
@@ -61,9 +61,12 @@ describe('CharacterSlotsSelector', () => {
       />
     );
 
-    const emptySlot = container.querySelector<HTMLElement>('.h-24.w-24');
-    expect(emptySlot).not.toBeNull();
-    fireEvent.click(emptySlot!);
+    const emptySlot = screen.getByRole('button', { name: '选择第 1 个角色' });
+    expect(emptySlot).toHaveAttribute('type', 'button');
+    expect(emptySlot).toHaveAttribute('aria-haspopup', 'dialog');
+    emptySlot.focus();
+    fireEvent.click(emptySlot);
+    expect(emptySlot).toHaveAttribute('aria-expanded', 'true');
 
     expect(screen.getByRole('dialog', { name: '选择测试角色' })).toBeInTheDocument();
     fireEvent.keyDown(document, { key: 'Escape' });
@@ -75,5 +78,28 @@ describe('CharacterSlotsSelector', () => {
     await waitFor(() => {
       expect(screen.queryByRole('dialog', { name: '选择测试角色' })).not.toBeInTheDocument();
     });
+    expect(emptySlot).toHaveFocus();
+    expect(emptySlot).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('keeps selection and removal as separate buttons without nested controls', () => {
+    const onSelectedIdsChange = jest.fn();
+    render(
+      <CharacterSlotsSelector
+        title='选择测试角色'
+        characters={[{ id: '汤姆' }, { id: '布奇' }]}
+        selectedIds={['汤姆', null]}
+        onSelectedIdsChange={onSelectedIdsChange}
+        getCharacterImageUrl={() => '/images/test.png'}
+      />
+    );
+    const slot = screen.getByRole('button', { name: '选择第 1 个角色，当前为汤姆' });
+    expect(slot.querySelector('button')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '移除已选择角色' }));
+    expect(onSelectedIdsChange).toHaveBeenCalledWith([null, null]);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    fireEvent.click(slot);
+    fireEvent.click(screen.getByRole('button', { name: /布奇/ }));
+    expect(onSelectedIdsChange).toHaveBeenLastCalledWith(['布奇', null]);
   });
 });

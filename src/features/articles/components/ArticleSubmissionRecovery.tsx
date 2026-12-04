@@ -60,17 +60,19 @@ export default function ArticleSubmissionRecovery({
               <p>
                 请先核对贡献记录及文章历史，确认原提交失败。若原提交已成功，继续提交可能产生重复文章或版本。当前草稿会保留。
               </p>
-              <Button variant='secondary' onClick={() => setConfirmRelease(false)}>
-                继续核对
-              </Button>
-              <Button
-                onClick={() => {
-                  onRelease();
-                  setConfirmRelease(false);
-                }}
-              >
-                已确认原提交失败
-              </Button>
+              <div className='flex flex-wrap justify-end gap-3'>
+                <Button variant='secondary' onClick={() => setConfirmRelease(false)}>
+                  继续核对
+                </Button>
+                <Button
+                  onClick={() => {
+                    onRelease();
+                    setConfirmRelease(false);
+                  }}
+                >
+                  已确认原提交失败
+                </Button>
+              </div>
             </div>
           </BaseDialog>
         </>

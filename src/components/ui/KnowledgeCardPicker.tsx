@@ -91,11 +91,14 @@ const KnowledgeCardPicker: React.FC<KnowledgeCardPickerProps> = ({
             const cardIdWithRank = `${card.rank}-${card.id}`;
             const isSelected = selectedCards.includes(cardIdWithRank);
             return (
-              <Tooltip key={card.id} content={`${card.id} (${card.cost}费)`}>
-                <div
+              <Tooltip key={card.id} content={`${card.id} (${card.cost}费)`} asChild>
+                <Button
+                  variant='unstyled'
+                  aria-label={`${card.id}（${card.cost}费）`}
+                  aria-pressed={isSelected}
                   onClick={() => handleCardClick(cardIdWithRank)}
                   className={cn(
-                    'relative aspect-square w-full cursor-pointer rounded-lg border-4 transition-all duration-200',
+                    'focus-visible:ring-focus relative aspect-square w-full cursor-pointer rounded-lg border-4 transition-all duration-200 focus-visible:ring-2 focus-visible:ring-inset motion-reduce:transition-none',
                     isSelected
                       ? 'scale-105 border-blue-500 dark:border-blue-400'
                       : 'border-transparent'
@@ -103,16 +106,19 @@ const KnowledgeCardPicker: React.FC<KnowledgeCardPickerProps> = ({
                 >
                   <Image
                     src={`${imageBasePath}${cardIdWithRank}.png`}
-                    alt={cardIdWithRank}
+                    alt=''
                     fill
                     className='object-contain'
                   />
                   {isSelected && (
-                    <div className='absolute top-0 right-0 flex h-6 w-6 items-center justify-center rounded-full bg-blue-500 text-lg font-bold text-white'>
+                    <span
+                      aria-hidden='true'
+                      className='absolute top-0 right-0 flex h-6 w-6 items-center justify-center rounded-full bg-blue-500 text-lg font-bold text-white'
+                    >
                       ✓
-                    </div>
+                    </span>
                   )}
-                </div>
+                </Button>
               </Tooltip>
             );
           })}
@@ -143,7 +149,7 @@ const KnowledgeCardPicker: React.FC<KnowledgeCardPickerProps> = ({
               切换到高级编辑
             </Button>
           )}
-          <Button onClick={onClose} variant='secondary' className='mr-2 flex-1 sm:flex-none'>
+          <Button onClick={onClose} variant='secondary' className='flex-1 sm:flex-none'>
             取消
           </Button>
           <Button onClick={handleSave} disabled={isSaveBlocked} className='flex-1 sm:flex-none'>
