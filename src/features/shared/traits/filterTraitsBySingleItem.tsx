@@ -1,3 +1,4 @@
+import { getSingleItemFactionId } from '@/lib/singleItemTools';
 import traits from '@/data/traits';
 import { SingleItem, Trait } from '@/data/types';
 
@@ -39,6 +40,7 @@ export const filterTraitsBySingleItem = (
 
   const buffRelatedTraits: Trait[] = [];
   const buffItems: SingleItem[] = [];
+  const sourceFactionId = getSingleItemFactionId(singleItem);
 
   if (searchBuff) {
     searchBuffBySingleItem(singleItem).forEach((buffItem) => {
@@ -47,7 +49,12 @@ export const filterTraitsBySingleItem = (
 
       // 检索该buff相关的trait
       const buffTraits = filterTraitsBySingleItem(buffItem, 'hard', true, traitData);
-      buffRelatedTraits.push(...buffTraits);
+      // buff本身没有阵营，拆解来源时需检查原始对象的阵营。
+      buffRelatedTraits.push(
+        ...buffTraits.filter(
+          (trait) => !trait.excludeFactionId || trait.excludeFactionId !== sourceFactionId
+        )
+      );
     });
   }
 

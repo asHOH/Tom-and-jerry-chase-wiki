@@ -1,3 +1,4 @@
+import { getSingleItemFactionId } from '@/lib/singleItemTools';
 import {
   FactionId,
   SingleItem,
@@ -187,7 +188,10 @@ export const OneTraitText = (
   }
 
   // 以全部buff作为内容，继续查找
-  if (searchBuff) {
+  if (
+    searchBuff &&
+    (!trait.excludeFactionId || trait.excludeFactionId !== getSingleItemFactionId(singleItem))
+  ) {
     for (const buffItem of searchBuffBySingleItem(singleItem)) {
       const buffItemResult = getTraitTextWithSingleItem(trait, buffItem);
       if (buffItemResult !== null) {
