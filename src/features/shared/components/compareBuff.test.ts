@@ -6,21 +6,25 @@ const descriptions: Record<string, string> = buffData;
 
 describe('compareBuffDescriptions', () => {
   it.each([
-    ['82', '32', '隐身', [1, 2, 3, 5, 6, 7]],
-    ['83', '33', '隐身', [1, 2, 3, 5, 6, 7]],
-    ['125', '103', '眩晕', [7, 8, 10, 11, 12, 13]],
-  ] as const)(
-    'retains every partially removed variant in %s versus %s',
-    (current, reference, name, variants) => {
-      const diff = compareBuffDescriptions(
-        descriptions[current]!,
-        descriptions[reference]!,
-        reference
-      );
+    {
+      kind: 'clearance',
+      current: '“新”：可被[清除](会被“隐身-（4、8、9、10）”清除)。',
+      reference: '“旧”：可被[清除](会被“隐身-（1、2、3、4、5、6、7、8、9、10）”清除)。',
+      removed: ['隐身-1', '隐身-2', '隐身-3', '隐身-5', '隐身-6', '隐身-7'],
+    },
+    {
+      kind: 'immunity',
+      current: '“新”：免疫[部分状态](“踩碎片”、“眩晕-（6、14）”)。',
+      reference: '“旧”：免疫[部分状态](“踩碎片”、“眩晕-（6、7、8、10、11、12、13、14）”)。',
+      removed: ['眩晕-7', '眩晕-8', '眩晕-10', '眩晕-11', '眩晕-12', '眩晕-13'],
+    },
+  ])(
+    'reports only the partially removed variants in $kind lists',
+    ({ current, reference, removed }) => {
+      const diff = compareBuffDescriptions(current, reference, '旧');
 
-      for (const variant of variants) {
-        expect(diff).toContain(`“${name}-${variant}”`);
-      }
+      expect(diff).toContain(`删除${removed.map((variant) => `“${variant}”`).join('、')}`);
+      expect(diff?.match(/“(?:隐身|眩晕)-[^”]+”/g)).toHaveLength(removed.length);
     }
   );
 

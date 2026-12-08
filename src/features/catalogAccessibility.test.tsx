@@ -215,20 +215,21 @@ it('keeps buff groups and cards in first-seen order before ungrouped cards when 
     '状态二',
     '独立状态甲',
     '独立状态乙',
+    '属性二',
     '瞬时效果十',
     '持续效果十',
-    '属性二',
     '独立瞬时效果',
   ];
-  expect(sectionNames()).toEqual(['状态', '效果&属性']);
+  expect(sectionNames()).toEqual(['状态', '属性', '效果']);
   expect(cardNames()).toEqual(allNames);
 
   fireEvent.click(screen.getByRole('button', { name: '属性' }));
-  expect(sectionNames()).toEqual(['效果&属性']);
+  expect(sectionNames()).toEqual(['属性']);
   expect(cardNames()).toEqual(['属性二']);
 
   fireEvent.click(screen.getByRole('button', { name: '瞬时效果' }));
-  expect(cardNames()).toEqual(['瞬时效果十', '属性二', '独立瞬时效果']);
+  expect(sectionNames()).toEqual(['属性', '效果']);
+  expect(cardNames()).toEqual(['属性二', '瞬时效果十', '独立瞬时效果']);
 
   fireEvent.click(screen.getByRole('button', { name: '属性' }));
   expect(cardNames()).toEqual(['瞬时效果十', '独立瞬时效果']);
