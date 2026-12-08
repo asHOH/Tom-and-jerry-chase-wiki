@@ -141,53 +141,55 @@ export default function BuffDetailClient({ buff }: { buff: Buff }) {
           detailedValue={null}
           isDetailedView={isDetailedView}
         >
-          <div className='text-lg font-bold text-blue-600'>
-            （注意：以下只列举由“角色状态”导致的效果的来源）
+          <div className='-mt-4 space-y-2'>
+            <div className='text-lg font-bold text-blue-600'>
+              （注意：以下只列举由“角色状态”导致的效果的来源）
+            </div>
+            {sourceItems.length >= 10 ? (
+              <AccordionCard
+                items={Object.values(
+                  sourceItems.reduce(
+                    (acc, item) => {
+                      (acc[item.type] ||= []).push(item);
+                      return acc;
+                    },
+                    {} as Record<string, SingleItem[]>
+                  )
+                ).map((singleItemList, key) => ({
+                  id: String(key),
+                  title: `${SingleItemTypeChineseNameList[singleItemList[0]?.type || 'character']}(${singleItemList.length})`,
+                  children: (
+                    <ul
+                      className='mx-2 mt-2 gap-2'
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
+                      }}
+                    >
+                      {singleItemList.map((singleItem, index) => (
+                        <SingleItemButton key={index} singleItem={singleItem} />
+                      ))}
+                    </ul>
+                  ),
+                  activeColor: 'orange' as const,
+                }))}
+                size='xs'
+                defaultOpenId='0'
+              />
+            ) : (
+              <ul
+                className='w-full gap-2'
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
+                }}
+              >
+                {sourceItems.map((singleItem, key) => (
+                  <SingleItemButton key={key} singleItem={singleItem} />
+                ))}
+              </ul>
+            )}
           </div>
-          {sourceItems.length >= 10 ? (
-            <AccordionCard
-              items={Object.values(
-                sourceItems.reduce(
-                  (acc, item) => {
-                    (acc[item.type] ||= []).push(item);
-                    return acc;
-                  },
-                  {} as Record<string, SingleItem[]>
-                )
-              ).map((singleItemList, key) => ({
-                id: String(key),
-                title: `${SingleItemTypeChineseNameList[singleItemList[0]?.type || 'character']}(${singleItemList.length})`,
-                children: (
-                  <ul
-                    className='mx-2 mt-2 gap-2'
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
-                    }}
-                  >
-                    {singleItemList.map((singleItem, index) => (
-                      <SingleItemButton key={index} singleItem={singleItem} />
-                    ))}
-                  </ul>
-                ),
-                activeColor: 'orange' as const,
-              }))}
-              size='xs'
-              defaultOpenId='0'
-            />
-          ) : (
-            <ul
-              className='w-full gap-2'
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
-              }}
-            >
-              {sourceItems.map((singleItem, key) => (
-                <SingleItemButton key={key} singleItem={singleItem} />
-              ))}
-            </ul>
-          )}
         </DetailTextSection>
       ),
     });

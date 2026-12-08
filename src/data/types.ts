@@ -346,7 +346,7 @@ export type Entity = EntityDefinition & {
   entitytype: Entitytypelist | Entitytypelist[];
 };
 
-export type buffTypelist = '状态' | '瞬时效果' | '持续效果' | '属性';
+export type buffTypelist = '状态' | '类状态' | '瞬时效果' | '持续效果' | '底层效果' | '属性';
 
 export type BuffDefinition = {
   type: buffTypelist;

@@ -1,14 +1,16 @@
 import { cn, getBuffTypeColors } from '@/lib/design';
-import { Buff } from '@/data/types';
+import type { Buff, buffTypelist } from '@/data/types';
 import EntityCardFrame from '@/components/ui/EntityCardFrame';
 import Tag from '@/components/ui/Tag';
 import Image from '@/components/Image';
 
-const borderColorList = {
+const borderColorList: Record<buffTypelist, string> = {
   状态: 'border-amber-200 dark:border-amber-800',
   瞬时效果: 'border-purple-200 dark:border-purple-800',
   持续效果: 'border-blue-200 dark:border-blue-800',
+  类状态: 'border-red-200 dark:border-red-800',
   属性: 'border-red-200 dark:border-red-800',
+  底层效果: 'border-red-200 dark:border-red-800',
 };
 export default function BuffCardDisplay({ buff }: { buff: Buff }) {
   return (

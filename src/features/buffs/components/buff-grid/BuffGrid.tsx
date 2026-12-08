@@ -15,7 +15,7 @@ import FilterRow from '@/components/ui/FilterRow';
 
 import BuffCardDisplay from './BuffCardDisplay';
 
-const TYPE_OPTIONS = ['状态', '瞬时效果', '持续效果', '属性'] as const;
+const TYPE_OPTIONS = ['状态', '类状态', '瞬时效果', '持续效果', '底层效果', '属性'] as const;
 
 type BuffSectionProps = {
   title: string;
@@ -87,9 +87,9 @@ type Props = {
 
 export default function BuffClient({ description, data = buffs, publishedRevision }: Props) {
   usePublishedRevision('buffs', publishedRevision);
-  const [selectedTypes, setSelectedTypes] = useState<('状态' | '瞬时效果' | '持续效果' | '属性')[]>(
-    []
-  );
+  const [selectedTypes, setSelectedTypes] = useState<
+    ('状态' | '类状态' | '瞬时效果' | '持续效果' | '底层效果' | '属性')[]
+  >([]);
 
   const [buffsSnapshot] = useEditableDomain('buffs', data);
   const allBuffs = Object.values(buffsSnapshot as Record<string, Buff>);
@@ -98,14 +98,17 @@ export default function BuffClient({ description, data = buffs, publishedRevisio
     return selectedTypes.some((t) => buff.type === t);
   });
   const filteredBuffs = filteredAll.filter((buff) => buff.type === '状态');
-  const filteredEffects = filteredAll.filter((buff) => buff.type !== '状态');
+  const filteredAttributes = filteredAll.filter((buff) => buff.type === '属性');
+  const filteredEffects = filteredAll.filter(
+    (buff) => buff.type !== '状态' && buff.type !== '属性'
+  );
 
   return (
     <CatalogPageShell
       title='状态和效果'
       description={description ?? ''}
       filters={
-        <FilterRow<'状态' | '瞬时效果' | '持续效果' | '属性'>
+        <FilterRow<'状态' | '类状态' | '瞬时效果' | '持续效果' | '底层效果' | '属性'>
           label='类型:'
           options={TYPE_OPTIONS}
           isActive={(f) => selectedTypes.includes(f)}
@@ -132,7 +135,8 @@ export default function BuffClient({ description, data = buffs, publishedRevisio
       </div>
 
       {filteredBuffs.length > 0 && <BuffSection title='状态' buffs={filteredBuffs} />}
-      {filteredEffects.length > 0 && <BuffSection title='效果&属性' buffs={filteredEffects} />}
+      {filteredAttributes.length > 0 && <BuffSection title='属性' buffs={filteredAttributes} />}
+      {filteredEffects.length > 0 && <BuffSection title='效果' buffs={filteredEffects} />}
     </CatalogPageShell>
   );
 }

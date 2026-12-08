@@ -20,7 +20,7 @@ const cheeseStack =
   '推奶酪速度遵循以下公式：实际推速=[(基础推速×推速倍率)+推速加成值]×第五块奶酪推速。注意“第五块奶酪推速”有单独的生效条件。\n有关计量单位：游戏中的计量单位为“点”，但社区中更常用的单位为“%/秒”，其中1点=5%/秒。注意：部分奶酪的“推入所需进度”并非100%。';
 
 const commonStack =
-  '角色属性相关效果的计算均遵循以下公式：属性值=(基础属性值×属性值倍率)+属性值加成值。此外，部分高级效果可能会改变最终实际的生效数值。';
+  '属性相关效果的计算均遵循以下公式：属性值=(基础属性值×属性值倍率)+属性值加成值。此外，部分高级效果可能会改变最终实际的生效数值。';
 
 //--------------------数据区---------------------/
 const buffDefinitions: Record<string, BuffDefinition> = {
@@ -57,7 +57,7 @@ const buffDefinitions: Record<string, BuffDefinition> = {
     specialImageUrl: '/images/buffs/ic_battle_debuff_08.png',
   },
   抓起: {
-    type: '状态',
+    type: '类状态',
     class: '游戏流程',
     aliases: ['抓住', '被抓起', '被抓住'],
     description:
@@ -68,7 +68,7 @@ const buffDefinitions: Record<string, BuffDefinition> = {
     specialImageUrl: '/images/buffs/default-debuff.png',
   },
   绑上火箭: {
-    type: '状态',
+    type: '类状态',
     class: '游戏流程',
     aliases: ['被绑上火箭'],
     description:
@@ -79,7 +79,7 @@ const buffDefinitions: Record<string, BuffDefinition> = {
     specialImageUrl: '/images/buffs/default-debuff.png',
   },
   放飞: {
-    type: '状态',
+    type: '类状态',
     class: '游戏流程',
     aliases: ['被放飞'],
     description:
@@ -90,7 +90,7 @@ const buffDefinitions: Record<string, BuffDefinition> = {
     specialImageUrl: '/images/buffs/default-debuff.png',
   },
   害怕: {
-    type: '状态',
+    type: '类状态',
     class: '游戏流程',
     description:
       '使鼠角色站立时的动画由“正常站立”变为“害怕”，用于提示[同房间内](指的是同一个子房间内。有关“房间”的具体概念，可查阅本网站机制页的“地图”相关介绍)存在敌方。\n该内容并非一个“实际的状态”，但其在游戏中发挥着重要作用，因而在此处对其进行了收录。',
@@ -153,7 +153,7 @@ const buffDefinitions: Record<string, BuffDefinition> = {
     specialImageUrl: '/images/buffs/ic_battle_buff_12.png',
   },
   伤害保护: {
-    type: '状态',
+    type: '类状态',
     class: '全局',
     aliases: ['猫方伤害减少'],
     description:
@@ -199,7 +199,7 @@ const buffDefinitions: Record<string, BuffDefinition> = {
     specialImageUrl: '/images/buffs/ic_battle_buff_09.png',
   },
   操纵: {
-    type: '状态',
+    type: '类状态',
     aliases: ['操作'],
     description:
       '隐藏玩家原本的角色，并改为操作某个[具有角色特征的衍生物](特殊：蒙金奇的军团战车似乎并不具备角色特征，但能被蒙金奇操纵，具体原理待进一步探索测试)。\n$该状态下，角色与被操纵物体仍为两个独立物体$text-red-700 dark:text-red-300#——这意味着角色的属性、状态、道具、技能等内容互不相干，作用于其中一方的状态效果不会同步给另一方（若有特殊情况会单独说明）。\n\n（注：本词条原本隶属于{变身}，现已单独分离）',
@@ -207,18 +207,16 @@ const buffDefinitions: Record<string, BuffDefinition> = {
   },
   /*-------------------------效果-------------------------*/
   眩晕: {
-    type: '持续效果',
+    type: '底层效果',
     class: '底层效果',
     aliases: ['冰冻', '冰冻眩晕', '爆炸', '爆炸眩晕', '硬直', '僵直', '烫伤', '电击'],
     description:
-      '持续期间，角色无法进行绝大多数行动（包括移动、跳跃、交互、使用技能等）。\n（注1：“眩晕”在本质上更接近于一个“糅合了多个效果”的“底层效果”，但某些常见状态只有“眩晕”一个效果，因此眩晕也可以且经常被称作是一个“状态”）\n（注2：根据动画及某些附加效果的不同，“眩晕”在游戏内外实际上有多个名称和分型，但它们的本质其实相同）\n（注3：此效果属于“底层效果”，一个状态至多只会拥有一个“底层效果”）',
-    sourceDescription:
-      '眩晕效果在游戏中存在多种呈现方式，其动画呈现也多种多样。几乎所有明确出现“无法行动”的效果都与眩晕有关。',
+      '持续期间，角色无法进行绝大多数行动（包括移动、跳跃、交互、使用技能等）。\n（注1：根据动画及某些附加效果的不同，“眩晕”在游戏内外实际上有多个名称（详见本词条别名），但它们本质上相同。出于习惯，通常将不附带{掉落道具与老鼠}效果的眩晕称作“硬直”）\n（注3：此效果属于“底层效果”，一个状态至多只会拥有一个“底层效果”）\n（注4：[部分道具及技能](包括：灰花瓶、蓝花瓶、冰块、小鞭炮、鞭炮束、2级长枪（蓄满力）、沙包拳头、BOOM!!、巨大泰菲球（连撞眩晕）)造成的眩晕具有“特殊类型”，在持续时间内会免疫其它特殊类型的眩晕。该机制会用于保护角色不被过于廉价的控制道具/技能连续控制）',
     unuseImage: true,
     specialImageUrl: '/images/buffs/ic_battle_debuff_01.png',
   },
   滑行: {
-    type: '持续效果',
+    type: '底层效果',
     class: '底层效果',
     description:
       '持续期间，角色不受控制地向[指定方向](通常是根据角色面朝方向向左/向右，但百叶窗是个例外——它是“向上滑行”)移动，期间无法自主移动、跳跃，但仍可进行投掷和交互。\n（注：此效果属于“底层效果”，一个状态至多只会拥有一个“底层效果”）',
@@ -226,52 +224,52 @@ const buffDefinitions: Record<string, BuffDefinition> = {
     specialImageUrl: '/images/buffs/ic_battle_debuff_05.png',
   },
   隐身: {
-    type: '持续效果',
+    type: '底层效果',
     class: '底层效果',
     aliases: ['隐形'],
     description:
-      '持续期间，自身的[模型动画](包括身体，昵称，HP条等)在敌方视角中变为全透明，在自身及友方视角中变为半透明。\n（注1：“隐身”只会隐藏角色的模型动画，不会隐藏角色从高处落地时产生的“[脚气特效](表现为白色烟雾特效自落地点向两侧发散一小段距离，猫角色的该特效大小比鼠角色的大)”（但会使3S级皮肤带来的特殊脚气变为普通脚气））\n（注2：部分隐身会在进行交互/使用投掷物/进行投掷物瞄准时被清除，此类隐身会单独注明）\n（注3：间歇性隐身与{隐身}的作用有些类似，但它们的本质不同，因而特性也有所不同）\n（注4：此效果属于“底层效果”，一个状态至多只会拥有一个“底层效果”）',
+      '持续期间，自身的[模型动画](包括身体，昵称，HP条等)在敌方视角中变为全透明，在自身及友方视角中变为半透明。\n（注1：“隐身”只会隐藏角色的模型动画，不会隐藏角色从高处落地时产生的“[脚气特效](表现为白色烟雾特效自落地点向两侧发散一小段距离，猫角色的该特效大小比鼠角色的大)”（但会使3S级皮肤带来的特殊脚气变为普通脚气））\n（注2：部分隐身会在进行交互/使用投掷物/进行投掷物瞄准时被清除，此类隐身会单独注明）\n（注3：此效果属于“底层效果”，一个状态至多只会拥有一个“底层效果”）\n（注4：本词条与{间歇性隐身}的作用有些类似，但需注意：彼此的底层效果实际上不同）',
     unuseImage: true,
     specialImageUrl: '/images/buffs/ic_battle_buff_07.png',
   },
   失明: {
-    type: '持续效果',
+    type: '底层效果',
     class: '底层效果',
     description:
-      '持续期间，{不显示小地图}，且自身的视野受到极大幅度地限制——除以自身为中心的一小片圆形区域外，其余部分均被黑色背景所覆盖。\n（注1：现版本中所有“失明”均兼具{不显示小地图}的特点，但它们实际为两个效果且并不绑定，日后如有特例将进行单独标注）\n（注2：此效果属于“底层效果”，一个状态至多只会拥有一个“底层效果”）',
+      '持续期间，{不显示小地图}，且自身的视野受到极大幅度地限制——除以自身为中心的一小片圆形区域外，其余部分均被黑色背景所覆盖。\n（注1：现版本中所有“失明”均兼具{不显示小地图}的效果，但它们实际为不绑定的两个效果，日后如有特例将进行单独标注）\n（注2：此效果属于“底层效果”，一个状态至多只会拥有一个“底层效果”）',
     unuseImage: true,
     specialImageUrl: '/images/buffs/ic_battle_debuff_02.png',
   },
   反向: {
-    type: '持续效果',
+    type: '底层效果',
     class: '底层效果',
     description:
-      '持续期间，自身通过方向键进行左右移动时，将变为向反方向移动；[视野变得扭曲](使角色视野以波浪形和固定的频率幅度进行扭曲)。部分能够{飞行}的角色在飞行期间的左右移动会受本效果影响，但上下移动不会被反向。\n（注1：现版本中所有“反向”均兼具视野扭曲的特点，但它们实际为两个效果且并不绑定，日后如有特例将进行单独标注）\n（注2：此效果属于“底层效果”，一个状态至多只会拥有一个“底层效果”）',
+      '持续期间，自身左右方向键的效果被反转；[视野变得扭曲](使角色视野以波浪形和固定的频率幅度进行扭曲)。部分能够{飞行}的角色在飞行期间的左右移动会受本效果影响，但上下移动不会被反向。\n（注1：现版本中所有“反向”均兼具视野扭曲的特点，但它们实际为不绑定的两个效果，日后如有特例将进行单独标注）\n（注2：此效果属于“底层效果”，一个状态至多只会拥有一个“底层效果”）',
     unuseImage: true,
     specialImageUrl: '/images/buffs/ic_battle_debuff_03.png',
   },
   护盾: {
-    type: '持续效果',
+    type: '底层效果',
     class: '底层效果',
     range: [0, 'infinity'],
     description:
-      '持续期间，当角色受到[部分负面状态](包括绝大多数负面状态（即会在状态栏显示为红色图标的状态）)时，消耗一层护盾以{免疫}该状态。当护盾层数归零时，状态将提前结束。\n（注1：护盾与{无敌}本质上完全相同，仅有层数不同——后者的层数通常是999层。二者的大部分特性——例如具体能免疫哪些状态——是通用的）\n（注2：通常来说，具有“护盾”效果的状态，会同步使角色身上出现“护盾特效”，但并不绝对）\n（注3：此效果属于“底层效果”，一个状态至多只会拥有一个“底层效果”）',
+      '持续期间，角色受到隶属于{分组1}的状态时，若[该状态未被免疫](注意：绝大多数护盾状态均能免疫分组5相关状态，因此通常受到该分组内的状态并不会消耗护盾层数)，则消耗1层护盾免疫该状态。当护盾层数归零时，状态将提前结束。\n（注1：护盾与{无敌}本质上完全相同，仅有层数不同——无敌的层数极高。二者的大部分特性——例如具体能免疫哪些状态——是通用的）\n（注2：并非所有护盾都有护盾特效）\n（注3：此效果属于“底层效果”，一个状态至多只会拥有一个“底层效果”）',
     stack:
       '当具有护盾效果的状态同时具备{免疫}某种状态的效果时，免疫对应状态不会消耗护盾层数。\n各护盾及{无敌}效果互不干扰，具体生效优先级有待进一步测试。',
     unuseImage: true,
     specialImageUrl: '/images/buffs/ic_battle_buff_01.png',
   },
   无敌: {
-    type: '持续效果',
+    type: '底层效果',
     class: '底层效果',
     description:
-      '持续期间，当角色受到[部分负面状态](包括绝大多数负面状态（即会在状态栏显示为红色图标的状态）)时，{免疫}该状态。\n（注1：{护盾}与无敌本质上完全相同，仅有层数不同——后者的层数通常是999层。二者的大部分特性——例如具体能免疫哪些状态——是通用的）\n（注2：与护盾不同，仅有少部分具有“无敌”效果的状态会同步使角色身上出现“护盾特效”）\n（注3：一个状态至多只会拥有一个“底层效果”）',
+      '持续期间，角色受到隶属于{分组1}的状态时，免疫该状态。\n（注1：{护盾}与无敌本质上完全相同，仅有层数不同——无敌的层数极高。二者的大部分特性——例如具体能免疫哪些状态——是通用的）\n（注2：并非所有无敌都有护盾特效）\n（注3：一个状态至多只会拥有一个“底层效果”）',
     stack: '各{护盾}及无敌效果互不干扰，具体生效优先级有待进一步测试。',
     unuseImage: true,
     specialImageUrl: '/images/buffs/ic_battle_buff_01.png',
   },
   隐藏: {
-    type: '持续效果',
+    type: '底层效果',
     class: '底层效果',
     description:
       '持续期间，自身的[模型动画](包括身体，昵称，HP条等)暂时[消失](实际为使图层优先度降低，从而被其余物件的贴图覆盖)。\n（注：此效果属于“底层效果”，一个状态至多只会拥有一个“底层效果”）',
@@ -279,7 +277,7 @@ const buffDefinitions: Record<string, BuffDefinition> = {
     specialImageUrl: '/images/buffs/ic_battle_buff_07.png',
   },
   冲刺: {
-    type: '持续效果',
+    type: '底层效果',
     class: '底层效果',
     aliases: ['冲撞', '冲锋'],
     description:
@@ -288,15 +286,16 @@ const buffDefinitions: Record<string, BuffDefinition> = {
     specialImageUrl: '/images/buffs/default-buff.png',
   },
   吻痕: {
-    type: '持续效果',
+    type: '底层效果',
     class: '底层效果',
+    aliases: ['分组9'],
     description:
-      '持续期间，角色在移动、跳跃和搬运{奶酪}时受到伤害：\n移动期间：每秒受到15次伤害；\n进行跳跃时：受到1次伤害；\n搬运{奶酪}期间：每秒受到30次伤害。\n伤害分型均为“不受来源影响、不可致伤”。\n（注1：该效果只会由{魅惑之吻}带来的{飞吻}附加；该效果本质上与其它底层效果是平级的）\n（注2：带有“吻痕”效果的相关状态会被大多数带有伤害和（或）控制效果的状态清除，但这并非吻痕本身的效果，而是对应状态具有清除该状态的效果）\n（注3："吻痕"疑似应当具有使角色在推奶酪时也受到伤害的作用，但现版本并不会触发，这可能是bug）\n（注4：此效果属于“底层效果”，一个状态至多只会拥有一个“底层效果”）',
+      '持续期间，角色在移动、跳跃和搬运{奶酪}时受到伤害：\n移动期间：每秒受到15次伤害；\n进行跳跃时：受到1次伤害；\n搬运{奶酪}期间：每秒受到30次伤害。\n伤害分型均为“不受来源影响、不可致伤”。\n（注1：该效果只会由{魅惑之吻}带来的{飞吻}附加；该效果本质上与其它底层效果是平级的）\n（注2：带有“吻痕”效果的相关状态会被大多数带有伤害和（或）控制效果的状态清除，但这并非吻痕本身的效果，而是对应状态具有清除该状态的效果）\n（注3："吻痕"疑似应当具有使角色在推奶酪时也受到伤害的作用，但现版本并不会触发，这可能是bug）\n（注4：此效果属于“底层效果”，一个状态至多只会拥有一个“底层效果”）\n（注5：游戏中的3个吻痕相关状态均隶属于分组9，且分组9仅有上述状态）',
     unuseImage: true,
     specialImageUrl: '/images/buffs/ic_battle_debuff_08.png',
   },
   持续伤害: {
-    type: '持续效果',
+    type: '底层效果',
     class: '底层效果',
     aliases: [
       '每秒受到伤害',
@@ -313,7 +312,7 @@ const buffDefinitions: Record<string, BuffDefinition> = {
     specialImageUrl: '/images/buffs/ic_battle_debuff_05.png',
   },
   甜蜜碰撞: {
-    type: '持续效果',
+    type: '底层效果',
     class: '底层效果',
     description:
       '与雪梨之间生成连线，连线将在超过2400后断裂；自身获得永结同心状态，在失去本状态时也会失去该状态或其衍生状态；使雪梨获得额外技能[“爱心治疗”](属于额外技能；与近身治疗效果和速度相同；若被打断则进入5秒冷却；成功使用后失去此技能)；自身在{隐身}状态下将隐藏连线，若在连线期间自身获得{隐身}则雪梨也将获得相同状态。"。\n（注：此效果属于“底层效果”，一个状态至多只会拥有一个“底层效果”）',
@@ -321,24 +320,24 @@ const buffDefinitions: Record<string, BuffDefinition> = {
     specialImageUrl: '/images/buffs/default-buff.png',
   },
   间歇性受到状态: {
-    type: '持续效果',
+    type: '底层效果',
     class: '底层效果',
     aliases: ['每秒受到状态', '每隔数秒受到状态', '持续受到状态'],
     description:
-      '持续期间，角色每隔一段时间受到1次指定状态。\n（注1：间歇性隐身与{间歇性受到状态}的作用有些类似，但它们的本质不同，因而特性也有所不同）\n（注2：此效果属于“底层效果”，一个状态至多只会拥有一个“底层效果”）',
+      '持续期间，角色每隔一段时间受到1次指定状态。\n（注：此效果属于“底层效果”，一个状态至多只会拥有一个“底层效果”）',
     unuseImage: true,
     specialImageUrl: '/images/buffs/default-buff.png',
   },
   间歇性隐身: {
-    type: '持续效果',
+    type: '底层效果',
     class: '底层效果',
     description:
-      '持续期间，每隔7秒获得3.5秒的该效果：自身的[模型动画](包括身体，昵称，HP条等)在敌方视角中变为全透明，在自身及友方视角中变为半透明。\n（注1：“间歇性隐身”只会隐藏角色的模型动画，不会隐藏角色从高处落地时产生的“[脚气特效](表现为白色烟雾特效自落地点向两侧发散一小段距离，猫角色的该特效大小比鼠角色的大)”（但会使3S级皮肤带来的特殊脚气变为普通脚气））\n（注2：间歇性隐身与{隐身}或{间歇性受到状态}的作用有些类似，但它们的本质不同，因而特性也有所不同）\n（注3：此效果属于“底层效果”，一个状态至多只会拥有一个“底层效果”）',
+      '持续期间，每隔7秒获得3.5秒的该效果：自身的[模型动画](包括身体，昵称，HP条等)在敌方视角中变为全透明，在自身及友方视角中变为半透明。\n（注1：“间歇性隐身”只会隐藏角色的模型动画，不会隐藏角色从高处落地时产生的“[脚气特效](表现为白色烟雾特效自落地点向两侧发散一小段距离，猫角色的该特效大小比鼠角色的大)”（但会使3S级皮肤带来的特殊脚气变为普通脚气））\n（注2：此效果属于“底层效果”，一个状态至多只会拥有一个“底层效果”）\n（注3：本词条与{隐身}和{间歇性受到状态}的作用有些类似，但需注意：彼此的底层效果实际上不同）',
     unuseImage: true,
     specialImageUrl: '/images/buffs/ic_battle_buff_07.png',
   },
   禁疗: {
-    type: '持续效果',
+    type: '底层效果',
     class: '底层效果',
     description:
       '持续期间，角色无法以任何方式增加HP。\n（注1：某些“使敌方无法恢复HP”的效果，实际上是通过调整{恢复倍率}等相关属性来实现的，与本词条指代的“禁疗”有所不同）\n（注2：此效果属于“底层效果”，一个状态至多只会拥有一个“底层效果”）',
@@ -346,7 +345,7 @@ const buffDefinitions: Record<string, BuffDefinition> = {
     specialImageUrl: '/images/buffs/ic_battle_debuff_01.png',
   },
   特殊底层效果: {
-    type: '持续效果',
+    type: '底层效果',
     class: '底层效果',
     description:
       '{感电}、{冷却时间倍率}、{当前冷却时间倍率}、{当前冷却时间减少值}，以及{番茄}/{烂番茄}的粘滞、{桶}/{小推车}/{鱼缸}的无法左右移动、{爱心之吻}的连线、{爱心花束}/{花束}的奔赴飞行、{奇思妙想}/{蓝色卡牌}的漂浮、{天使祝福}的[祝福状态](指角色未触发复活前时头顶光环的状态)、{追风状态}的飞行、部分{变身}，本质上都是截然不同的“底层效果”，但因样例过少、效果不典型、分类易混淆等原因而未单独收录至底层效果条目下，此处对它们进行了集中收录。一个状态至多只会拥有一个“底层效果”。',
@@ -356,7 +355,6 @@ const buffDefinitions: Record<string, BuffDefinition> = {
   },
   移速: {
     type: '属性',
-    class: '移动与跳跃',
     aliases: ['移动速度'],
     range: [0, 'infinity'],
     description:
@@ -399,7 +397,6 @@ const buffDefinitions: Record<string, BuffDefinition> = {
   },
   跳跃能力: {
     type: '属性',
-    class: '移动与跳跃',
     aliases: ['跳跃速度', '跳跃高度', '跳跃力'],
     range: [0, 'infinity'],
     description:
@@ -477,7 +474,6 @@ const buffDefinitions: Record<string, BuffDefinition> = {
   },
   重力: {
     type: '属性',
-    class: '移动与跳跃',
     aliases: ['重力加速度'],
     range: [0, 'infinity'],
     description:
@@ -540,7 +536,6 @@ const buffDefinitions: Record<string, BuffDefinition> = {
   },
   攻击力: {
     type: '属性',
-    class: '伤害及伤害更改',
     range: [0, 'infinity'],
     description:
       '所有角色均有该属性，基础值因角色而异。当角色对敌方造成伤害时，将受到攻击力的影响。\n攻击力属性受{攻击力倍率}及{攻击力加成值}影响，最低为0。\n（[曾用名：攻击增伤](由于先前对游戏了解不足，本网站在过去一段时间一直将“攻击力”与真正的“攻击增伤”混淆，但前者是角色的基础属性，后者只是一个能够影响伤害的附加属性)）',
@@ -693,7 +688,6 @@ const buffDefinitions: Record<string, BuffDefinition> = {
   },
   破坏力: {
     type: '属性',
-    class: '伤害及伤害更改',
     range: [0, 'infinity'],
     description:
       '所有角色均有该属性，基础值因角色而异，其中猫角色默认为0。当角色对{墙缝}造成伤害时，将受到破坏力的影响。\n破坏力属性受{破坏力倍率}及{破坏力加成值}影响，最低为0。\n（[曾用名：破坏增伤](由于先前对游戏了解不足，本网站在过去一段时间一直使用这个名称，但它与这个属性的本质并不相称)）',
@@ -721,7 +715,6 @@ const buffDefinitions: Record<string, BuffDefinition> = {
   },
   HP上限: {
     type: '属性',
-    class: '回复',
     aliases: [
       '健康值上限',
       'Hp上限',
@@ -763,7 +756,6 @@ const buffDefinitions: Record<string, BuffDefinition> = {
   },
   恢复速度: {
     type: '属性',
-    class: '回复',
     aliases: ['恢复', 'HP恢复', 'HP恢复速度'],
     range: [0, 'infinity'],
     description:
@@ -800,7 +792,6 @@ const buffDefinitions: Record<string, BuffDefinition> = {
   },
   临时HP上限: {
     type: '属性',
-    class: '回复',
     aliases: [
       '临时健康值上限',
       '临时Hp上限',
@@ -822,7 +813,6 @@ const buffDefinitions: Record<string, BuffDefinition> = {
   },
   推速: {
     type: '属性',
-    class: '推奶酪',
     aliases: ['推奶酪速度'],
     range: [0, 'infinity'],
     description:
@@ -854,7 +844,6 @@ const buffDefinitions: Record<string, BuffDefinition> = {
   },
   攻击冷却: {
     type: '属性',
-    class: '攻击',
     aliases: ['攻击CD', '爪刀冷却', '爪刀CD'],
     range: [0, 'infinity'],
     description:
@@ -893,7 +882,6 @@ const buffDefinitions: Record<string, BuffDefinition> = {
   },
   攻击范围: {
     type: '属性',
-    class: '攻击',
     aliases: ['爪击范围', '爪刀范围'],
     range: [0, 'infinity'],
     description:
@@ -1105,7 +1093,6 @@ const buffDefinitions: Record<string, BuffDefinition> = {
   },
   视野范围: {
     type: '属性',
-    class: '视野与地图',
     aliases: ['视野范围'],
     range: [0, 'infinity'],
     description:
@@ -1213,39 +1200,6 @@ const buffDefinitions: Record<string, BuffDefinition> = {
     unuseImage: true,
     specialImageUrl: '/images/buffs/default-buff.png',
   },
-  可直接抓起: {
-    type: '持续效果',
-    aliases: ['直接抓取', '直接抓起', '可直接抓取', '可被直接抓取', '可被直接抓起'],
-    description:
-      '鼠角色持有该效果时，若被敌方猫咪用爪刀命中，对方将改为[尝试](若猫咪手中已有老鼠/猫咪正处于无法抓起老鼠的状态，则抓起将失败，反之则会成功)直接将该角色{抓起}至手中，成功抓起则不造成爪刀伤害，反之则照常造成伤害。',
-    unuseImage: true,
-    detailedDescription:
-      '鼠角色持有该效果时，若被敌方猫咪用爪刀命中，对方将改为[尝试](若猫咪手中已有老鼠/猫咪正处于无法抓起老鼠的状态，则抓起将失败，反之则会成功)直接将该角色{抓起}至手中，[猫会掉落持有的道具](除非该效果是{斗牛}或{鞭子}赋予的)，成功抓起则不造成爪刀伤害，反之则照常造成伤害。\n{泰克}也可以直接抓起持有该效果的鼠角色。',
-    specialImageUrl: '/images/buffs/default-debuff.png',
-  },
-  禁止购物: {
-    type: '持续效果',
-    aliases: [
-      '无法购物',
-      '禁止购买物品',
-      '无法购买物品',
-      '禁用商店',
-      '禁止使用商店',
-      '无法使用商店',
-    ],
-    description: '持续期间，角色无法从商店购买物品（进行中的购物进程会被打断）。',
-    sourceDescription:
-      '{眩晕}等状态自带“禁止购物”效果。此外，部分状态会特地单独附加该效果，此处对它们的相关来源进行列举。',
-    unuseImage: true,
-    specialImageUrl: '/images/buffs/default-debuff.png',
-  },
-  真视: {
-    aliases: ['透视'],
-    type: '持续效果',
-    description: '持续期间，角色能看到{隐身}或{间歇性隐身}状态下的敌方。',
-    unuseImage: true,
-    specialImageUrl: '/images/buffs/ic_battle_buff_12.png',
-  },
   清除: {
     type: '瞬时效果',
     class: '逻辑与互动',
@@ -1309,7 +1263,7 @@ const buffDefinitions: Record<string, BuffDefinition> = {
     class: '霸体',
     aliases: ['真霸体', '强霸体'],
     description:
-      '持续期间，角色免疫{虚弱}状态及{伤害}（不包括“无视护盾”的伤害）、{眩晕}、{反向}、{失明}等效果。',
+      '持续期间，角色免疫所有隶属于{分组1}的状态的效果（但仍算作受到该状态，会正常造成伤害）。该分组包含了游戏内大多数{眩晕}、{反向}、{失明}、{减速}的状态。',
     unuseImage: true,
     specialImageUrl: '/images/buffs/ic_battle_buff_01.png',
   },
@@ -1317,7 +1271,8 @@ const buffDefinitions: Record<string, BuffDefinition> = {
     type: '持续效果',
     class: '霸体',
     aliases: ['跳舞霸体', '跳舞'],
-    description: '持续期间，角色免疫来自敌方及来自{冰块}/{鞭炮}的{眩晕}效果。',
+    description:
+      '持续期间，角色免疫所有隶属于{分组14}的状态的效果（但仍算作受到该状态，会正常造成伤害）。该分组包含了游戏内大多数来自敌方角色技能的{眩晕}及类似状态，以及{冰块}/{鞭炮}的相关状态。',
     unuseImage: true,
     specialImageUrl: '/images/buffs/ic_battle_buff_01.png',
   },
@@ -1326,12 +1281,49 @@ const buffDefinitions: Record<string, BuffDefinition> = {
     class: '霸体',
     aliases: ['弱霸体', '伪霸体'],
     description:
-      '持续期间，角色免疫{虚弱}状态及{眩晕}、{反向}、{失明}等效果，但也会免疫底层效果为{隐身}的状态。',
+      '持续期间，角色免疫所有隶属于{分组16}的状态的效果（但仍算作受到该状态，会正常造成伤害）。该分组包含了游戏内大多数{眩晕}及类似状态，但同时也包括众多{隐身}状态——这意味着霸体会免疫这些隐身状态。',
     unuseImage: true,
     specialImageUrl: '/images/buffs/ic_battle_buff_01.png',
   },
+  可直接抓起: {
+    type: '持续效果',
+    class: '特殊',
+    aliases: ['直接抓取', '直接抓起', '可直接抓取', '可被直接抓取', '可被直接抓起'],
+    description:
+      '鼠角色持有该效果时，若被敌方猫咪用爪刀命中，对方将改为[尝试](若猫咪手中已有老鼠/猫咪正处于无法抓起老鼠的状态，则抓起将失败，反之则会成功)直接将该角色{抓起}至手中，成功抓起则不造成爪刀伤害，反之则照常造成伤害。',
+    unuseImage: true,
+    detailedDescription:
+      '鼠角色持有该效果时，若被敌方猫咪用爪刀命中，对方将改为[尝试](若猫咪手中已有老鼠/猫咪正处于无法抓起老鼠的状态，则抓起将失败，反之则会成功)直接将该角色{抓起}至手中，[猫会掉落持有的道具](除非该效果是{斗牛}或{鞭子}赋予的)，成功抓起则不造成爪刀伤害，反之则照常造成伤害。\n{泰克}也可以直接抓起持有该效果的鼠角色。',
+    specialImageUrl: '/images/buffs/default-debuff.png',
+  },
+  禁止购物: {
+    type: '持续效果',
+    class: '特殊',
+    aliases: [
+      '无法购物',
+      '禁止购买物品',
+      '无法购买物品',
+      '禁用商店',
+      '禁止使用商店',
+      '无法使用商店',
+    ],
+    description: '持续期间，角色无法从商店购买物品（进行中的购物进程会被打断）。',
+    sourceDescription:
+      '{眩晕}等状态自带“禁止购物”效果。此外，部分状态会特地单独附加该效果，此处对它们的相关来源进行列举。',
+    unuseImage: true,
+    specialImageUrl: '/images/buffs/default-debuff.png',
+  },
+  真视: {
+    aliases: ['透视'],
+    type: '持续效果',
+    class: '特殊',
+    description: '持续期间，角色能看到{隐身}或{间歇性隐身}状态下的敌方。',
+    unuseImage: true,
+    specialImageUrl: '/images/buffs/ic_battle_buff_12.png',
+  },
   牵引: {
     type: '持续效果',
+    class: '特殊',
     aliases: ['鱼钩眩晕'],
     description:
       '使被牵引物体向牵引方向以固定速度被动运动。\n（注1：少部分牵引只有在被牵引者与牵引者接触时才会停止。为避免因部分地形阻挡导致出现极端情况，这类牵引通常具有额外修正机制：若长时间未到达终点则会将目标直接{传送}到对应位置）\n（注2：该效果在本质上并不属于“状态”带来的“效果”，但由于在游戏中具有较大意义，此处仍对其进行了收录）',
@@ -1340,6 +1332,7 @@ const buffDefinitions: Record<string, BuffDefinition> = {
   },
   传送: {
     type: '瞬时效果',
+    class: '特殊',
     description:
       '使物体瞬间变更到新的位置。若被传送的物体是角色，则[正常情况下](角色被二次传送、被传送到地图外、处于观战期间等特殊情况下，视野可能不会立刻切换到对应位置)会立即换到对应位置的视野。\n（该效果在本质上并不属于“状态”带来的“效果”，但由于在游戏中具有较大意义，此处仍对其进行了收录）',
     unuseImage: true,
@@ -1347,6 +1340,7 @@ const buffDefinitions: Record<string, BuffDefinition> = {
   },
   飞行: {
     type: '持续效果',
+    class: '特殊',
     description:
       '完全失重，移动方式切换至摇杆，可通过摇杆向斜向的四个方向进行移动，陷入{无法移动}效果时仍可进行上下移动。进入飞行状态时若未松开方向键，则会[暂时保持方向键的移动方式](键位仍会切换至摇杆，但只能进行左右方向的移动)，直到松开移动键。',
     unuseImage: true,
@@ -1354,6 +1348,7 @@ const buffDefinitions: Record<string, BuffDefinition> = {
   },
   隐藏模型: {
     type: '持续效果',
+    class: '特殊',
     aliases: ['隐藏角色模型', '模型消失'],
     description:
       '使角色模型（包括昵称和Hp条）完全透明，且不再产生碰撞，但某些情况下仍能被少部分范围类效果影响。',
@@ -1364,6 +1359,7 @@ const buffDefinitions: Record<string, BuffDefinition> = {
   },
   角色闪烁: {
     type: '瞬时效果',
+    class: '特殊',
     aliases: ['闪烁'],
     description: '使角色模型发生一次白光闪烁特效。',
     sourceDescription: '许多状态均附带该效果，用于提示角色受到伤害等负面内容。此处不再单独列举。',
@@ -1380,7 +1376,7 @@ const buffDefinitions: Record<string, BuffDefinition> = {
   怜悯值: {
     type: '属性',
     range: [0, 100],
-    description: '仅有{天使泰菲}拥有该属性，具体效果详见天使泰菲相关介绍。',
+    description: '仅有{天使泰菲}拥有该属性，具体效果详见{怜悯之心}相关介绍。',
     unuseImage: true,
     specialImageUrl: '/images/buffs/default-buff.png',
   },
@@ -1404,6 +1400,114 @@ const buffDefinitions: Record<string, BuffDefinition> = {
     description: '仅有{朵朵}拥有该属性，具体效果详见{能源装置}相关介绍。',
     unuseImage: true,
     specialImageUrl: '/images/buffs/default-buff.png',
+  },
+  分组1: {
+    type: '持续效果',
+    class: '状态分组',
+    description:
+      '隶属于该分组的状态，会被{护盾}（包括{无敌}）免疫。此外，也会被{免控}免疫效果（但仍算作受到该状态，会正常造成伤害）。',
+    unuseImage: true,
+    specialImageUrl: '/images/buffs/ic_battle_debuff_01.png',
+  },
+  分组2: {
+    type: '持续效果',
+    class: '状态分组',
+    description: '隶属于该分组的状态，会被虚弱（包括{猫虚弱}、{鼠虚弱}、{乾坤袋}虚弱）免疫。',
+    unuseImage: true,
+    specialImageUrl: '/images/buffs/ic_battle_debuff_01.png',
+  },
+  分组3: {
+    type: '持续效果',
+    class: '状态分组',
+    description:
+      '隶属于该分组的状态，会被{比利鼠}（含{巨型比利鼠}）、{蛛丝茧}，以及{勇气冲刺}、{横冲直撞}、{骑士连斩}的冲刺状态等状态免疫。',
+    unuseImage: true,
+    specialImageUrl: '/images/buffs/ic_battle_debuff_01.png',
+  },
+  分组5: {
+    type: '持续效果',
+    class: '状态分组',
+    description:
+      '隶属于该分组的状态，会被[大多数](不包括：格挡之剑、皇家火炮（召唤护盾及炮弹命中护盾）、爱之花束（捧花传送）、运动员汤姆、运动员杰瑞、冰冻保鲜、狡兔三窟、如玉（花枪反击滞空无敌）、明察秋毫（主动轮椅）、皇家盔甲（入场无敌）、蛛丝茧){护盾}、{无敌}状态，以及{金色花}的减伤，3级{旋转桶盖(衍生物)}、1级{野性迸发}的免控状态免疫。',
+    unuseImage: true,
+    specialImageUrl: '/images/buffs/ic_battle_debuff_06.png',
+  },
+  分组6: {
+    type: '持续效果',
+    class: '状态分组',
+    description: '隶属于该分组的状态，会被{机器鼠}和{盔甲人}免疫。',
+    unuseImage: true,
+    specialImageUrl: '/images/buffs/ic_battle_debuff_01.png',
+  },
+  分组7: {
+    type: '持续效果',
+    class: '状态分组',
+    description:
+      '隶属于该分组的状态，会在角色进入{铁血}及[类似状态](包括：3级老牛仔、1级喜剧之王相关状态）时被清除。',
+    unuseImage: true,
+    specialImageUrl: '/images/buffs/ic_battle_debuff_01.png',
+  },
+  分组8: {
+    type: '持续效果',
+    class: '状态分组',
+    description: '隶属于该分组的状态，会被持有3级{捣蛋鬼}效果的恶魔杰瑞免疫。',
+    unuseImage: true,
+    specialImageUrl: '/images/buffs/ic_battle_debuff_01.png',
+  },
+  分组10: {
+    type: '持续效果',
+    class: '状态分组',
+    description: '隶属于该分组的状态，会被{盔甲人}免疫。',
+    unuseImage: true,
+    specialImageUrl: '/images/buffs/ic_battle_debuff_01.png',
+  },
+  分组11: {
+    type: '持续效果',
+    class: '状态分组',
+    description:
+      '隶属于该分组的状态，会被处于{铁血}及[类似状态](包括：3级老牛仔、1级喜剧之王相关状态）的角色免疫。',
+    unuseImage: true,
+    specialImageUrl: '/images/buffs/ic_battle_buff_01.png',
+  },
+  分组12: {
+    type: '持续效果',
+    class: '状态分组',
+    description:
+      '隶属于该分组的状态，会被侍卫汤姆相关技能效果（{警戒}、{皇家火炮(衍生物)}-{炮弹}、{皇家盔甲(衍生物)}-旋风斧）清除。\n注：蒙金奇使用{军团战车}期间，也会清除并免疫此类状态；{红色卡牌}也[能清除此类状态](该分组大多为鼠方相关状态，因此红色卡牌这类情况实际较为罕见)。',
+    unuseImage: true,
+    specialImageUrl: '/images/buffs/ic_battle_buff_07.png',
+  },
+  分组14: {
+    type: '持续效果',
+    class: '状态分组',
+    description:
+      '隶属于该分组的状态，会被{跳舞免控}免疫效果（但仍算作受到该状态，会正常造成伤害）。',
+    unuseImage: true,
+    specialImageUrl: '/images/buffs/ic_battle_debuff_01.png',
+  },
+  分组15: {
+    type: '持续效果',
+    class: '状态分组',
+    description:
+      '隶属于该分组的状态，会被{贵族礼仪}清除。此外，侦探泰菲持有该分组状态时，可激活{暗中观察}的自身效果。',
+    unuseImage: true,
+    specialImageUrl: '/images/buffs/ic_battle_buff_07.png',
+  },
+  分组16: {
+    type: '持续效果',
+    class: '状态分组',
+    description:
+      '隶属于该分组的状态，会被{霸体}免疫效果（但仍算作受到该状态，会正常造成伤害）。此外，该分组状态也会被火箭上的老鼠，以及{狡兔三窟}遁地期间的兔八哥、{立体机动}穿梭期间的巴特免疫。',
+    unuseImage: true,
+    specialImageUrl: '/images/buffs/ic_battle_debuff_01.png',
+  },
+  清除吻痕: {
+    type: '持续效果',
+    class: '状态分组',
+    description:
+      '此类状态会在获得时清除角色持有的{吻痕}状态。\n另注：实际上，吻痕的涵盖范围与分组9一致。本词条实际指代所有能够$清除分组9所属状态$text-red-700 dark:text-red-300#的状态，而非一个实际上的分组。不过，由于此类状态众多，为便于查阅，仍然建立了本词条。',
+    unuseImage: true,
+    specialImageUrl: '/images/buffs/ic_battle_debuff_01.png',
   },
 }; // 合并 buffsources.json 中的来源数据
 for (const [buffName, sources] of Object.entries(buffSources)) {

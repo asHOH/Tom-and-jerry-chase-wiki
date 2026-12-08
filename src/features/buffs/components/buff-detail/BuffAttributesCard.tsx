@@ -19,7 +19,14 @@ import '@/lib/design';
 
 import SingleItemWikiHistoryDisplay from '@/features/shared/components/SingleItemWikiHistoryDisplay';
 
-const BUFF_TYPES: readonly buffTypelist[] = ['状态', '瞬时效果', '持续效果', '属性'];
+const BUFF_TYPES: readonly buffTypelist[] = [
+  '状态',
+  '类状态',
+  '瞬时效果',
+  '持续效果',
+  '底层效果',
+  '属性',
+];
 
 const parseRangeValue = (value: string): number | 'infinity' | undefined => {
   const normalized = value.trim();

@@ -187,9 +187,11 @@ export const getItemSourceColors = (itemsource: string) => {
  */
 export const getBuffTypeColors = (type: buffTypelist) => {
   const buffTypePaletteMap: Record<string, keyof typeof sharedPositioningTagPalettes> = {
-    状态: 'amber',
+    状态: 'emerald',
+    类状态: 'amber',
     瞬时效果: 'violet',
     持续效果: 'azure',
+    底层效果: 'indigo',
     属性: 'crimson',
   };
 
