@@ -97,7 +97,9 @@ export default function BuffClient({ description, data = buffs, publishedRevisio
     if (selectedTypes.length === 0) return true;
     return selectedTypes.some((t) => buff.type === t);
   });
-  const filteredBuffs = filteredAll.filter((buff) => buff.type === '状态');
+  const filteredBuffs = filteredAll.filter(
+    (buff) => buff.type === '状态' || buff.type === '类状态'
+  );
   const filteredAttributes = filteredAll.filter((buff) => buff.type === '属性');
   const filteredEffects = filteredAll.filter(
     (buff) => buff.type !== '状态' && buff.type !== '属性'
