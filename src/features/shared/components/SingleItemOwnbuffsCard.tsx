@@ -16,10 +16,7 @@ interface State {
   sortMode: 'default' | 'name';
   compareMode: boolean;
 }
-type BuffGroupMembers = Map<string, string[]>;
 type BuffEntry = { id: string; description: string };
-
-const BUFF_GROUP_PATTERN = /分组(\d+(?:\s*[,，、]\s*\d+)*)/g;
 
 /** 比对文本超长时，最多向前回退的层数（不含当前项自身） */
 const MAX_COMPARE_LOOKBACK = 3;
@@ -169,48 +166,6 @@ function extractFullName(description: string): string {
   return content;
 }
 
-function getBuffGroupIds(description: string): string[] {
-  return Array.from(description.matchAll(BUFF_GROUP_PATTERN)).flatMap((match) =>
-    (match[1] ?? '').split(/\s*[,，、]\s*/).filter(Boolean)
-  );
-}
-
-function getBuffGroupMembers(buffs: BuffEntry[]): BuffGroupMembers {
-  const membersByGroup: BuffGroupMembers = new Map();
-
-  for (const buff of buffs) {
-    const name = extractFullName(buff.description);
-    if (!name) continue;
-
-    for (const groupId of getBuffGroupIds(buff.description)) {
-      const members = membersByGroup.get(groupId) ?? [];
-      if (!members.includes(name)) members.push(name);
-      membersByGroup.set(groupId, members);
-    }
-  }
-
-  return membersByGroup;
-}
-
-function addBuffGroupTooltips(description: string, membersByGroup: BuffGroupMembers): string {
-  return description.replace(BUFF_GROUP_PATTERN, (original, groupList: string) => {
-    const groupIds = groupList.split(/\s*[,，、]\s*/).filter(Boolean);
-    const renderedGroups = groupIds.map((groupId) => {
-      const members = membersByGroup.get(groupId);
-      if (!members?.length) return `分组${groupId}`;
-
-      const tooltip = [
-        `本技能中属于分组${groupId}的状态（${members.length}个）：`,
-        ...members.map((name) => `· ${name}`),
-      ].join('\n');
-
-      return `[分组${groupId}](${tooltip})`;
-    });
-
-    return renderedGroups.length > 0 ? renderedGroups.join('、') : original;
-  });
-}
-
 /**
  * 生成「curr 相对 reference」的比对展示文本。
  * 若两者内容等价，退化为「与 X 效果相同」的短提示。
@@ -308,8 +263,6 @@ export default class SingleItemOwnbuffsCard extends React.Component<
     const { sortMode, compareMode } = this.state;
     const icons = getBuffIcons();
     const ownedBuffs = getSingleItemOwnedBuffs(singleItem);
-    const buffGroupMembers =
-      singleItem.type === 'skill' ? getBuffGroupMembers(ownedBuffs) : undefined;
 
     if (ownedBuffs.length === 0) {
       return (
@@ -444,9 +397,6 @@ export default class SingleItemOwnbuffsCard extends React.Component<
 
         {displayBuffs.map(({ id, description }) => {
           const iconName = icons[id];
-          const content = buffGroupMembers
-            ? addBuffGroupTooltips(description, buffGroupMembers)
-            : description;
 
           return (
             <div key={id} id={`buff-${id}`} className='scroll-mt-24 leading-6'>
@@ -461,7 +411,7 @@ export default class SingleItemOwnbuffsCard extends React.Component<
                 />
               </span>
 
-              <TextWithHoverTooltips text={content} />
+              <TextWithHoverTooltips text={description} />
             </div>
           );
         })}

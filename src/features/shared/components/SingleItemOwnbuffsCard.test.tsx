@@ -11,7 +11,15 @@ jest.mock('./TextWithHoverTooltips', () => ({
   default: ({ text }: { text: string }) => <span>{text}</span>,
 }));
 
-describe('SingleItemOwnbuffsCard comparisons', () => {
+describe('SingleItemOwnbuffsCard', () => {
+  it('passes bare group names and explicit group links unchanged to the text renderer', () => {
+    const description = '“测试”：隶属于分组3、7；免疫{分组8}。';
+    jest.mocked(getSingleItemOwnedBuffs).mockReturnValue([{ id: '1', description }]);
+    render(<SingleItemOwnbuffsCard singleItem={{ name: '测试', type: 'skill' }} />);
+
+    expect(screen.getByText(description)).toBeInTheDocument();
+  });
+
   it('keeps uncomparable descriptions and their group order', () => {
     jest.mocked(getSingleItemOwnedBuffs).mockReturnValue([
       { id: '1', description: '“测试-1”：{眩晕}。' },
