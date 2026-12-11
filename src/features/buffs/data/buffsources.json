@@ -1,6 +1,10 @@
 {
   "眩晕": [
     {
+      "name": "感电",
+      "type": "buff"
+    },
+    {
       "name": "猫虚弱",
       "type": "buff"
     },
@@ -46,10 +50,6 @@
     },
     {
       "name": "小电球",
-      "type": "entity"
-    },
-    {
-      "name": "尼宝的朋友",
       "type": "entity"
     },
     {
@@ -181,10 +181,6 @@
       "type": "entity"
     },
     {
-      "name": "皇家火炮",
-      "type": "entity"
-    },
-    {
       "name": "皇家盔甲",
       "type": "entity"
     },
@@ -194,10 +190,6 @@
     },
     {
       "name": "管道猫",
-      "type": "entity"
-    },
-    {
-      "name": "花枪",
       "type": "entity"
     },
     {
@@ -361,15 +353,7 @@
       "type": "item"
     },
     {
-      "name": "感电",
-      "type": "item"
-    },
-    {
       "name": "拳套盒",
-      "type": "item"
-    },
-    {
-      "name": "泡泡机",
       "type": "item"
     },
     {
@@ -429,10 +413,6 @@
       "type": "skill"
     },
     {
-      "name": "乾坤袋",
-      "type": "skill"
-    },
-    {
       "name": "仙人掌",
       "type": "skill"
     },
@@ -469,19 +449,11 @@
       "type": "skill"
     },
     {
-      "name": "垃圾桶",
-      "type": "skill"
-    },
-    {
       "name": "垃圾盖",
       "type": "skill"
     },
     {
       "name": "大铁锤",
-      "type": "skill"
-    },
-    {
-      "name": "尼宝的朋友",
       "type": "skill"
     },
     {
@@ -513,10 +485,6 @@
       "type": "skill"
     },
     {
-      "name": "手型枪",
-      "type": "skill"
-    },
-    {
       "name": "指甲油",
       "type": "skill"
     },
@@ -533,15 +501,7 @@
       "type": "skill"
     },
     {
-      "name": "斗牛",
-      "type": "skill"
-    },
-    {
       "name": "旋刃剑舞",
-      "type": "skill"
-    },
-    {
-      "name": "旋转桶盖",
       "type": "skill"
     },
     {
@@ -569,10 +529,6 @@
       "type": "skill"
     },
     {
-      "name": "汽水罐",
-      "type": "skill"
-    },
-    {
       "name": "沙包拳头",
       "type": "skill"
     },
@@ -586,10 +542,6 @@
     },
     {
       "name": "火箭筒",
-      "type": "skill"
-    },
-    {
-      "name": "火药桶",
       "type": "skill"
     },
     {
@@ -614,18 +566,6 @@
     },
     {
       "name": "猎",
-      "type": "skill"
-    },
-    {
-      "name": "瑜伽球",
-      "type": "skill"
-    },
-    {
-      "name": "皇家火炮",
-      "type": "skill"
-    },
-    {
-      "name": "皇家盔甲",
       "type": "skill"
     },
     {
@@ -747,10 +687,6 @@
       "type": "entity"
     },
     {
-      "name": "汽水罐",
-      "type": "entity"
-    },
-    {
       "name": "水潭",
       "type": "fixture"
     },
@@ -769,10 +705,6 @@
     {
       "name": "冰块",
       "type": "item"
-    },
-    {
-      "name": "汽水罐",
-      "type": "skill"
     }
   ],
   "隐身": [
@@ -875,10 +807,6 @@
       "type": "entity"
     },
     {
-      "name": "饮料印记",
-      "type": "entity"
-    },
-    {
       "name": "壁炉",
       "type": "fixture"
     },
@@ -891,10 +819,6 @@
       "type": "skill"
     },
     {
-      "name": "分身大师",
-      "type": "skill"
-    },
-    {
       "name": "平底锅",
       "type": "skill"
     },
@@ -904,10 +828,6 @@
     },
     {
       "name": "记录美好瞬间",
-      "type": "skill"
-    },
-    {
-      "name": "追踪饮料",
       "type": "skill"
     },
     {
@@ -1015,10 +935,6 @@
       "type": "skill"
     },
     {
-      "name": "丘比特之箭",
-      "type": "skill"
-    },
-    {
       "name": "勇者无惧",
       "type": "skill"
     },
@@ -1105,10 +1021,6 @@
       "type": "entity"
     },
     {
-      "name": "花枪",
-      "type": "entity"
-    },
-    {
       "name": "蛛丝茧",
       "type": "entity"
     },
@@ -1133,10 +1045,6 @@
       "type": "mode"
     },
     {
-      "name": "乾坤袋",
-      "type": "skill"
-    },
-    {
       "name": "发怒冲刺",
       "type": "skill"
     },
@@ -1146,10 +1054,6 @@
     },
     {
       "name": "圆滚滚",
-      "type": "skill"
-    },
-    {
-      "name": "头盔",
       "type": "skill"
     },
     {
@@ -1186,10 +1090,6 @@
     },
     {
       "name": "狡兔三窟",
-      "type": "skill"
-    },
-    {
-      "name": "皇家盔甲",
       "type": "skill"
     },
     {
@@ -1243,14 +1143,6 @@
   ],
   "冲刺": [
     {
-      "name": "战车",
-      "type": "entity"
-    },
-    {
-      "name": "军团战车",
-      "type": "skill"
-    },
-    {
       "name": "勇往直前",
       "type": "skill"
     },
@@ -1299,10 +1191,6 @@
       "type": "entity"
     },
     {
-      "name": "胡椒粉罐头",
-      "type": "entity"
-    },
-    {
       "name": "胡椒罐头烟雾",
       "type": "entity"
     },
@@ -1316,10 +1204,6 @@
     },
     {
       "name": "喜剧之王",
-      "type": "skill"
-    },
-    {
-      "name": "垃圾桶",
       "type": "skill"
     },
     {
@@ -1343,10 +1227,6 @@
       "type": "skill"
     },
     {
-      "name": "胡椒粉罐头",
-      "type": "skill"
-    },
-    {
       "name": "鞭子",
       "type": "skill"
     },
@@ -1359,10 +1239,6 @@
     {
       "name": "爱心之吻",
       "type": "entity"
-    },
-    {
-      "name": "爱心之吻",
-      "type": "skill"
     }
   ],
   "间歇性受到状态": [
@@ -1461,10 +1337,6 @@
       "type": "entity"
     },
     {
-      "name": "大星星",
-      "type": "entity"
-    },
-    {
       "name": "套索",
       "type": "entity"
     },
@@ -1510,10 +1382,6 @@
     },
     {
       "name": "恶魔之门",
-      "type": "entity"
-    },
-    {
-      "name": "战车",
       "type": "entity"
     },
     {
@@ -1597,10 +1465,6 @@
       "type": "entity"
     },
     {
-      "name": "皇家火炮",
-      "type": "entity"
-    },
-    {
       "name": "皇家盔甲",
       "type": "entity"
     },
@@ -1634,10 +1498,6 @@
     },
     {
       "name": "花洒",
-      "type": "entity"
-    },
-    {
-      "name": "蓝图",
       "type": "entity"
     },
     {
@@ -1973,10 +1833,6 @@
       "type": "skill"
     },
     {
-      "name": "乾坤袋",
-      "type": "skill"
-    },
-    {
       "name": "二段跳",
       "type": "skill"
     },
@@ -1989,10 +1845,6 @@
       "type": "skill"
     },
     {
-      "name": "仙女棒",
-      "type": "skill"
-    },
-    {
       "name": "优雅从容",
       "type": "skill"
     },
@@ -2002,22 +1854,6 @@
     },
     {
       "name": "侦探锁定",
-      "type": "skill"
-    },
-    {
-      "name": "兔子先生",
-      "type": "skill"
-    },
-    {
-      "name": "兔子大表哥",
-      "type": "skill"
-    },
-    {
-      "name": "军团战车",
-      "type": "skill"
-    },
-    {
-      "name": "剑客长枪",
       "type": "skill"
     },
     {
@@ -2049,10 +1885,6 @@
       "type": "skill"
     },
     {
-      "name": "咸鱼",
-      "type": "skill"
-    },
-    {
       "name": "喜剧之王",
       "type": "skill"
     },
@@ -2070,10 +1902,6 @@
     },
     {
       "name": "坚强的米雪儿",
-      "type": "skill"
-    },
-    {
-      "name": "垃圾桶",
       "type": "skill"
     },
     {
@@ -2205,14 +2033,6 @@
       "type": "skill"
     },
     {
-      "name": "毛线球",
-      "type": "skill"
-    },
-    {
-      "name": "汽水罐",
-      "type": "skill"
-    },
-    {
       "name": "沙包拳头",
       "type": "skill"
     },
@@ -2225,19 +2045,11 @@
       "type": "skill"
     },
     {
-      "name": "火箭筒",
-      "type": "skill"
-    },
-    {
       "name": "烟雾弹",
       "type": "skill"
     },
     {
       "name": "爱之花洒",
-      "type": "skill"
-    },
-    {
-      "name": "爱心之吻",
       "type": "skill"
     },
     {
@@ -2277,10 +2089,6 @@
       "type": "skill"
     },
     {
-      "name": "皇家盔甲",
-      "type": "skill"
-    },
-    {
       "name": "瞬移闪击",
       "type": "skill"
     },
@@ -2314,18 +2122,6 @@
     },
     {
       "name": "莱恩的世界",
-      "type": "skill"
-    },
-    {
-      "name": "蓝图",
-      "type": "skill"
-    },
-    {
-      "name": "藤蔓",
-      "type": "skill"
-    },
-    {
-      "name": "蘸水笔",
       "type": "skill"
     },
     {
@@ -2741,19 +2537,11 @@
       "type": "skill"
     },
     {
-      "name": "兔子先生",
-      "type": "skill"
-    },
-    {
       "name": "剑舞华尔兹",
       "type": "skill"
     },
     {
       "name": "古灵精怪",
-      "type": "skill"
-    },
-    {
-      "name": "咸鱼",
       "type": "skill"
     },
     {
@@ -2774,10 +2562,6 @@
     },
     {
       "name": "垃圾盖",
-      "type": "skill"
-    },
-    {
-      "name": "头盔",
       "type": "skill"
     },
     {
@@ -2833,10 +2617,6 @@
       "type": "skill"
     },
     {
-      "name": "汽水罐",
-      "type": "skill"
-    },
-    {
       "name": "温柔体贴",
       "type": "skill"
     },
@@ -2857,10 +2637,6 @@
       "type": "skill"
     },
     {
-      "name": "爱心之吻",
-      "type": "skill"
-    },
-    {
       "name": "牛仔吉他",
       "type": "skill"
     },
@@ -2870,10 +2646,6 @@
     },
     {
       "name": "登山飞镐",
-      "type": "skill"
-    },
-    {
-      "name": "皇家盔甲",
       "type": "skill"
     },
     {
@@ -2898,10 +2670,6 @@
     },
     {
       "name": "能源装置",
-      "type": "skill"
-    },
-    {
-      "name": "藤蔓",
       "type": "skill"
     },
     {
@@ -2975,10 +2743,6 @@
       "type": "skill"
     },
     {
-      "name": "皇家盔甲",
-      "type": "skill"
-    },
-    {
       "name": "身轻如燕",
       "type": "skill"
     },
@@ -3038,10 +2802,6 @@
     },
     {
       "name": "花束",
-      "type": "entity"
-    },
-    {
-      "name": "花枪",
       "type": "entity"
     },
     {
@@ -3151,10 +2911,6 @@
       "type": "entity"
     },
     {
-      "name": "花枪",
-      "type": "entity"
-    },
-    {
       "name": "蛛丝茧",
       "type": "entity"
     },
@@ -3180,10 +2936,6 @@
     },
     {
       "name": "世界波",
-      "type": "skill"
-    },
-    {
-      "name": "兔子大表哥",
       "type": "skill"
     },
     {
@@ -3221,6 +2973,10 @@
   ],
   "速度保持": [
     {
+      "name": "感电",
+      "type": "buff"
+    },
+    {
       "name": "兔子大表哥",
       "type": "entity"
     },
@@ -3238,10 +2994,6 @@
     },
     {
       "name": "小电球",
-      "type": "entity"
-    },
-    {
-      "name": "尼宝的朋友",
       "type": "entity"
     },
     {
@@ -3293,10 +3045,6 @@
       "type": "entity"
     },
     {
-      "name": "花枪",
-      "type": "entity"
-    },
-    {
       "name": "雷云",
       "type": "entity"
     },
@@ -3321,19 +3069,11 @@
       "type": "fixture"
     },
     {
-      "name": "感电",
-      "type": "item"
-    },
-    {
       "name": "电风扇",
       "type": "item"
     },
     {
       "name": "BOOM!!",
-      "type": "skill"
-    },
-    {
-      "name": "兔子大表哥",
       "type": "skill"
     },
     {
@@ -3345,19 +3085,11 @@
       "type": "skill"
     },
     {
-      "name": "尼宝的朋友",
-      "type": "skill"
-    },
-    {
       "name": "强能灌注",
       "type": "skill"
     },
     {
       "name": "戏剧转折",
-      "type": "skill"
-    },
-    {
-      "name": "手型枪",
       "type": "skill"
     },
     {
@@ -3398,10 +3130,6 @@
     },
     {
       "name": "牛仔鞭索",
-      "type": "skill"
-    },
-    {
-      "name": "瑜伽球",
       "type": "skill"
     },
     {
@@ -3449,10 +3177,6 @@
     {
       "name": "冲冠一怒",
       "type": "knowledgeCard"
-    },
-    {
-      "name": "兔子先生",
-      "type": "skill"
     },
     {
       "name": "坚强的米雪儿",
@@ -3593,10 +3317,6 @@
       "type": "skill"
     },
     {
-      "name": "爱心之吻",
-      "type": "skill"
-    },
-    {
       "name": "牛仔的礼物",
       "type": "skill"
     },
@@ -3661,10 +3381,6 @@
       "type": "skill"
     },
     {
-      "name": "皇家盔甲",
-      "type": "skill"
-    },
-    {
       "name": "羊角锤",
       "type": "skill"
     }
@@ -3672,14 +3388,6 @@
   "受击减伤倍率": [
     {
       "name": "巨大泰菲球",
-      "type": "entity"
-    },
-    {
-      "name": "战车",
-      "type": "entity"
-    },
-    {
-      "name": "胡椒粉罐头",
       "type": "entity"
     },
     {
@@ -3707,10 +3415,6 @@
       "type": "skill"
     },
     {
-      "name": "军团战车",
-      "type": "skill"
-    },
-    {
       "name": "勇往直前",
       "type": "skill"
     },
@@ -3732,10 +3436,6 @@
     },
     {
       "name": "狡兔三窟",
-      "type": "skill"
-    },
-    {
-      "name": "胡椒粉罐头",
       "type": "skill"
     },
     {
@@ -3766,10 +3466,6 @@
     },
     {
       "name": "线条猫",
-      "type": "entity"
-    },
-    {
-      "name": "蓝图",
       "type": "entity"
     },
     {
@@ -3817,15 +3513,7 @@
       "type": "skill"
     },
     {
-      "name": "旋转桶盖",
-      "type": "skill"
-    },
-    {
       "name": "穷追不舍",
-      "type": "skill"
-    },
-    {
-      "name": "蓝图",
       "type": "skill"
     },
     {
@@ -3867,10 +3555,6 @@
       "type": "mode"
     },
     {
-      "name": "兔子先生",
-      "type": "skill"
-    },
-    {
       "name": "漂浮气球",
       "type": "skill"
     },
@@ -3895,10 +3579,6 @@
     {
       "name": "疯狂奶酪赛",
       "type": "mode"
-    },
-    {
-      "name": "兔子大表哥",
-      "type": "skill"
     },
     {
       "name": "古灵精怪",
@@ -3939,10 +3619,6 @@
       "type": "entity"
     },
     {
-      "name": "饮料印记",
-      "type": "entity"
-    },
-    {
       "name": "调料罐-钙",
       "type": "fixture"
     },
@@ -3971,14 +3647,6 @@
       "type": "skill"
     },
     {
-      "name": "兔子先生",
-      "type": "skill"
-    },
-    {
-      "name": "分身大师",
-      "type": "skill"
-    },
-    {
       "name": "双重猫格",
       "type": "skill"
     },
@@ -4003,14 +3671,6 @@
       "type": "skill"
     },
     {
-      "name": "爱心之吻",
-      "type": "skill"
-    },
-    {
-      "name": "皇家盔甲",
-      "type": "skill"
-    },
-    {
       "name": "羊角锤",
       "type": "skill"
     },
@@ -4024,10 +3684,6 @@
     },
     {
       "name": "越战越勇",
-      "type": "skill"
-    },
-    {
-      "name": "追踪饮料",
       "type": "skill"
     }
   ],
@@ -4091,10 +3747,6 @@
       "type": "entity"
     },
     {
-      "name": "披萨",
-      "type": "entity"
-    },
-    {
       "name": "披萨块",
       "type": "entity"
     },
@@ -4120,10 +3772,6 @@
     },
     {
       "name": "食物",
-      "type": "entity"
-    },
-    {
-      "name": "饭盒",
       "type": "entity"
     },
     {
@@ -4191,15 +3839,7 @@
       "type": "skill"
     },
     {
-      "name": "乾坤袋",
-      "type": "skill"
-    },
-    {
       "name": "仙女棒",
-      "type": "skill"
-    },
-    {
-      "name": "兔子先生",
       "type": "skill"
     },
     {
@@ -4208,10 +3848,6 @@
     },
     {
       "name": "动静结合",
-      "type": "skill"
-    },
-    {
-      "name": "咸鱼",
       "type": "skill"
     },
     {
@@ -4236,10 +3872,6 @@
     },
     {
       "name": "怜悯之心",
-      "type": "skill"
-    },
-    {
-      "name": "意式披萨",
       "type": "skill"
     },
     {
@@ -4283,10 +3915,6 @@
       "type": "skill"
     },
     {
-      "name": "爱心之吻",
-      "type": "skill"
-    },
-    {
       "name": "牛仔吉他",
       "type": "skill"
     },
@@ -4304,10 +3932,6 @@
     },
     {
       "name": "茁壮成长",
-      "type": "skill"
-    },
-    {
-      "name": "藤蔓",
       "type": "skill"
     },
     {
@@ -4344,10 +3968,6 @@
     },
     {
       "name": "风格骤变",
-      "type": "skill"
-    },
-    {
-      "name": "饭盒陷阱",
       "type": "skill"
     },
     {
@@ -4395,10 +4015,6 @@
       "type": "entity"
     },
     {
-      "name": "定身符",
-      "type": "entity"
-    },
-    {
       "name": "巨型胡萝卜",
       "type": "entity"
     },
@@ -4411,19 +4027,11 @@
       "type": "entity"
     },
     {
-      "name": "汽水罐",
-      "type": "entity"
-    },
-    {
       "name": "爱心之吻",
       "type": "entity"
     },
     {
       "name": "皇家盔甲",
-      "type": "entity"
-    },
-    {
-      "name": "金币符",
       "type": "entity"
     },
     {
@@ -4483,14 +4091,6 @@
       "type": "skill"
     },
     {
-      "name": "兔子先生",
-      "type": "skill"
-    },
-    {
-      "name": "咸鱼",
-      "type": "skill"
-    },
-    {
       "name": "坚强的米雪儿",
       "type": "skill"
     },
@@ -4519,14 +4119,6 @@
       "type": "skill"
     },
     {
-      "name": "汽水罐",
-      "type": "skill"
-    },
-    {
-      "name": "滑步踢",
-      "type": "skill"
-    },
-    {
       "name": "漂浮气球",
       "type": "skill"
     },
@@ -4535,15 +4127,7 @@
       "type": "skill"
     },
     {
-      "name": "爱心之吻",
-      "type": "skill"
-    },
-    {
       "name": "登山飞镐",
-      "type": "skill"
-    },
-    {
-      "name": "皇家盔甲",
       "type": "skill"
     },
     {
@@ -4601,14 +4185,6 @@
       "type": "knowledgeCard"
     },
     {
-      "name": "兔子先生",
-      "type": "skill"
-    },
-    {
-      "name": "兔子大表哥",
-      "type": "skill"
-    },
-    {
       "name": "烟雾弹",
       "type": "skill"
     },
@@ -4640,10 +4216,6 @@
     },
     {
       "name": "线条猫",
-      "type": "entity"
-    },
-    {
-      "name": "蓝图",
       "type": "entity"
     },
     {
@@ -4687,10 +4259,6 @@
       "type": "skill"
     },
     {
-      "name": "咸鱼",
-      "type": "skill"
-    },
-    {
       "name": "愤怒的少女",
       "type": "skill"
     },
@@ -4708,10 +4276,6 @@
     },
     {
       "name": "自由翱翔",
-      "type": "skill"
-    },
-    {
-      "name": "蓝图",
       "type": "skill"
     },
     {
@@ -4747,10 +4311,6 @@
     {
       "name": "变身饮料",
       "type": "item"
-    },
-    {
-      "name": "斗牛",
-      "type": "skill"
     }
   ],
   "攻击范围倍率": [
@@ -4799,10 +4359,6 @@
     {
       "name": "兔子大表哥",
       "type": "entity"
-    },
-    {
-      "name": "兔子大表哥",
-      "type": "skill"
     }
   ],
   "可空刀次数增加": [
@@ -4859,10 +4415,6 @@
       "type": "entity"
     },
     {
-      "name": "定身符",
-      "type": "entity"
-    },
-    {
       "name": "巨大泰菲球",
       "type": "entity"
     },
@@ -4876,10 +4428,6 @@
     },
     {
       "name": "托普斯分身",
-      "type": "entity"
-    },
-    {
-      "name": "披萨",
       "type": "entity"
     },
     {
@@ -4899,10 +4447,6 @@
       "type": "entity"
     },
     {
-      "name": "汽水罐",
-      "type": "entity"
-    },
-    {
       "name": "煎蛋",
       "type": "entity"
     },
@@ -4911,15 +4455,7 @@
       "type": "entity"
     },
     {
-      "name": "胡椒粉罐头",
-      "type": "entity"
-    },
-    {
       "name": "胡椒罐头烟雾",
-      "type": "entity"
-    },
-    {
-      "name": "金币符",
       "type": "entity"
     },
     {
@@ -4991,19 +4527,11 @@
       "type": "skill"
     },
     {
-      "name": "兔子大表哥",
-      "type": "skill"
-    },
-    {
       "name": "动静结合",
       "type": "skill"
     },
     {
       "name": "双重猫格",
-      "type": "skill"
-    },
-    {
-      "name": "咸鱼",
       "type": "skill"
     },
     {
@@ -5027,23 +4555,11 @@
       "type": "skill"
     },
     {
-      "name": "意式披萨",
-      "type": "skill"
-    },
-    {
       "name": "柠檬旋风",
       "type": "skill"
     },
     {
-      "name": "汽水罐",
-      "type": "skill"
-    },
-    {
       "name": "温柔体贴",
-      "type": "skill"
-    },
-    {
-      "name": "滑步踢",
       "type": "skill"
     },
     {
@@ -5071,10 +4587,6 @@
       "type": "skill"
     },
     {
-      "name": "胡椒粉罐头",
-      "type": "skill"
-    },
-    {
       "name": "胡萝卜",
       "type": "skill"
     },
@@ -5084,10 +4596,6 @@
     },
     {
       "name": "莱恩的世界",
-      "type": "skill"
-    },
-    {
-      "name": "蘸水笔",
       "type": "skill"
     },
     {
@@ -5173,10 +4681,6 @@
       "type": "entity"
     },
     {
-      "name": "星星",
-      "type": "entity"
-    },
-    {
       "name": "机器鼠",
       "type": "entity"
     },
@@ -5198,10 +4702,6 @@
     },
     {
       "name": "线条猫",
-      "type": "entity"
-    },
-    {
-      "name": "蓝图",
       "type": "entity"
     },
     {
@@ -5245,23 +4745,11 @@
       "type": "skill"
     },
     {
-      "name": "乾坤袋",
-      "type": "skill"
-    },
-    {
-      "name": "仙女棒",
-      "type": "skill"
-    },
-    {
       "name": "军团战车",
       "type": "skill"
     },
     {
       "name": "喜剧之王",
-      "type": "skill"
-    },
-    {
-      "name": "头盔",
       "type": "skill"
     },
     {
@@ -5289,15 +4777,7 @@
       "type": "skill"
     },
     {
-      "name": "皇家盔甲",
-      "type": "skill"
-    },
-    {
       "name": "立体机动",
-      "type": "skill"
-    },
-    {
-      "name": "蓝图",
       "type": "skill"
     },
     {
@@ -5339,10 +4819,6 @@
       "type": "mode"
     },
     {
-      "name": "兔子先生",
-      "type": "skill"
-    },
-    {
       "name": "喜剧之王",
       "type": "skill"
     },
@@ -5371,10 +4847,6 @@
     {
       "name": "藤蔓",
       "type": "entity"
-    },
-    {
-      "name": "藤蔓",
-      "type": "skill"
     }
   ],
   "禁用道具": [
@@ -5403,10 +4875,6 @@
       "type": "entity"
     },
     {
-      "name": "星星",
-      "type": "entity"
-    },
-    {
       "name": "炮弹",
       "type": "entity"
     },
@@ -5415,19 +4883,11 @@
       "type": "entity"
     },
     {
-      "name": "皇家火炮",
-      "type": "entity"
-    },
-    {
       "name": "皇家盔甲",
       "type": "entity"
     },
     {
       "name": "线条猫",
-      "type": "entity"
-    },
-    {
-      "name": "蓝图",
       "type": "entity"
     },
     {
@@ -5453,14 +4913,6 @@
     {
       "name": "创意玩法",
       "type": "mode"
-    },
-    {
-      "name": "乾坤袋",
-      "type": "skill"
-    },
-    {
-      "name": "仙女棒",
-      "type": "skill"
     },
     {
       "name": "侦探放大镜",
@@ -5519,19 +4971,7 @@
       "type": "skill"
     },
     {
-      "name": "皇家火炮",
-      "type": "skill"
-    },
-    {
-      "name": "皇家盔甲",
-      "type": "skill"
-    },
-    {
       "name": "胡椒粉罐头",
-      "type": "skill"
-    },
-    {
-      "name": "蓝图",
       "type": "skill"
     },
     {
@@ -5559,10 +4999,6 @@
       "type": "entity"
     },
     {
-      "name": "战车",
-      "type": "entity"
-    },
-    {
       "name": "打开的老鼠夹",
       "type": "entity"
     },
@@ -5572,10 +5008,6 @@
     },
     {
       "name": "烟雾",
-      "type": "entity"
-    },
-    {
-      "name": "皇家火炮",
       "type": "entity"
     },
     {
@@ -5635,15 +5067,7 @@
       "type": "mode"
     },
     {
-      "name": "乾坤袋",
-      "type": "skill"
-    },
-    {
       "name": "侦探放大镜",
-      "type": "skill"
-    },
-    {
-      "name": "军团战车",
       "type": "skill"
     },
     {
@@ -5656,10 +5080,6 @@
     },
     {
       "name": "喜剧之王",
-      "type": "skill"
-    },
-    {
-      "name": "头盔",
       "type": "skill"
     },
     {
@@ -5692,10 +5112,6 @@
     },
     {
       "name": "烟雾弹",
-      "type": "skill"
-    },
-    {
-      "name": "皇家火炮",
       "type": "skill"
     },
     {
@@ -5809,10 +5225,6 @@
       "type": "skill"
     },
     {
-      "name": "皇家盔甲",
-      "type": "skill"
-    },
-    {
       "name": "立体机动",
       "type": "skill"
     },
@@ -5907,10 +5319,6 @@
       "type": "entity"
     },
     {
-      "name": "花枪",
-      "type": "entity"
-    },
-    {
       "name": "精准投射",
       "type": "knowledgeCard"
     },
@@ -5928,10 +5336,6 @@
     },
     {
       "name": "古灵精怪",
-      "type": "skill"
-    },
-    {
-      "name": "咸鱼",
       "type": "skill"
     },
     {
@@ -5956,10 +5360,6 @@
     },
     {
       "name": "旋刃剑舞",
-      "type": "skill"
-    },
-    {
-      "name": "旋转桶盖",
       "type": "skill"
     },
     {
@@ -6209,10 +5609,6 @@
       "type": "skill"
     },
     {
-      "name": "咸鱼",
-      "type": "skill"
-    },
-    {
       "name": "喜剧之王",
       "type": "skill"
     },
@@ -6245,19 +5641,11 @@
       "type": "skill"
     },
     {
-      "name": "汽水罐",
-      "type": "skill"
-    },
-    {
       "name": "泡泡棒",
       "type": "skill"
     },
     {
       "name": "牛仔的礼物",
-      "type": "skill"
-    },
-    {
-      "name": "皇家盔甲",
       "type": "skill"
     },
     {
@@ -6303,10 +5691,6 @@
       "type": "fixture"
     },
     {
-      "name": "兔子大表哥",
-      "type": "skill"
-    },
-    {
       "name": "国王战旗",
       "type": "skill"
     },
@@ -6345,10 +5729,6 @@
       "type": "entity"
     },
     {
-      "name": "饮料印记",
-      "type": "entity"
-    },
-    {
       "name": "壁炉",
       "type": "fixture"
     },
@@ -6358,10 +5738,6 @@
     },
     {
       "name": "世界波",
-      "type": "skill"
-    },
-    {
-      "name": "分身大师",
       "type": "skill"
     },
     {
@@ -6378,10 +5754,6 @@
     },
     {
       "name": "记录美好瞬间",
-      "type": "skill"
-    },
-    {
-      "name": "追踪饮料",
       "type": "skill"
     },
     {
@@ -6407,10 +5779,6 @@
       "type": "entity"
     },
     {
-      "name": "星星",
-      "type": "entity"
-    },
-    {
       "name": "皇家盔甲",
       "type": "entity"
     },
@@ -6423,10 +5791,6 @@
       "type": "fixture"
     },
     {
-      "name": "仙女棒",
-      "type": "skill"
-    },
-    {
       "name": "低段位全局状态",
       "type": "skill"
     },
@@ -6436,10 +5800,6 @@
     },
     {
       "name": "指甲油",
-      "type": "skill"
-    },
-    {
-      "name": "旋转桶盖",
       "type": "skill"
     },
     {
@@ -6456,10 +5816,6 @@
     },
     {
       "name": "灵活跳跃",
-      "type": "skill"
-    },
-    {
-      "name": "皇家盔甲",
       "type": "skill"
     },
     {
@@ -6507,23 +5863,11 @@
       "type": "entity"
     },
     {
-      "name": "花枪",
-      "type": "entity"
-    },
-    {
       "name": "铁手",
       "type": "knowledgeCard"
     },
     {
       "name": "丰收盛宴",
-      "type": "skill"
-    },
-    {
-      "name": "乾坤袋",
-      "type": "skill"
-    },
-    {
-      "name": "兔子大表哥",
       "type": "skill"
     },
     {
@@ -6667,14 +6011,6 @@
       "type": "skill"
     },
     {
-      "name": "手型枪",
-      "type": "skill"
-    },
-    {
-      "name": "斗牛",
-      "type": "skill"
-    },
-    {
       "name": "瞬移闪击",
       "type": "skill"
     },
@@ -6733,10 +6069,6 @@
       "type": "skill"
     },
     {
-      "name": "皇家盔甲",
-      "type": "skill"
-    },
-    {
       "name": "舰艇火炮",
       "type": "skill"
     }
@@ -6748,6 +6080,10 @@
     }
   ],
   "伤害": [
+    {
+      "name": "感电",
+      "type": "buff"
+    },
     {
       "name": "爪刀",
       "type": "buff"
@@ -6778,10 +6114,6 @@
     },
     {
       "name": "大仙人掌球",
-      "type": "entity"
-    },
-    {
-      "name": "大星星",
       "type": "entity"
     },
     {
@@ -6846,10 +6178,6 @@
     },
     {
       "name": "战矛",
-      "type": "entity"
-    },
-    {
-      "name": "战车",
       "type": "entity"
     },
     {
@@ -6950,10 +6278,6 @@
     },
     {
       "name": "百科全书",
-      "type": "entity"
-    },
-    {
-      "name": "皇家火炮",
       "type": "entity"
     },
     {
@@ -7109,19 +6433,11 @@
       "type": "item"
     },
     {
-      "name": "感电",
-      "type": "item"
-    },
-    {
       "name": "扁盘",
       "type": "item"
     },
     {
       "name": "拳套盒",
-      "type": "item"
-    },
-    {
-      "name": "泡泡机",
       "type": "item"
     },
     {
@@ -7205,15 +6521,7 @@
       "type": "skill"
     },
     {
-      "name": "乾坤袋",
-      "type": "skill"
-    },
-    {
       "name": "仙人掌弹弓",
-      "type": "skill"
-    },
-    {
-      "name": "仙女棒",
       "type": "skill"
     },
     {
@@ -7222,10 +6530,6 @@
     },
     {
       "name": "共鸣",
-      "type": "skill"
-    },
-    {
-      "name": "军团战车",
       "type": "skill"
     },
     {
@@ -7317,10 +6621,6 @@
       "type": "skill"
     },
     {
-      "name": "手型枪",
-      "type": "skill"
-    },
-    {
       "name": "指甲油",
       "type": "skill"
     },
@@ -7333,15 +6633,7 @@
       "type": "skill"
     },
     {
-      "name": "斗牛",
-      "type": "skill"
-    },
-    {
       "name": "旋刃剑舞",
-      "type": "skill"
-    },
-    {
-      "name": "旋转桶盖",
       "type": "skill"
     },
     {
@@ -7369,10 +6661,6 @@
       "type": "skill"
     },
     {
-      "name": "汽水罐",
-      "type": "skill"
-    },
-    {
       "name": "沙包拳头",
       "type": "skill"
     },
@@ -7390,10 +6678,6 @@
     },
     {
       "name": "火箭筒",
-      "type": "skill"
-    },
-    {
-      "name": "火药桶",
       "type": "skill"
     },
     {
@@ -7421,27 +6705,11 @@
       "type": "skill"
     },
     {
-      "name": "瑜伽球",
-      "type": "skill"
-    },
-    {
-      "name": "皇家火炮",
-      "type": "skill"
-    },
-    {
-      "name": "皇家盔甲",
-      "type": "skill"
-    },
-    {
       "name": "知识即力量",
       "type": "skill"
     },
     {
       "name": "羊角锤",
-      "type": "skill"
-    },
-    {
-      "name": "胡椒粉罐头",
       "type": "skill"
     },
     {
@@ -7555,6 +6823,10 @@
   ],
   "电击伤害": [
     {
+      "name": "感电",
+      "type": "buff"
+    },
+    {
       "name": "大电球",
       "type": "entity"
     },
@@ -7573,10 +6845,6 @@
     {
       "name": "雷云",
       "type": "entity"
-    },
-    {
-      "name": "感电",
-      "type": "item"
     },
     {
       "name": "电风扇",
@@ -7672,10 +6940,6 @@
     },
     {
       "name": "蓄力箭",
-      "type": "entity"
-    },
-    {
-      "name": "蓝图",
       "type": "entity"
     },
     {
@@ -7791,10 +7055,6 @@
       "type": "skill"
     },
     {
-      "name": "咸鱼",
-      "type": "skill"
-    },
-    {
       "name": "喜剧之王",
       "type": "skill"
     },
@@ -7831,10 +7091,6 @@
       "type": "skill"
     },
     {
-      "name": "爱心之吻",
-      "type": "skill"
-    },
-    {
       "name": "爱心花束",
       "type": "skill"
     },
@@ -7868,14 +7124,6 @@
     },
     {
       "name": "莱恩的世界",
-      "type": "skill"
-    },
-    {
-      "name": "蓝图",
-      "type": "skill"
-    },
-    {
-      "name": "藤蔓",
       "type": "skill"
     },
     {
@@ -7942,10 +7190,6 @@
       "type": "fixture"
     },
     {
-      "name": "乾坤袋",
-      "type": "skill"
-    },
-    {
       "name": "仙人掌",
       "type": "skill"
     },
@@ -7971,6 +7215,10 @@
     }
   ],
   "掉落道具和老鼠": [
+    {
+      "name": "感电",
+      "type": "buff"
+    },
     {
       "name": "鼠虚弱",
       "type": "buff"
@@ -8136,10 +7384,6 @@
       "type": "entity"
     },
     {
-      "name": "皇家火炮",
-      "type": "entity"
-    },
-    {
       "name": "管道猫",
       "type": "entity"
     },
@@ -8256,14 +7500,6 @@
       "type": "item"
     },
     {
-      "name": "感电",
-      "type": "item"
-    },
-    {
-      "name": "泡泡机",
-      "type": "item"
-    },
-    {
       "name": "灰花瓶",
       "type": "item"
     },
@@ -8328,10 +7564,6 @@
       "type": "skill"
     },
     {
-      "name": "乾坤袋",
-      "type": "skill"
-    },
-    {
       "name": "仙人掌弹弓",
       "type": "skill"
     },
@@ -8357,10 +7589,6 @@
     },
     {
       "name": "勇往直前",
-      "type": "skill"
-    },
-    {
-      "name": "垃圾桶",
       "type": "skill"
     },
     {
@@ -8400,10 +7628,6 @@
       "type": "skill"
     },
     {
-      "name": "手型枪",
-      "type": "skill"
-    },
-    {
       "name": "指甲油",
       "type": "skill"
     },
@@ -8424,10 +7648,6 @@
       "type": "skill"
     },
     {
-      "name": "旋转桶盖",
-      "type": "skill"
-    },
-    {
       "name": "机械身躯",
       "type": "skill"
     },
@@ -8441,10 +7661,6 @@
     },
     {
       "name": "止戈雷云",
-      "type": "skill"
-    },
-    {
-      "name": "汽水罐",
       "type": "skill"
     },
     {
@@ -8468,10 +7684,6 @@
       "type": "skill"
     },
     {
-      "name": "火药桶",
-      "type": "skill"
-    },
-    {
       "name": "狂",
       "type": "skill"
     },
@@ -8481,14 +7693,6 @@
     },
     {
       "name": "猎",
-      "type": "skill"
-    },
-    {
-      "name": "瑜伽球",
-      "type": "skill"
-    },
-    {
-      "name": "皇家火炮",
       "type": "skill"
     },
     {
@@ -8586,10 +7790,6 @@
       "type": "buff"
     },
     {
-      "name": "魔镜",
-      "type": "entity"
-    },
-    {
       "name": "魔镜经验蛋糕",
       "type": "entity"
     },
@@ -8611,10 +7811,6 @@
     },
     {
       "name": "魔术戏法",
-      "type": "skill"
-    },
-    {
-      "name": "魔镜召唤咒",
       "type": "skill"
     }
   ],
@@ -8938,10 +8134,6 @@
       "type": "entity"
     },
     {
-      "name": "皇家火炮",
-      "type": "entity"
-    },
-    {
       "name": "皇家盔甲",
       "type": "entity"
     },
@@ -9071,10 +8263,6 @@
     },
     {
       "name": "饮料分身",
-      "type": "entity"
-    },
-    {
-      "name": "饮料印记",
       "type": "entity"
     },
     {
@@ -9274,10 +8462,6 @@
       "type": "item"
     },
     {
-      "name": "感电",
-      "type": "item"
-    },
-    {
       "name": "扁盘",
       "type": "item"
     },
@@ -9287,10 +8471,6 @@
     },
     {
       "name": "果盘",
-      "type": "item"
-    },
-    {
-      "name": "泡泡机",
       "type": "item"
     },
     {
@@ -9442,10 +8622,6 @@
       "type": "skill"
     },
     {
-      "name": "乾坤袋",
-      "type": "skill"
-    },
-    {
       "name": "仙人掌",
       "type": "skill"
     },
@@ -9462,19 +8638,11 @@
       "type": "skill"
     },
     {
-      "name": "兔子大表哥",
-      "type": "skill"
-    },
-    {
       "name": "共鸣",
       "type": "skill"
     },
     {
       "name": "军团战车",
-      "type": "skill"
-    },
-    {
-      "name": "分身大师",
       "type": "skill"
     },
     {
@@ -9506,19 +8674,11 @@
       "type": "skill"
     },
     {
-      "name": "咸鱼",
-      "type": "skill"
-    },
-    {
       "name": "喜剧之王",
       "type": "skill"
     },
     {
       "name": "喵喵叫",
-      "type": "skill"
-    },
-    {
-      "name": "垃圾桶",
       "type": "skill"
     },
     {
@@ -9586,10 +8746,6 @@
       "type": "skill"
     },
     {
-      "name": "手型枪",
-      "type": "skill"
-    },
-    {
       "name": "指甲油",
       "type": "skill"
     },
@@ -9614,15 +8770,7 @@
       "type": "skill"
     },
     {
-      "name": "斗牛",
-      "type": "skill"
-    },
-    {
       "name": "旋刃剑舞",
-      "type": "skill"
-    },
-    {
-      "name": "旋转桶盖",
       "type": "skill"
     },
     {
@@ -9662,14 +8810,6 @@
       "type": "skill"
     },
     {
-      "name": "毛线球",
-      "type": "skill"
-    },
-    {
-      "name": "汽水罐",
-      "type": "skill"
-    },
-    {
       "name": "沙包拳头",
       "type": "skill"
     },
@@ -9691,10 +8831,6 @@
     },
     {
       "name": "火箭筒",
-      "type": "skill"
-    },
-    {
-      "name": "火药桶",
       "type": "skill"
     },
     {
@@ -9735,18 +8871,6 @@
     },
     {
       "name": "玩具长长长枪",
-      "type": "skill"
-    },
-    {
-      "name": "瑜伽球",
-      "type": "skill"
-    },
-    {
-      "name": "皇家火炮",
-      "type": "skill"
-    },
-    {
-      "name": "皇家盔甲",
       "type": "skill"
     },
     {
@@ -9794,10 +8918,6 @@
       "type": "skill"
     },
     {
-      "name": "藤蔓",
-      "type": "skill"
-    },
-    {
       "name": "蘸水笔",
       "type": "skill"
     },
@@ -9827,10 +8947,6 @@
     },
     {
       "name": "追求者出击",
-      "type": "skill"
-    },
-    {
-      "name": "追踪饮料",
       "type": "skill"
     },
     {
@@ -10236,10 +9352,6 @@
       "type": "entity"
     },
     {
-      "name": "皇家火炮",
-      "type": "entity"
-    },
-    {
       "name": "皇家盔甲",
       "type": "entity"
     },
@@ -10293,10 +9405,6 @@
     },
     {
       "name": "蓄力箭",
-      "type": "entity"
-    },
-    {
-      "name": "蓝图",
       "type": "entity"
     },
     {
@@ -10381,10 +9489,6 @@
     },
     {
       "name": "饮料分身",
-      "type": "entity"
-    },
-    {
-      "name": "饮料印记",
       "type": "entity"
     },
     {
@@ -10616,10 +9720,6 @@
       "type": "item"
     },
     {
-      "name": "感电",
-      "type": "item"
-    },
-    {
       "name": "扁盘",
       "type": "item"
     },
@@ -10633,10 +9733,6 @@
     },
     {
       "name": "果盘",
-      "type": "item"
-    },
-    {
-      "name": "泡泡机",
       "type": "item"
     },
     {
@@ -10844,10 +9940,6 @@
       "type": "skill"
     },
     {
-      "name": "乾坤袋",
-      "type": "skill"
-    },
-    {
       "name": "二段跳",
       "type": "skill"
     },
@@ -10868,19 +9960,11 @@
       "type": "skill"
     },
     {
-      "name": "兔子大表哥",
-      "type": "skill"
-    },
-    {
       "name": "共鸣",
       "type": "skill"
     },
     {
       "name": "军团战车",
-      "type": "skill"
-    },
-    {
-      "name": "分身大师",
       "type": "skill"
     },
     {
@@ -10916,10 +10000,6 @@
       "type": "skill"
     },
     {
-      "name": "咸鱼",
-      "type": "skill"
-    },
-    {
       "name": "喜剧之王",
       "type": "skill"
     },
@@ -10944,10 +10024,6 @@
       "type": "skill"
     },
     {
-      "name": "垃圾桶",
-      "type": "skill"
-    },
-    {
       "name": "垃圾盖",
       "type": "skill"
     },
@@ -10957,10 +10033,6 @@
     },
     {
       "name": "天使祝福",
-      "type": "skill"
-    },
-    {
-      "name": "头盔",
       "type": "skill"
     },
     {
@@ -11056,15 +10128,7 @@
       "type": "skill"
     },
     {
-      "name": "斗牛",
-      "type": "skill"
-    },
-    {
       "name": "旋刃剑舞",
-      "type": "skill"
-    },
-    {
-      "name": "旋转桶盖",
       "type": "skill"
     },
     {
@@ -11112,14 +10176,6 @@
       "type": "skill"
     },
     {
-      "name": "毛线球",
-      "type": "skill"
-    },
-    {
-      "name": "汽水罐",
-      "type": "skill"
-    },
-    {
       "name": "沙包拳头",
       "type": "skill"
     },
@@ -11141,10 +10197,6 @@
     },
     {
       "name": "火箭筒",
-      "type": "skill"
-    },
-    {
-      "name": "火药桶",
       "type": "skill"
     },
     {
@@ -11192,19 +10244,7 @@
       "type": "skill"
     },
     {
-      "name": "瑜伽球",
-      "type": "skill"
-    },
-    {
       "name": "登山飞镐",
-      "type": "skill"
-    },
-    {
-      "name": "皇家火炮",
-      "type": "skill"
-    },
-    {
-      "name": "皇家盔甲",
       "type": "skill"
     },
     {
@@ -11264,10 +10304,6 @@
       "type": "skill"
     },
     {
-      "name": "藤蔓",
-      "type": "skill"
-    },
-    {
       "name": "蘸水笔",
       "type": "skill"
     },
@@ -11309,10 +10345,6 @@
     },
     {
       "name": "追求者出击",
-      "type": "skill"
-    },
-    {
-      "name": "追踪饮料",
       "type": "skill"
     },
     {
@@ -11772,10 +10804,6 @@
       "type": "entity"
     },
     {
-      "name": "皇家火炮",
-      "type": "entity"
-    },
-    {
       "name": "皇家盔甲",
       "type": "entity"
     },
@@ -11833,10 +10861,6 @@
     },
     {
       "name": "蓄力箭",
-      "type": "entity"
-    },
-    {
-      "name": "蓝图",
       "type": "entity"
     },
     {
@@ -12196,10 +11220,6 @@
       "type": "item"
     },
     {
-      "name": "感电",
-      "type": "item"
-    },
-    {
       "name": "扁盘",
       "type": "item"
     },
@@ -12213,10 +11233,6 @@
     },
     {
       "name": "果盘",
-      "type": "item"
-    },
-    {
-      "name": "泡泡机",
       "type": "item"
     },
     {
@@ -12468,10 +11484,6 @@
       "type": "skill"
     },
     {
-      "name": "乾坤袋",
-      "type": "skill"
-    },
-    {
       "name": "二段跳",
       "type": "skill"
     },
@@ -12493,10 +11505,6 @@
     },
     {
       "name": "元气满满",
-      "type": "skill"
-    },
-    {
-      "name": "兔子大表哥",
       "type": "skill"
     },
     {
@@ -12548,10 +11556,6 @@
       "type": "skill"
     },
     {
-      "name": "咸鱼",
-      "type": "skill"
-    },
-    {
       "name": "喜剧之王",
       "type": "skill"
     },
@@ -12580,10 +11584,6 @@
       "type": "skill"
     },
     {
-      "name": "垃圾桶",
-      "type": "skill"
-    },
-    {
       "name": "垃圾盖",
       "type": "skill"
     },
@@ -12593,10 +11593,6 @@
     },
     {
       "name": "天使祝福",
-      "type": "skill"
-    },
-    {
-      "name": "头盔",
       "type": "skill"
     },
     {
@@ -12696,15 +11692,7 @@
       "type": "skill"
     },
     {
-      "name": "斗牛",
-      "type": "skill"
-    },
-    {
       "name": "旋刃剑舞",
-      "type": "skill"
-    },
-    {
-      "name": "旋转桶盖",
       "type": "skill"
     },
     {
@@ -12756,14 +11744,6 @@
       "type": "skill"
     },
     {
-      "name": "毛线球",
-      "type": "skill"
-    },
-    {
-      "name": "汽水罐",
-      "type": "skill"
-    },
-    {
       "name": "沙包拳头",
       "type": "skill"
     },
@@ -12789,10 +11769,6 @@
     },
     {
       "name": "火箭筒",
-      "type": "skill"
-    },
-    {
-      "name": "火药桶",
       "type": "skill"
     },
     {
@@ -12844,19 +11820,7 @@
       "type": "skill"
     },
     {
-      "name": "瑜伽球",
-      "type": "skill"
-    },
-    {
       "name": "登山飞镐",
-      "type": "skill"
-    },
-    {
-      "name": "皇家火炮",
-      "type": "skill"
-    },
-    {
-      "name": "皇家盔甲",
       "type": "skill"
     },
     {
@@ -12913,10 +11877,6 @@
     },
     {
       "name": "蓝图",
-      "type": "skill"
-    },
-    {
-      "name": "藤蔓",
       "type": "skill"
     },
     {
@@ -13120,10 +12080,6 @@
       "type": "entity"
     },
     {
-      "name": "汽水罐",
-      "type": "entity"
-    },
-    {
       "name": "烂番茄",
       "type": "entity"
     },
@@ -13137,10 +12093,6 @@
     },
     {
       "name": "饮料分身",
-      "type": "entity"
-    },
-    {
-      "name": "饮料印记",
       "type": "entity"
     },
     {
@@ -13236,10 +12188,6 @@
       "type": "skill"
     },
     {
-      "name": "分身大师",
-      "type": "skill"
-    },
-    {
       "name": "小情绪",
       "type": "skill"
     },
@@ -13276,10 +12224,6 @@
       "type": "skill"
     },
     {
-      "name": "汽水罐",
-      "type": "skill"
-    },
-    {
       "name": "滑步踢",
       "type": "skill"
     },
@@ -13309,10 +12253,6 @@
     },
     {
       "name": "贵族礼仪",
-      "type": "skill"
-    },
-    {
-      "name": "追踪饮料",
       "type": "skill"
     },
     {
@@ -13370,10 +12310,6 @@
       "type": "entity"
     },
     {
-      "name": "皇家盔甲",
-      "type": "entity"
-    },
-    {
       "name": "碎片",
       "type": "entity"
     },
@@ -13391,10 +12327,6 @@
     },
     {
       "name": "饮料分身",
-      "type": "entity"
-    },
-    {
-      "name": "饮料印记",
       "type": "entity"
     },
     {
@@ -13498,23 +12430,11 @@
       "type": "skill"
     },
     {
-      "name": "分身大师",
-      "type": "skill"
-    },
-    {
-      "name": "咸鱼",
-      "type": "skill"
-    },
-    {
       "name": "喜剧之王",
       "type": "skill"
     },
     {
       "name": "喵喵叫",
-      "type": "skill"
-    },
-    {
-      "name": "垃圾桶",
       "type": "skill"
     },
     {
@@ -13542,10 +12462,6 @@
       "type": "skill"
     },
     {
-      "name": "汽水罐",
-      "type": "skill"
-    },
-    {
       "name": "牛仔鞭索",
       "type": "skill"
     },
@@ -13555,10 +12471,6 @@
     },
     {
       "name": "狡兔三窟",
-      "type": "skill"
-    },
-    {
-      "name": "皇家盔甲",
       "type": "skill"
     },
     {
@@ -13575,10 +12487,6 @@
     },
     {
       "name": "迅",
-      "type": "skill"
-    },
-    {
-      "name": "追踪饮料",
       "type": "skill"
     },
     {
@@ -13796,10 +12704,6 @@
       "type": "entity"
     },
     {
-      "name": "皇家火炮",
-      "type": "entity"
-    },
-    {
       "name": "皇家盔甲",
       "type": "entity"
     },
@@ -13956,15 +12860,7 @@
       "type": "item"
     },
     {
-      "name": "感电",
-      "type": "item"
-    },
-    {
       "name": "扁盘",
-      "type": "item"
-    },
-    {
-      "name": "泡泡机",
       "type": "item"
     },
     {
@@ -14056,15 +12952,7 @@
       "type": "skill"
     },
     {
-      "name": "乾坤袋",
-      "type": "skill"
-    },
-    {
       "name": "仙人掌弹弓",
-      "type": "skill"
-    },
-    {
-      "name": "兔子大表哥",
       "type": "skill"
     },
     {
@@ -14096,10 +12984,6 @@
       "type": "skill"
     },
     {
-      "name": "咸鱼",
-      "type": "skill"
-    },
-    {
       "name": "喜剧之王",
       "type": "skill"
     },
@@ -14109,10 +12993,6 @@
     },
     {
       "name": "国王战旗",
-      "type": "skill"
-    },
-    {
-      "name": "垃圾桶",
       "type": "skill"
     },
     {
@@ -14172,15 +13052,7 @@
       "type": "skill"
     },
     {
-      "name": "斗牛",
-      "type": "skill"
-    },
-    {
       "name": "旋刃剑舞",
-      "type": "skill"
-    },
-    {
-      "name": "旋转桶盖",
       "type": "skill"
     },
     {
@@ -14208,10 +13080,6 @@
       "type": "skill"
     },
     {
-      "name": "汽水罐",
-      "type": "skill"
-    },
-    {
       "name": "沙包拳头",
       "type": "skill"
     },
@@ -14233,10 +13101,6 @@
     },
     {
       "name": "火箭筒",
-      "type": "skill"
-    },
-    {
-      "name": "火药桶",
       "type": "skill"
     },
     {
@@ -14264,27 +13128,11 @@
       "type": "skill"
     },
     {
-      "name": "瑜伽球",
-      "type": "skill"
-    },
-    {
-      "name": "皇家火炮",
-      "type": "skill"
-    },
-    {
-      "name": "皇家盔甲",
-      "type": "skill"
-    },
-    {
       "name": "知识即力量",
       "type": "skill"
     },
     {
       "name": "胡椒粉罐头",
-      "type": "skill"
-    },
-    {
-      "name": "胡萝卜",
       "type": "skill"
     },
     {
@@ -14606,10 +13454,6 @@
       "type": "entity"
     },
     {
-      "name": "皇家火炮",
-      "type": "entity"
-    },
-    {
       "name": "皇家盔甲",
       "type": "entity"
     },
@@ -14706,10 +13550,6 @@
       "type": "entity"
     },
     {
-      "name": "饮料印记",
-      "type": "entity"
-    },
-    {
       "name": "香水区域",
       "type": "entity"
     },
@@ -14802,10 +13642,6 @@
       "type": "item"
     },
     {
-      "name": "感电",
-      "type": "item"
-    },
-    {
       "name": "扁盘",
       "type": "item"
     },
@@ -14815,10 +13651,6 @@
     },
     {
       "name": "果盘",
-      "type": "item"
-    },
-    {
-      "name": "泡泡机",
       "type": "item"
     },
     {
@@ -14918,19 +13750,11 @@
       "type": "skill"
     },
     {
-      "name": "乾坤袋",
-      "type": "skill"
-    },
-    {
       "name": "二段跳",
       "type": "skill"
     },
     {
       "name": "仙人掌弹弓",
-      "type": "skill"
-    },
-    {
-      "name": "兔子大表哥",
       "type": "skill"
     },
     {
@@ -14942,19 +13766,11 @@
       "type": "skill"
     },
     {
-      "name": "分身大师",
-      "type": "skill"
-    },
-    {
       "name": "剑客长枪",
       "type": "skill"
     },
     {
       "name": "力大无穷",
-      "type": "skill"
-    },
-    {
-      "name": "咸鱼",
       "type": "skill"
     },
     {
@@ -14971,10 +13787,6 @@
     },
     {
       "name": "国王权杖",
-      "type": "skill"
-    },
-    {
-      "name": "垃圾桶",
       "type": "skill"
     },
     {
@@ -15022,10 +13834,6 @@
       "type": "skill"
     },
     {
-      "name": "手型枪",
-      "type": "skill"
-    },
-    {
       "name": "指甲油",
       "type": "skill"
     },
@@ -15046,15 +13854,7 @@
       "type": "skill"
     },
     {
-      "name": "斗牛",
-      "type": "skill"
-    },
-    {
       "name": "旋刃剑舞",
-      "type": "skill"
-    },
-    {
-      "name": "旋转桶盖",
       "type": "skill"
     },
     {
@@ -15078,14 +13878,6 @@
       "type": "skill"
     },
     {
-      "name": "毛线球",
-      "type": "skill"
-    },
-    {
-      "name": "汽水罐",
-      "type": "skill"
-    },
-    {
       "name": "泡泡棒",
       "type": "skill"
     },
@@ -15095,10 +13887,6 @@
     },
     {
       "name": "漂浮气球",
-      "type": "skill"
-    },
-    {
-      "name": "火药桶",
       "type": "skill"
     },
     {
@@ -15134,14 +13922,6 @@
       "type": "skill"
     },
     {
-      "name": "皇家火炮",
-      "type": "skill"
-    },
-    {
-      "name": "皇家盔甲",
-      "type": "skill"
-    },
-    {
       "name": "知识即力量",
       "type": "skill"
     },
@@ -15170,14 +13950,6 @@
       "type": "skill"
     },
     {
-      "name": "藤蔓",
-      "type": "skill"
-    },
-    {
-      "name": "蘸水笔",
-      "type": "skill"
-    },
-    {
       "name": "西部情谊",
       "type": "skill"
     },
@@ -15199,10 +13971,6 @@
     },
     {
       "name": "追求者出击",
-      "type": "skill"
-    },
-    {
-      "name": "追踪饮料",
       "type": "skill"
     },
     {
@@ -15432,10 +14200,6 @@
       "type": "entity"
     },
     {
-      "name": "饮料印记",
-      "type": "entity"
-    },
-    {
       "name": "香水烟雾",
       "type": "entity"
     },
@@ -15524,10 +14288,6 @@
       "type": "item"
     },
     {
-      "name": "泡泡机",
-      "type": "item"
-    },
-    {
       "name": "狗骨头",
       "type": "item"
     },
@@ -15572,10 +14332,6 @@
       "type": "skill"
     },
     {
-      "name": "分身大师",
-      "type": "skill"
-    },
-    {
       "name": "剑客长枪",
       "type": "skill"
     },
@@ -15596,10 +14352,6 @@
       "type": "skill"
     },
     {
-      "name": "斗牛",
-      "type": "skill"
-    },
-    {
       "name": "旋刃剑舞",
       "type": "skill"
     },
@@ -15616,15 +14368,7 @@
       "type": "skill"
     },
     {
-      "name": "汽水罐",
-      "type": "skill"
-    },
-    {
       "name": "泡泡棒",
-      "type": "skill"
-    },
-    {
-      "name": "火药桶",
       "type": "skill"
     },
     {
@@ -15673,10 +14417,6 @@
     },
     {
       "name": "追求者出击",
-      "type": "skill"
-    },
-    {
-      "name": "追踪饮料",
       "type": "skill"
     },
     {
@@ -15790,14 +14530,6 @@
       "type": "knowledgeCard"
     },
     {
-      "name": "丘比特之箭",
-      "type": "skill"
-    },
-    {
-      "name": "乾坤袋",
-      "type": "skill"
-    },
-    {
       "name": "勇者无惧",
       "type": "skill"
     },
@@ -15823,10 +14555,6 @@
     },
     {
       "name": "天使祝福",
-      "type": "skill"
-    },
-    {
-      "name": "头盔",
       "type": "skill"
     },
     {
@@ -15995,10 +14723,6 @@
     },
     {
       "name": "三叉戟",
-      "type": "skill"
-    },
-    {
-      "name": "丘比特之箭",
       "type": "skill"
     },
     {
@@ -16234,10 +14958,6 @@
       "type": "entity"
     },
     {
-      "name": "花枪",
-      "type": "entity"
-    },
-    {
       "name": "追求者",
       "type": "entity"
     },
@@ -16290,10 +15010,6 @@
       "type": "item"
     },
     {
-      "name": "感电",
-      "type": "item"
-    },
-    {
       "name": "灰花瓶",
       "type": "item"
     },
@@ -16326,10 +15042,6 @@
       "type": "skill"
     },
     {
-      "name": "乾坤袋",
-      "type": "skill"
-    },
-    {
       "name": "仙人掌",
       "type": "skill"
     },
@@ -16355,10 +15067,6 @@
     },
     {
       "name": "勇气冲刺",
-      "type": "skill"
-    },
-    {
-      "name": "垃圾桶",
       "type": "skill"
     },
     {
@@ -16390,10 +15098,6 @@
       "type": "skill"
     },
     {
-      "name": "手型枪",
-      "type": "skill"
-    },
-    {
       "name": "指甲油",
       "type": "skill"
     },
@@ -16422,10 +15126,6 @@
       "type": "skill"
     },
     {
-      "name": "汽水罐",
-      "type": "skill"
-    },
-    {
       "name": "沙包拳头",
       "type": "skill"
     },
@@ -16442,10 +15142,6 @@
       "type": "skill"
     },
     {
-      "name": "火药桶",
-      "type": "skill"
-    },
-    {
       "name": "牛仔吉他",
       "type": "skill"
     },
@@ -16455,14 +15151,6 @@
     },
     {
       "name": "狡兔三窟",
-      "type": "skill"
-    },
-    {
-      "name": "瑜伽球",
-      "type": "skill"
-    },
-    {
-      "name": "皇家盔甲",
       "type": "skill"
     },
     {
@@ -16830,10 +15518,6 @@
       "type": "entity"
     },
     {
-      "name": "皇家火炮",
-      "type": "entity"
-    },
-    {
       "name": "皇家盔甲",
       "type": "entity"
     },
@@ -16907,10 +15591,6 @@
     },
     {
       "name": "饮料分身",
-      "type": "entity"
-    },
-    {
-      "name": "饮料印记",
       "type": "entity"
     },
     {
@@ -17038,15 +15718,7 @@
       "type": "item"
     },
     {
-      "name": "感电",
-      "type": "item"
-    },
-    {
       "name": "拳套盒",
-      "type": "item"
-    },
-    {
-      "name": "泡泡机",
       "type": "item"
     },
     {
@@ -17122,10 +15794,6 @@
       "type": "skill"
     },
     {
-      "name": "乾坤袋",
-      "type": "skill"
-    },
-    {
       "name": "仙人掌",
       "type": "skill"
     },
@@ -17166,19 +15834,11 @@
       "type": "skill"
     },
     {
-      "name": "咸鱼",
-      "type": "skill"
-    },
-    {
       "name": "喜剧之王",
       "type": "skill"
     },
     {
       "name": "喵喵叫",
-      "type": "skill"
-    },
-    {
-      "name": "垃圾桶",
       "type": "skill"
     },
     {
@@ -17222,10 +15882,6 @@
       "type": "skill"
     },
     {
-      "name": "手型枪",
-      "type": "skill"
-    },
-    {
       "name": "指甲油",
       "type": "skill"
     },
@@ -17242,15 +15898,7 @@
       "type": "skill"
     },
     {
-      "name": "斗牛",
-      "type": "skill"
-    },
-    {
       "name": "旋刃剑舞",
-      "type": "skill"
-    },
-    {
-      "name": "旋转桶盖",
       "type": "skill"
     },
     {
@@ -17290,10 +15938,6 @@
       "type": "skill"
     },
     {
-      "name": "汽水罐",
-      "type": "skill"
-    },
-    {
       "name": "沙包拳头",
       "type": "skill"
     },
@@ -17307,10 +15951,6 @@
     },
     {
       "name": "火箭筒",
-      "type": "skill"
-    },
-    {
-      "name": "火药桶",
       "type": "skill"
     },
     {
@@ -17343,18 +15983,6 @@
     },
     {
       "name": "玩具长长长枪",
-      "type": "skill"
-    },
-    {
-      "name": "瑜伽球",
-      "type": "skill"
-    },
-    {
-      "name": "皇家火炮",
-      "type": "skill"
-    },
-    {
-      "name": "皇家盔甲",
       "type": "skill"
     },
     {
@@ -17423,10 +16051,6 @@
     },
     {
       "name": "追求者出击",
-      "type": "skill"
-    },
-    {
-      "name": "追踪饮料",
       "type": "skill"
     },
     {
@@ -17509,6 +16133,10 @@
   "清除吻痕": [
     {
       "name": "受伤",
+      "type": "buff"
+    },
+    {
+      "name": "感电",
       "type": "buff"
     },
     {
@@ -17716,14 +16344,6 @@
       "type": "entity"
     },
     {
-      "name": "皇家火炮",
-      "type": "entity"
-    },
-    {
-      "name": "皇家盔甲",
-      "type": "entity"
-    },
-    {
       "name": "碎片",
       "type": "entity"
     },
@@ -17737,10 +16357,6 @@
     },
     {
       "name": "绿色小淘气",
-      "type": "entity"
-    },
-    {
-      "name": "胡椒粉罐头",
       "type": "entity"
     },
     {
@@ -17928,19 +16544,11 @@
       "type": "item"
     },
     {
-      "name": "感电",
-      "type": "item"
-    },
-    {
       "name": "扁盘",
       "type": "item"
     },
     {
       "name": "拳套盒",
-      "type": "item"
-    },
-    {
-      "name": "泡泡机",
       "type": "item"
     },
     {
@@ -18036,19 +16644,11 @@
       "type": "skill"
     },
     {
-      "name": "乾坤袋",
-      "type": "skill"
-    },
-    {
       "name": "仙人掌",
       "type": "skill"
     },
     {
       "name": "仙人掌弹弓",
-      "type": "skill"
-    },
-    {
-      "name": "兔子大表哥",
       "type": "skill"
     },
     {
@@ -18081,10 +16681,6 @@
     },
     {
       "name": "喵喵叫",
-      "type": "skill"
-    },
-    {
-      "name": "垃圾桶",
       "type": "skill"
     },
     {
@@ -18152,15 +16748,7 @@
       "type": "skill"
     },
     {
-      "name": "斗牛",
-      "type": "skill"
-    },
-    {
       "name": "旋刃剑舞",
-      "type": "skill"
-    },
-    {
-      "name": "旋转桶盖",
       "type": "skill"
     },
     {
@@ -18192,10 +16780,6 @@
       "type": "skill"
     },
     {
-      "name": "汽水罐",
-      "type": "skill"
-    },
-    {
       "name": "沙包拳头",
       "type": "skill"
     },
@@ -18216,10 +16800,6 @@
       "type": "skill"
     },
     {
-      "name": "火药桶",
-      "type": "skill"
-    },
-    {
       "name": "牛仔吉他",
       "type": "skill"
     },
@@ -18237,18 +16817,6 @@
     },
     {
       "name": "猎",
-      "type": "skill"
-    },
-    {
-      "name": "瑜伽球",
-      "type": "skill"
-    },
-    {
-      "name": "皇家火炮",
-      "type": "skill"
-    },
-    {
-      "name": "皇家盔甲",
       "type": "skill"
     },
     {
