@@ -6,6 +6,7 @@ import { useSpecifyTypeKeyboardNavigation } from '@/hooks/useSpecifyTypeKeyboard
 import { useAppContext } from '@/context/AppContext';
 import { useEditMode } from '@/context/EditModeContext';
 import { Buff, SingleItem, SingleItemTypeChineseNameList } from '@/data/types';
+import DetailOwnbuffsCard from '@/features/shared/detail-view/DetailOwnbuffsCard';
 import DetailShell, { DetailSection } from '@/features/shared/detail-view/DetailShell';
 import DetailTextSection from '@/features/shared/detail-view/DetailTextSection';
 import DetailTraitsCard from '@/features/shared/detail-view/DetailTraitsCard';
@@ -59,6 +60,7 @@ export default function BuffDetailClient({ buff }: { buff: Buff }) {
           <div className='-mt-4 space-y-2'>
             <DetailTraitsCard singleItem={{ name: effectiveBuff.name, type: 'buff' }} />
             <RouteReferenceCard />
+            <DetailOwnbuffsCard singleItem={{ name: effectiveBuff.name, type: 'buff' }} />
           </div>
         </DetailTextSection>
       ),
