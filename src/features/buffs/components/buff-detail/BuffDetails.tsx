@@ -1,11 +1,17 @@
 'use client';
 
+import { useState } from 'react';
+
 import { useEditableEntity } from '@/hooks/useEditableGameData';
 import { useLocalBuff } from '@/hooks/useLocalEditEntity';
 import { useSpecifyTypeKeyboardNavigation } from '@/hooks/useSpecifyTypeKeyboardNavigation';
 import { useAppContext } from '@/context/AppContext';
 import { useEditMode } from '@/context/EditModeContext';
 import { Buff, SingleItem, SingleItemTypeChineseNameList } from '@/data/types';
+import {
+  traceDerivativeSourceOwners,
+  type EntityOwnerLookup,
+} from '@/features/buffs/lib/traceDerivativeSourceOwners';
 import DetailOwnbuffsCard from '@/features/shared/detail-view/DetailOwnbuffsCard';
 import DetailShell, { DetailSection } from '@/features/shared/detail-view/DetailShell';
 import DetailTextSection from '@/features/shared/detail-view/DetailTextSection';
@@ -17,11 +23,19 @@ import { editable } from '@/components/ui/editable';
 import SingleItemButton from '@/components/ui/SingleItemButton';
 
 import BuffAttributesCard from './BuffAttributesCard';
+import TraceDerivativeSourceToggle from './TraceDerivativeSourceToggle';
 
-export default function BuffDetailClient({ buff }: { buff: Buff }) {
+export default function BuffDetailClient({
+  buff,
+  entityOwners,
+}: {
+  buff: Buff;
+  entityOwners: EntityOwnerLookup;
+}) {
   const { isEditMode } = useEditMode();
   const { buffName } = useLocalBuff();
   const ed = editable('buffs');
+  const [traceDerivativeSources, setTraceDerivativeSources] = useState(false);
 
   const [effectiveBuff, updateBuff] = useEditableEntity(
     { entityType: 'buffs', entityId: buffName },
@@ -131,12 +145,25 @@ export default function BuffDetailClient({ buff }: { buff: Buff }) {
     });
   } else if (effectiveBuff.source) {
     const sourceItems = effectiveBuff.source;
+    const displayedSourceItems = traceDerivativeSources
+      ? traceDerivativeSourceOwners(sourceItems, entityOwners)
+      : sourceItems;
+    const tracedOwnerCount = displayedSourceItems.length - sourceItems.length;
+    const groupedSourceItems = Object.values(
+      displayedSourceItems.reduce(
+        (acc, item) => {
+          (acc[item.type] ||= []).push(item);
+          return acc;
+        },
+        {} as Record<string, SingleItem[]>
+      )
+    );
 
     sections.push({
       key: 'source',
       content: (
         <DetailTextSection
-          title={`具体来源（${sourceItems.length}个）`}
+          title={`具体来源（${displayedSourceItems.length}个）`}
           sectionId='Section:具体来源'
           value={effectiveBuff.sourceDescription ?? ''}
           fallbackText=''
@@ -144,20 +171,25 @@ export default function BuffDetailClient({ buff }: { buff: Buff }) {
           isDetailedView={isDetailedView}
         >
           <div className='-mt-4 space-y-2'>
-            <div className='text-lg font-bold text-blue-600'>
-              （注意：以下只列举由“角色状态”导致的效果的来源）
+            <div className='flex flex-wrap items-center gap-2'>
+              <TraceDerivativeSourceToggle
+                enabled={traceDerivativeSources}
+                onToggle={() => setTraceDerivativeSources((prev) => !prev)}
+              />
+              <span className='text-lg font-bold text-blue-600'>
+                （注意：以下只列举由“角色状态”导致的效果的来源）
+              </span>
+              {traceDerivativeSources ? (
+                <span className='text-xs text-gray-500 dark:text-gray-400'>
+                  {tracedOwnerCount > 0
+                    ? `已补充 ${tracedOwnerCount} 个拥有者`
+                    : '未找到可补充的拥有者'}
+                </span>
+              ) : null}
             </div>
-            {sourceItems.length >= 10 ? (
+            {displayedSourceItems.length >= 10 ? (
               <AccordionCard
-                items={Object.values(
-                  sourceItems.reduce(
-                    (acc, item) => {
-                      (acc[item.type] ||= []).push(item);
-                      return acc;
-                    },
-                    {} as Record<string, SingleItem[]>
-                  )
-                ).map((singleItemList, key) => ({
+                items={groupedSourceItems.map((singleItemList, key) => ({
                   id: String(key),
                   title: `${SingleItemTypeChineseNameList[singleItemList[0]?.type || 'character']}(${singleItemList.length})`,
                   children: (
@@ -186,7 +218,7 @@ export default function BuffDetailClient({ buff }: { buff: Buff }) {
                   gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
                 }}
               >
-                {sourceItems.map((singleItem, key) => (
+                {displayedSourceItems.map((singleItem, key) => (
                   <SingleItemButton key={key} singleItem={singleItem} />
                 ))}
               </ul>

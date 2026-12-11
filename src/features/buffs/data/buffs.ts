@@ -136,9 +136,9 @@ const buffDefinitions: Record<string, BuffDefinition> = {
     type: '状态',
     class: '全局',
     aliases: ['队友的鼓励'],
-    description: '!{303}。',
+    description: '救援队友和挣脱老鼠夹的速度加快40%。',
     sourceDescription:
-      '仅对鼠角色：在{经典奶酪赛}等经典模式中，自身周围有友方角色（包括部分友方角色类NPC）时，自动获得该状态，没有此类角色后清除该状态。',
+      '仅对鼠角色：在{经典奶酪赛}等经典模式中，自身周围有[友方角色](也包括猫角色及部分友方角色类NPC)时，自动获得该状态，直到周围没有友方角色。',
     unuseImage: true,
     specialImageUrl: '/images/buffs/ic_battle_buff_02.png',
   },
@@ -147,10 +147,10 @@ const buffDefinitions: Record<string, BuffDefinition> = {
     class: '全局',
     aliases: ['1分半', '一分半'],
     description:
-      '!{323}\n!{335}\n!{336}\n（第五块奶酪加速：持续期间，若已推入4块奶酪，则推速最终提高至指定倍数）',
+      '清除并免疫{恐吓}状态；若已推入4块奶酪，则推奶酪速度提高至120%（$常规$text-blue-700 dark:text-blue-300 font-bold#）/50%（$天梯传奇V以上四排$text-blue-700 dark:text-blue-300 font-bold#）。\n特别注意：该状态隶属于{分组3}。游戏进行到应获取本状态的时刻时，若角色持有会免疫分组3相关状态的效果，则无法获得本状态，且后续也不会返还。',
     stack: cheeseStack,
     sourceDescription:
-      '仅对鼠角色：在{经典奶酪赛}等经典模式中，[游戏时间剩余1分30秒时](更准确地说，是游戏开始8分30秒后)，自动获得“第五块奶酪加速-1”；在{天梯}模式，鼠方传奇V到传奇I的四排中，改为“第五块奶酪加速-2”；在{天梯}模式，鼠皇及以上的四排中，改为“第五块奶酪加速-3”。',
+      '仅对鼠角色：在{经典奶酪赛}等经典模式中，[游戏时间剩余1分30秒时](更准确地说，是游戏开始8分30秒后)，自动获得“第五块奶酪加速-1”；在{天梯}模式，鼠方传奇V到传奇I的四排中，改为“第五块奶酪加速-2”；鼠皇及以上的四排中，改为“第五块奶酪加速-3”，且获得时机更晚。',
     unuseImage: true,
     specialImageUrl: '/images/buffs/ic_battle_buff_08.png',
   },
@@ -196,7 +196,8 @@ const buffDefinitions: Record<string, BuffDefinition> = {
   },
   电免疫: {
     type: '状态',
-    description: '!{215}',
+    description:
+      '免疫[大部分](不包括斯飞技能（迅、猎）造成的电击伤害){电击伤害}相关状态，持续5秒。',
     sourceDescription: '只会由{感电}引发。感电结束时，自动获得电免疫效果。',
     unuseImage: true,
     specialImageUrl: '/images/buffs/ic_battle_buff_01.png',

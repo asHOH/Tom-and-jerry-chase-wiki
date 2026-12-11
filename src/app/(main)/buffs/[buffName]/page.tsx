@@ -1,12 +1,14 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import { getPublishedDomainReadModel } from '@/lib/gameData/published/publishedSnapshot';
 import { getPublishedReferenceRoute } from '@/lib/gameData/published/referenceRoute';
 import { getReferenceActionSnapshot } from '@/lib/gameData/published/reverseReferences';
 import { getPublishedEntityRouteReadModel } from '@/lib/gameData/published/routeSelectors';
 import { createArticleJsonLd, generateArticleMetadata, getCanonicalUrl } from '@/lib/metadataUtils';
 import { buffs as canonicalBuffs } from '@/data/static';
 import type { Buff } from '@/data/types';
+import { collectReachableEntityOwnerMap } from '@/features/buffs/lib/traceDerivativeSourceOwners';
 import StructuredData from '@/components/StructuredData';
 
 import BuffDetailClient from './BuffDetailsClient';
@@ -63,9 +65,14 @@ export default async function BuffDetailPage({
   params: Promise<{ buffName: string }>;
 }) {
   const buffName = decodeURIComponent((await params).buffName);
-  const readModel = await getPublishedReferenceRoute('buffs', buffName);
+  const snapshot = await getReferenceActionSnapshot();
+  const [readModel, entitiesReadModel] = await Promise.all([
+    getPublishedReferenceRoute('buffs', buffName),
+    getPublishedDomainReadModel('entities', snapshot),
+  ]);
   if (!readModel) notFound();
   const buff = readModel.data;
+  const entityOwners = collectReachableEntityOwnerMap(buff.source ?? [], entitiesReadModel.data);
   return (
     <>
       <StructuredData data={generateStructuredData(buffName, buff)} />
@@ -75,6 +82,8 @@ export default async function BuffDetailPage({
         referencePage={readModel.referencePage}
         publishedRevision={readModel.revision}
         publishedHistory={readModel.history}
+        entityOwners={entityOwners}
+        entitiesRevision={entitiesReadModel.revision}
       />
     </>
   );
