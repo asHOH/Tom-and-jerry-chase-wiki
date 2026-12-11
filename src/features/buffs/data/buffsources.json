@@ -361,6 +361,10 @@
       "type": "item"
     },
     {
+      "name": "感电",
+      "type": "item"
+    },
+    {
       "name": "拳套盒",
       "type": "item"
     },
@@ -1203,6 +1207,28 @@
     {
       "name": "冰冻保鲜",
       "type": "specialSkill"
+    }
+  ],
+  "饮料变身": [
+    {
+      "name": "巨型比利鼠",
+      "type": "entity"
+    },
+    {
+      "name": "喷洒间",
+      "type": "fixture"
+    },
+    {
+      "name": "药水罐",
+      "type": "fixture"
+    },
+    {
+      "name": "变身饮料",
+      "type": "item"
+    },
+    {
+      "name": "小情绪",
+      "type": "skill"
     }
   ],
   "隐藏": [
@@ -3293,6 +3319,10 @@
     {
       "name": "百叶窗",
       "type": "fixture"
+    },
+    {
+      "name": "感电",
+      "type": "item"
     },
     {
       "name": "电风扇",
@@ -6719,6 +6749,10 @@
   ],
   "伤害": [
     {
+      "name": "爪刀",
+      "type": "buff"
+    },
+    {
       "name": "三角",
       "type": "entity"
     },
@@ -7072,6 +7106,10 @@
     },
     {
       "name": "小鞭炮",
+      "type": "item"
+    },
+    {
+      "name": "感电",
       "type": "item"
     },
     {
@@ -7535,6 +7573,10 @@
     {
       "name": "雷云",
       "type": "entity"
+    },
+    {
+      "name": "感电",
+      "type": "item"
     },
     {
       "name": "电风扇",
@@ -8214,6 +8256,10 @@
       "type": "item"
     },
     {
+      "name": "感电",
+      "type": "item"
+    },
+    {
       "name": "泡泡机",
       "type": "item"
     },
@@ -8601,6 +8647,10 @@
     },
     {
       "name": "感电",
+      "type": "buff"
+    },
+    {
+      "name": "爪刀",
       "type": "buff"
     },
     {
@@ -9221,6 +9271,10 @@
     },
     {
       "name": "小鞭炮",
+      "type": "item"
+    },
+    {
+      "name": "感电",
       "type": "item"
     },
     {
@@ -9875,6 +9929,10 @@
     },
     {
       "name": "感电",
+      "type": "buff"
+    },
+    {
+      "name": "爪刀",
       "type": "buff"
     },
     {
@@ -10555,6 +10613,10 @@
     },
     {
       "name": "小鞭炮",
+      "type": "item"
+    },
+    {
+      "name": "感电",
       "type": "item"
     },
     {
@@ -11394,6 +11456,10 @@
       "type": "buff"
     },
     {
+      "name": "爪刀",
+      "type": "buff"
+    },
+    {
       "name": "猫虚弱",
       "type": "buff"
     },
@@ -12127,6 +12193,10 @@
     },
     {
       "name": "小鞭炮",
+      "type": "item"
+    },
+    {
+      "name": "感电",
       "type": "item"
     },
     {
@@ -13538,6 +13608,10 @@
       "type": "buff"
     },
     {
+      "name": "爪刀",
+      "type": "buff"
+    },
+    {
       "name": "乾坤袋",
       "type": "entity"
     },
@@ -13879,6 +13953,10 @@
     },
     {
       "name": "小鞭炮",
+      "type": "item"
+    },
+    {
+      "name": "感电",
       "type": "item"
     },
     {
@@ -14316,6 +14394,10 @@
       "type": "buff"
     },
     {
+      "name": "爪刀",
+      "type": "buff"
+    },
+    {
       "name": "三角",
       "type": "entity"
     },
@@ -14717,6 +14799,10 @@
     },
     {
       "name": "小鞭炮",
+      "type": "item"
+    },
+    {
+      "name": "感电",
       "type": "item"
     },
     {
@@ -16204,6 +16290,10 @@
       "type": "item"
     },
     {
+      "name": "感电",
+      "type": "item"
+    },
+    {
       "name": "灰花瓶",
       "type": "item"
     },
@@ -16517,6 +16607,10 @@
   "分组16": [
     {
       "name": "感电",
+      "type": "buff"
+    },
+    {
+      "name": "爪刀",
       "type": "buff"
     },
     {
@@ -16941,6 +17035,10 @@
     },
     {
       "name": "小鞭炮",
+      "type": "item"
+    },
+    {
+      "name": "感电",
       "type": "item"
     },
     {
@@ -17414,6 +17512,10 @@
       "type": "buff"
     },
     {
+      "name": "爪刀",
+      "type": "buff"
+    },
+    {
       "name": "鼠虚弱",
       "type": "buff"
     },
@@ -17823,6 +17925,10 @@
     },
     {
       "name": "小鞭炮",
+      "type": "item"
+    },
+    {
+      "name": "感电",
       "type": "item"
     },
     {
