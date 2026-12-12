@@ -7,7 +7,7 @@ import path from 'node:path';
 
 const deployScript = readFileSync('scripts/ops/deploy_server.sh', 'utf8').replaceAll('\r\n', '\n');
 // Git Bash process startup makes the multi-scenario deployment fixture slower on Windows.
-const deploymentTestTimeout = process.platform === 'win32' ? 180_000 : 90_000;
+const deploymentTestTimeout = process.platform === 'win32' ? 360_000 : 90_000;
 
 describe('VPS build rollback contract', () => {
   it('requires candidate metadata and permits null rollback metadata only during forced recovery', () => {

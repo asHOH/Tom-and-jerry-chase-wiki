@@ -2,26 +2,32 @@
 set -euo pipefail
 
 FORCE_BUILD=0
+AUTO_DEPLOY=0
 for arg in "$@"; do
   case "$arg" in
+    --auto) AUTO_DEPLOY=1 ;;
     --force-build) FORCE_BUILD=1 ;;
     -h|--help)
-      echo "Usage: $0 [--force-build]"
+      echo "Usage: $0 [--auto | --force-build]"
       exit 0
       ;;
     *)
-      echo "Unknown argument: $arg. Usage: $0 [--force-build]" >&2
+      echo "Unknown argument: $arg. Usage: $0 [--auto | --force-build]" >&2
       exit 2
       ;;
   esac
 done
+if [ "$AUTO_DEPLOY" = 1 ] && [ "$FORCE_BUILD" = 1 ]; then
+  echo "--auto and --force-build cannot be combined." >&2
+  exit 2
+fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="Tom-and-jerry-chase-wiki"
 REPO_URL="https://github.com/asHOH/Tom-and-jerry-chase-wiki.git"
 # Alternative URL if you need mirroring
 # REPO_URL="https://githubfast.com/asHOH/Tom-and-jerry-chase-wiki.git"
-TARGET_BRANCH="develop"
+TARGET_BRANCH="main"
 # Set this to a specific commit hash to deploy that version. Leave empty to deploy the latest.
 TARGET_COMMIT=""
 # Node.js memory limit in MB. Leave empty to auto-detect from available RAM.
@@ -54,6 +60,7 @@ fi
 
 RELEASES_DIR="$REPO_ROOT.releases"
 DEPLOY_STATE_DIR="$REPO_ROOT/.tmp/deploy"
+AUTO_ATTEMPT="$DEPLOY_STATE_DIR/auto-attempt"
 ENV_FILE="$REPO_ROOT/$ENV_FILE"
 
 # PM2 may launch a daemon. It must not inherit the deployment lock.
@@ -87,6 +94,46 @@ run_with_retry() {
 
 run_git_with_retry() {
   run_with_retry 5 git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 "$@"
+}
+
+check_auto_deploy() {
+  local release api result
+  release="$(readlink -f "$DEPLOY_STATE_DIR/current")"
+  if [ ! -e "$release/.git" ] || [ -n "$TARGET_COMMIT" ]; then
+    echo "Automatic deployment requires a current release and an unpinned main branch." >&2
+    exit 1
+  fi
+  AUTO_BASE="$(git -C "$release" rev-parse HEAD)"
+  if [ "$CURRENT_HASH" = "$AUTO_BASE" ]; then
+    echo "Already serving $CURRENT_HASH."
+    exit 0
+  fi
+  if ! git merge-base --is-ancestor "$AUTO_BASE" "$CURRENT_HASH" ||
+    ! git diff --quiet "$AUTO_BASE" "$CURRENT_HASH" -- supabase/migrations; then
+    echo "Automatic deployment paused: check main history and database migrations before deploying manually." >&2
+    exit 1
+  fi
+  if [ -f "$AUTO_ATTEMPT" ] && [ "$(cat "$AUTO_ATTEMPT")" = "$CURRENT_HASH" ]; then
+    echo "Already attempted $CURRENT_HASH. Retry manually or push a new commit."
+    exit 0
+  fi
+
+  # Cron may expose an older system Node or none at all before ensure_nvm runs.
+  if ! command -v node >/dev/null; then
+    . "${NVM_DIR:-$HOME/.nvm}/nvm.sh"
+  fi
+  api="https://api.github.com/repos/asHOH/Tom-and-jerry-chase-wiki/actions/workflows/ci.yml/runs"
+  result="$(curl -fsS --max-time 20 "$api?branch=main&event=push&head_sha=$CURRENT_HASH&per_page=1" |
+    node -e '
+      const run = JSON.parse(require("fs").readFileSync(0, "utf8")).workflow_runs[0];
+      if (run && (run.head_sha !== process.argv[1] || run.head_branch !== "main" ||
+          run.event !== "push" || run.path !== ".github/workflows/ci.yml")) process.exit(1);
+      console.log(run && run.status === "completed" ? run.conclusion : "pending");
+    ' "$CURRENT_HASH")"
+  if [ "$result" != success ]; then
+    echo "Skipping $CURRENT_HASH: main CI is $result."
+    exit 0
+  fi
 }
 
 run_quietly() {
@@ -651,7 +698,8 @@ if [ ! -d "$REPO_ROOT/.git" ]; then
 else
   echo "Repository exists. Attempting to update..."
   cd "$REPO_ROOT"
-  if run_git_with_retry fetch origin "$TARGET_BRANCH"; then
+  # Older installations were cloned with --single-branch develop.
+  if run_git_with_retry fetch origin "+refs/heads/$TARGET_BRANCH:refs/remotes/origin/$TARGET_BRANCH"; then
     echo "Fetch successful; the serving checkout is unchanged."
   else
     echo "Fatal: could not update '$TARGET_BRANCH' from origin. The existing application process is unchanged."
@@ -661,6 +709,9 @@ fi
 
 CURRENT_HASH="$(git rev-parse "${TARGET_COMMIT:-origin/$TARGET_BRANCH}^{commit}")"
 echo "Resolved source: branch=$TARGET_BRANCH commit=$CURRENT_HASH"
+if [ "$AUTO_DEPLOY" = 1 ]; then
+  check_auto_deploy
+fi
 
 begin_phase "2/6" "Load production environment"
 if [ ! -f "$ENV_FILE" ]; then
@@ -690,6 +741,14 @@ echo "Runtime tools: node=$NODE_VERSION npm=$NPM_VERSION pm2=$PM2_VERSION"
 mkdir -p "$RELEASES_DIR" "$DEPLOY_STATE_DIR"
 RELEASES_DIR="$(cd "$RELEASES_DIR" && pwd -P)"
 find_active_release
+if [ "$AUTO_DEPLOY" = 1 ]; then
+  if [ "$PREVIOUS_SOURCE_HASH" != "$AUTO_BASE" ]; then
+    echo "Automatic deployment paused: PM2 and the current release disagree." >&2
+    exit 1
+  fi
+  # A failed build or cutover must not repeat on every cron tick.
+  printf '%s\n' "$CURRENT_HASH" > "$AUTO_ATTEMPT"
+fi
 cleanup_releases
 
 begin_phase "4/6" "Prepare isolated candidate"

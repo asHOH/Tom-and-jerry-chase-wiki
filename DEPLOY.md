@@ -83,8 +83,8 @@ docker compose up -d
    ```bash
    mkdir -p ~/tjwiki-ops
    cd ~/tjwiki-ops
-   wget https://raw.githubusercontent.com/asHOH/Tom-and-jerry-chase-wiki/develop/scripts/ops/deploy_server.sh
-   wget https://raw.githubusercontent.com/asHOH/Tom-and-jerry-chase-wiki/develop/scripts/ops/start_server.sh
+   wget https://raw.githubusercontent.com/asHOH/Tom-and-jerry-chase-wiki/main/scripts/ops/deploy_server.sh
+   wget https://raw.githubusercontent.com/asHOH/Tom-and-jerry-chase-wiki/main/scripts/ops/start_server.sh
    chmod +x deploy_server.sh start_server.sh
    ```
 
@@ -96,7 +96,7 @@ docker compose up -d
 
    首次运行会克隆仓库到 `Tom-and-jerry-chase-wiki` 目录，并在缺少 `.env.production` 时提示先补齐生产环境变量。
 
-3. 后续更新：
+3. 后续手动更新默认部署 `main`。希望在 `main` 通过 CI 后自动更新，可按[服务器部署与维护手册](./docs/operations/server-deployment.md#自动部署)配置 cron。手动更新命令如下。
 
    ```bash
    cd ~/tjwiki-ops

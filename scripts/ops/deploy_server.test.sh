@@ -25,9 +25,10 @@ git add .
 git commit -qm old
 export OLD_HASH="$(git rev-parse HEAD)"
 cd "$TEST_ROOT"
-git clone -q upstream Tom-and-jerry-chase-wiki
+git clone -q --single-branch --branch develop upstream Tom-and-jerry-chase-wiki
 export CONTROL="$TEST_ROOT/Tom-and-jerry-chase-wiki"
 cd upstream
+git switch -qc main
 printf 'new-source\n' > source.txt
 printf 'new-public\n' > public/image.txt
 git add .
@@ -64,6 +65,17 @@ df() {
 }
 cleanup_child_processes() { :; }
 sleep() { :; }
+curl() {
+  [[ "${@: -1}" == "https://api.github.com/repos/asHOH/Tom-and-jerry-chase-wiki/actions/workflows/ci.yml/runs?branch=main&event=push&head_sha=$CURRENT_HASH&per_page=1" ]] || return 22
+  local sha="$CURRENT_HASH" conclusion=success
+  case "$TEST_MODE" in
+    ci-offline) return 22 ;;
+    ci-missing) echo '{"workflow_runs":[]}'; return ;;
+    ci-failed) conclusion=failure ;;
+    ci-stale) sha="$OLD_HASH" ;;
+  esac
+  printf '{"workflow_runs":[{"head_sha":"%s","head_branch":"main","event":"push","path":".github/workflows/ci.yml","status":"completed","conclusion":"%s"}]}' "$sha" "$conclusion"
+}
 # Git Bash lacks flock and native directory symlinks on some Windows machines.
 if [[ "$(uname -s)" == MINGW* ]]; then
   flock() { :; }
@@ -312,6 +324,35 @@ run_deploy 1 low-disk --force-build
 # Reusing an existing build needs no candidate headroom.
 run_deploy 0 low-disk
 grep -q 'build=skipped' output
+[ ! -s events ]
+
+run_deploy 2 success --auto --force-build
+run_deploy 0 ci-offline --auto
+grep -q 'Already serving' output
+git -C upstream commit -qm update --allow-empty
+for mode in ci-missing ci-failed ci-offline ci-stale; do
+  status=0
+  if [[ "$mode" == ci-offline || "$mode" == ci-stale ]]; then status=1; fi
+  run_deploy "$status" "$mode" --auto
+  [ ! -s events ]
+  [ "$(cat active)" = "$second_release" ]
+done
+run_deploy 1 build-fail --auto
+grep -q build events
+run_deploy 0 success --auto
+grep -q 'Already attempted' output
+[ ! -s events ]
+git -C upstream commit -qm fix --allow-empty
+run_deploy 0 success --auto
+grep -q build-complete events
+[ "$(git -C "$(cat active)" rev-parse HEAD)" = "$(git -C upstream rev-parse HEAD)" ]
+mkdir -p upstream/supabase/migrations
+echo 'select 1;' > upstream/supabase/migrations/example.sql
+git -C upstream add supabase
+git -C upstream commit -qm migration
+git -C upstream commit -qm followup --allow-empty
+run_deploy 1 success --auto
+grep -q 'database migrations' output
 [ ! -s events ]
 
 echo 'Verified isolated release deployments'

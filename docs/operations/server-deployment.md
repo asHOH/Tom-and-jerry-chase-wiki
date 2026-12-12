@@ -28,11 +28,42 @@
 
 2 vCPU、4 GB 内存服务器默认仍使用一个构建 worker。自动堆上限会参考当前可用内存，按为运行中的站点和原生分配预留至少 1 GiB 余量来计算；连最低 768 MiB 堆上限都无法满足时，构建前退出。`NODE_MEMORY_LIMIT` 可显式覆盖传给 Node 的 V8 old-space 上限，但 Next.js 16.3.5 会移除静态生成 worker 的此项限制，因此它不能保证该 worker 或整个构建的内存上限。部署时仍应观察服务器峰值内存；空间不足时改用异机构建。
 
-服务器构建继续跳过 TypeScript 检查，部署前应确保该提交已通过开发端或 CI 检查。脚本不会等待 CI。为避免准备阶段重启其他应用，部署不再自动执行 `pm2 update`；PM2 daemon 升级应单独安排。并发部署由 `flock` 拒绝。
+服务器构建继续跳过 TypeScript 检查。手动部署前应确认目标提交已通过 CI。为避免准备阶段重启其他应用，部署不再自动执行 `pm2 update`。PM2 daemon 升级应单独安排。并发部署由 `flock` 拒绝。
 
 编辑器的“站内图片”列表读取构建生成的 `.site-images-index.json`，不再扫描线上图片目录。普通构建先优化图片，再生成索引，因此保留生成的 WebP/AVIF 选项；`build:skip-images` 只索引当前已有文件。索引随每个发布版本保留，Docker 镜像也会复制它，不能在部署后单独删除。`npm run dev` 会自动生成索引；开发期间增删图片后可运行 `npm run generate:site-images` 刷新列表，无需重启开发服务器。
 
-无法从远程仓库拉取 `develop` 时，脚本同样会以非零状态退出。
+无法从远程仓库拉取 `main` 时，脚本同样会以非零状态退出。原先只克隆了 `develop` 的服务器无需重新克隆。
+
+### 自动部署
+
+首次手动部署成功后，可让 cron 每五分钟用 `--auto` 检查一次 `main`。脚本只在目标提交通过 GitHub 上的 `main` 推送 CI 后才部署该提交。公开仓库无需令牌。提交未变化、CI 未通过或 GitHub 不可用时，站点继续运行原版本。
+
+以下示例适用于已启用 cron、由 root 管理 PM2、仓库位于 `/workspace` 的服务器。自动部署会以该账号执行仓库中的构建代码，请限制 `main` 的写入和合并权限。成功切换后脚本会重置原仓库，启用前请先保存已跟踪文件的本地改动。
+
+如果仓库内脚本的 `--help` 尚未包含 `--auto`，先在 Bash 中输入已审核且包含自动部署功能的完整提交号，单独更新脚本。如果检测到本地改动，先用 `git status` 检查再继续。
+
+```bash
+cd /workspace/Tom-and-jerry-chase-wiki &&
+  read -rp '已审核的提交号（40 位） ' sha &&
+  [[ "$sha" =~ ^[0-9a-f]{40}$ ]] &&
+  git -c core.filemode=false diff --quiet HEAD &&
+  git fetch origin main &&
+  git merge-base --is-ancestor "$sha" FETCH_HEAD &&
+  git restore --source="$sha" --worktree -- scripts/ops/deploy_server.sh
+```
+
+运行一次检查并写入专用定时任务文件。检查时如有符合条件的新版本，会立即部署。
+
+```bash
+bash /workspace/Tom-and-jerry-chase-wiki/scripts/ops/deploy_server.sh --auto &&
+  echo '*/5 * * * * root /bin/bash /workspace/Tom-and-jerry-chase-wiki/scripts/ops/deploy_server.sh --auto 2>&1 | /usr/bin/logger -t tjwiki-deploy' > /etc/cron.d/tjwiki-deploy
+```
+
+用 `journalctl -t tjwiki-deploy -n 50` 查看日志。维护、归档或回退前先移除 `/etc/cron.d/tjwiki-deploy` 并等待正在进行的部署结束。恢复时重新写入上面的任务。
+
+- 如果线上提交不是候选提交的祖先，或两者的 `supabase/migrations/` 有差异，自动部署会暂停。核对历史，按[迁移手册](./supabase-migrations.md)处理需要的数据库变更，确认当前 `main` 已通过 CI 后手动部署一次。
+- 开始准备候选版本后，同一提交只自动尝试一次。构建或切换失败时，排查日志后手动运行 `bash /workspace/Tom-and-jerry-chase-wiki/scripts/ops/deploy_server.sh` 重试，或推送修复。手动命令不检查 CI 和迁移。自动部署不能与 `--force-build` 同时使用。
+- 如果当前版本的 `/api/version` 明确返回 `"gameDataArtifact": null`，自动部署会拒绝切换。确认目标提交已通过 CI 并处理完迁移后，手动加 `--force-build` 重建一次。新版本仍须提供有效的快照信息。
 
 ### 数据库变化后的同版本重建
 
