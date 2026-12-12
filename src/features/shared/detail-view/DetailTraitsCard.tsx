@@ -24,6 +24,8 @@ export default function DetailTraitsCard({ singleItem }: DetailTraitsCardProps) 
     return null;
   }
 
+  const hasRelatedItems = ownEntities.length > 0 || ownPrototypes.length > 0;
+
   const items = [
     {
       id: '0',
@@ -64,6 +66,7 @@ export default function DetailTraitsCard({ singleItem }: DetailTraitsCardProps) 
       items={items}
       singleContent={<SingleItemTraitsText singleItem={singleItem} />}
       lazyMountContent
+      keepEmptyItems={hasRelatedItems}
     />
   );
 }

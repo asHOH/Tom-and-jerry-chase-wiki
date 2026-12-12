@@ -18,6 +18,8 @@ type DetailRelatedCardProps = {
   singleContent: ReactNode;
   lazyMountContent?: boolean;
   openOnHashTargets?: string;
+  /** 保留数量为 0 的栏目（用于展示空的本体/衍生物/原型栏）。 */
+  keepEmptyItems?: boolean;
 };
 
 const contentClassName =
@@ -39,10 +41,14 @@ export default function DetailRelatedCard({
   singleContent,
   lazyMountContent = false,
   openOnHashTargets,
+  keepEmptyItems = false,
 }: DetailRelatedCardProps) {
-  const visibleItems = items.filter((item) => item.count > 0);
+  const visibleItems = keepEmptyItems ? items : items.filter((item) => item.count > 0);
   const accordionItems = visibleItems.map(({ count: _count, ...item }) => item);
-  const defaultOpenId = visibleItems[0]?.id;
+  const firstVisibleItem = visibleItems[0];
+  const defaultOpenItem =
+    firstVisibleItem?.count === 0 ? (visibleItems[1] ?? firstVisibleItem) : firstVisibleItem;
+  const defaultOpenId = defaultOpenItem?.id;
   const accordionProps = defaultOpenId ? { defaultOpenId } : {};
 
   return (
