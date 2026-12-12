@@ -102,7 +102,7 @@ export default function BuffClient({ description, data = buffs, publishedRevisio
   );
   const filteredAttributes = filteredAll.filter((buff) => buff.type === '属性');
   const filteredEffects = filteredAll.filter(
-    (buff) => buff.type !== '状态' && buff.type !== '属性'
+    (buff) => buff.type !== '状态' && buff.type !== '类状态' && buff.type !== '属性'
   );
 
   return (
