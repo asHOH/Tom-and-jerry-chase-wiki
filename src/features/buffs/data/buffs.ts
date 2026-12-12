@@ -319,6 +319,7 @@ const buffDefinitions: Record<string, BuffDefinition> = {
   },
   饮料变身: {
     type: '底层效果',
+    class: '底层效果',
     aliases: ['药水变身'],
     description:
       '持续期间，角色不再被{斯派克}和{遥控机器猫}/{遥控机器鼠}索敌。若为鼠方角色，还会变成{比利鼠}，此时可通过道具键释放[常规攻击](该攻击命中敌方会施加指定状态（由各个饮料变身状态的参数自行决定）)（[有2秒CD](该属性实际上由鼠方角色的“攻击CD”属性决定，但现版本所有鼠角色的此属性均为2，因此进行了合并撰写)），且[免疫](各个饮料变身的免疫项实际上由状态参数决定，但现版本所有鼠方饮料变身均具备该免疫项，因此进行了合并撰写)隶属于{分组3}的状态，并[改变体型](该属性实际上由每个饮料变身内置的参数决定，但现版本仅有鼠方状态具备有效的该属性值，因此进行了合并撰写。不同状态的该参数有差异)。\n\n本词条同时也与{变身}相关。',
@@ -1060,6 +1061,37 @@ const buffDefinitions: Record<string, BuffDefinition> = {
     unuseImage: true,
     specialImageUrl: '/images/buffs/ic_battle_buff_02.png',
   },
+  挣扎读条: {
+    type: '持续效果',
+    class: '交互',
+    aliases: ['挣脱读条'],
+    range: [0, 'infinity'],
+    description:
+      '角色切换至挣扎键位，同时屏幕中出现不会自然增长的交互读条，角色需通过点击挣扎键进行{挣扎}，才能够正常增加读条。\n（注1：本词条特指需要进行挣扎操作的读条，与普通的交互读条无关）\n（注2：不同挣扎读条所需的时长不同。本状态的“取值范围”表示挣脱所需的基础时长，单位：秒）',
+    unuseImage: true,
+    sourceDescription:
+      '老鼠被{抓住}或{绑上火箭}时会出现挣扎读条。此外，部分状态也会出现挣扎读条，此处对它们单独进行列举。',
+    specialImageUrl: '/images/buffs/default-buff.png',
+  },
+  挣扎: {
+    type: '瞬时效果',
+    class: '交互',
+    description:
+      '使角色的{挣扎读条}在1秒内正常增长。\n（挣扎的本质是一种特殊的交互，因此如果在挣脱的瞬间还在进行挣扎，且附近有可进行交互的对象，那可能会立即进行一次交互）。',
+    unuseImage: true,
+    sourceDescription:
+      '当角色进入{挣扎读条}时，可点击挣扎键进行挣扎，进度满后就会{挣脱}（被{绑上火箭}时除外——这种情况下只有出现“星星棒”才会挣脱）。',
+    specialImageUrl: '/images/buffs/default-buff.png',
+  },
+  挣脱: {
+    type: '瞬时效果',
+    class: '交互',
+    description: '解除角色的挣扎读条相关状态（通常来说这意味着角色可重新自由行动）。',
+    unuseImage: true,
+    sourceDescription:
+      '当角色进入{挣扎读条}时，可点击挣扎键进行挣扎，进度满后就会{挣脱}（被{绑上火箭}时除外——这种情况下只有出现“星星棒”才会挣脱）。',
+    specialImageUrl: '/images/buffs/default-buff.png',
+  },
   掉落道具: {
     type: '瞬时效果',
     class: '道具',
@@ -1221,55 +1253,40 @@ const buffDefinitions: Record<string, BuffDefinition> = {
     unuseImage: true,
     specialImageUrl: '/images/buffs/ic_battle_debuff_02.png',
   },
-  挣扎读条: {
+  真视: {
+    aliases: ['透视'],
     type: '持续效果',
-    class: '挣扎',
-    aliases: ['挣脱读条'],
-    range: [0, 'infinity'],
+    class: '视野与地图',
+    description: '持续期间，角色能看到{隐身}或{间歇性隐身}状态下的敌方。',
+    unuseImage: true,
+    specialImageUrl: '/images/buffs/ic_battle_buff_12.png',
+  },
+  免控: {
+    type: '持续效果',
+    class: '霸体',
+    aliases: ['真霸体', '强霸体'],
     description:
-      '角色切换至挣扎键位，同时屏幕中出现不会自然增长的交互读条，角色需通过点击挣扎键进行{挣扎}，才能够正常增加读条。\n（注1：本词条特指需要进行挣扎操作的读条，与普通的交互读条无关）\n（注2：不同挣扎读条所需的时长不同。本状态的“取值范围”表示挣脱所需的基础时长，单位：秒）',
+      '持续期间，角色免疫所有隶属于{分组1}的状态，[但仍会受到伤害](除“仍会受到伤害”与“会击破角色身上的护盾”外，其余结算与真正的“免疫”保持一致，即不会触发其它瞬时效果)。该分组包含了游戏内大多数{眩晕}、{反向}、{失明}、{减速}的状态。',
     unuseImage: true,
-    sourceDescription:
-      '老鼠被{抓住}或{绑上火箭}时会出现挣扎读条。此外，部分状态也会出现挣扎读条，此处对它们单独进行列举。',
-    specialImageUrl: '/images/buffs/default-buff.png',
+    specialImageUrl: '/images/buffs/ic_battle_buff_01.png',
   },
-  挣扎: {
-    type: '瞬时效果',
-    class: '挣扎',
+  跳舞免控: {
+    type: '持续效果',
+    class: '霸体',
+    aliases: ['跳舞霸体', '跳舞'],
     description:
-      '使角色的{挣扎读条}在1秒内正常增长。\n（挣扎的本质是一种特殊的交互，因此如果在挣脱的瞬间还在进行挣扎，且附近有可进行交互的对象，那可能会立即进行一次交互）。',
+      '持续期间，角色免疫所有隶属于{分组14}的状态，[但仍会受到伤害](除“仍会受到伤害”与“会击破角色身上的护盾”外，其余结算与真正的“免疫”保持一致，即不会触发其它瞬时效果)。该分组包含了游戏内大多数来自敌方角色技能的{眩晕}及类似状态，以及{冰块}/{鞭炮}的相关状态。',
     unuseImage: true,
-    sourceDescription:
-      '当角色进入{挣扎读条}时，可点击挣扎键进行挣扎，进度满后就会{挣脱}（被{绑上火箭}时除外——这种情况下只有出现“星星棒”才会挣脱）。',
-    specialImageUrl: '/images/buffs/default-buff.png',
+    specialImageUrl: '/images/buffs/ic_battle_buff_01.png',
   },
-  挣脱: {
-    type: '瞬时效果',
-    class: '挣扎',
-    description: '解除角色的挣扎读条相关状态（通常来说这意味着角色可重新自由行动）。',
-    unuseImage: true,
-    sourceDescription:
-      '当角色进入{挣扎读条}时，可点击挣扎键进行挣扎，进度满后就会{挣脱}（被{绑上火箭}时除外——这种情况下只有出现“星星棒”才会挣脱）。',
-    specialImageUrl: '/images/buffs/default-buff.png',
-  },
-  获得经验: {
-    type: '瞬时效果',
-    class: '经验与等级',
-    aliases: ['提高经验'],
-    range: [0, 'infinity'],
-    description: '使角色获得一定量的经验值。\n注意：鼠方获得的经验将与所有未被放飞的队友平分。',
-    unuseImage: true,
-    specialImageUrl: '/images/buffs/default-buff.png',
-  },
-  初始等级提高: {
-    type: '瞬时效果',
-    class: '经验与等级',
-    aliases: ['初始等级', '提高初始等级', '增加初始等级', '初始等级增加'],
-    range: [0, 'infinity'],
+  霸体: {
+    type: '持续效果',
+    class: '霸体',
+    aliases: ['弱霸体', '伪霸体'],
     description:
-      '在游戏开始时生效，使角色等级立即提高数级（注意：角色初始为1级，因此最终等级为该效果的数值+1）。',
+      '持续期间，角色免疫所有隶属于{分组16}的状态，[但仍会受到伤害](除“仍会受到伤害”与“会击破角色身上的护盾”外，其余结算与真正的“免疫”保持一致，即不会触发其它瞬时效果)。该分组包含了游戏内大多数{眩晕}及类似状态，但同时也包括众多{隐身}状态——这意味着霸体会免疫这些隐身状态。',
     unuseImage: true,
-    specialImageUrl: '/images/buffs/default-buff.png',
+    specialImageUrl: '/images/buffs/ic_battle_buff_01.png',
   },
   清除: {
     type: '瞬时效果',
@@ -1337,32 +1354,24 @@ const buffDefinitions: Record<string, BuffDefinition> = {
       '更改实际上是部分技能用于精准调控对应状态而诞生的特殊机制，此处不再单独列举。',
     specialImageUrl: '/images/buffs/default-buff.png',
   },
-  免控: {
-    type: '持续效果',
-    class: '霸体',
-    aliases: ['真霸体', '强霸体'],
-    description:
-      '持续期间，角色免疫所有隶属于{分组1}的状态，[但仍会受到伤害](除“仍会受到伤害”与“会击破角色身上的护盾”外，其余结算与真正的“免疫”保持一致，即不会触发其它瞬时效果)。该分组包含了游戏内大多数{眩晕}、{反向}、{失明}、{减速}的状态。',
+  获得经验: {
+    type: '瞬时效果',
+    class: '经验与等级',
+    aliases: ['提高经验'],
+    range: [0, 'infinity'],
+    description: '使角色获得一定量的经验值。\n注意：鼠方获得的经验将与所有未被放飞的队友平分。',
     unuseImage: true,
-    specialImageUrl: '/images/buffs/ic_battle_buff_01.png',
+    specialImageUrl: '/images/buffs/default-buff.png',
   },
-  跳舞免控: {
-    type: '持续效果',
-    class: '霸体',
-    aliases: ['跳舞霸体', '跳舞'],
+  初始等级提高: {
+    type: '瞬时效果',
+    class: '特殊',
+    aliases: ['初始等级', '提高初始等级', '增加初始等级', '初始等级增加'],
+    range: [0, 'infinity'],
     description:
-      '持续期间，角色免疫所有隶属于{分组14}的状态，[但仍会受到伤害](除“仍会受到伤害”与“会击破角色身上的护盾”外，其余结算与真正的“免疫”保持一致，即不会触发其它瞬时效果)。该分组包含了游戏内大多数来自敌方角色技能的{眩晕}及类似状态，以及{冰块}/{鞭炮}的相关状态。',
+      '在游戏开始时生效，使角色等级立即提高数级（注意：角色初始为1级，因此最终等级为该效果的数值+1）。',
     unuseImage: true,
-    specialImageUrl: '/images/buffs/ic_battle_buff_01.png',
-  },
-  霸体: {
-    type: '持续效果',
-    class: '霸体',
-    aliases: ['弱霸体', '伪霸体'],
-    description:
-      '持续期间，角色免疫所有隶属于{分组16}的状态，[但仍会受到伤害](除“仍会受到伤害”与“会击破角色身上的护盾”外，其余结算与真正的“免疫”保持一致，即不会触发其它瞬时效果)。该分组包含了游戏内大多数{眩晕}及类似状态，但同时也包括众多{隐身}状态——这意味着霸体会免疫这些隐身状态。',
-    unuseImage: true,
-    specialImageUrl: '/images/buffs/ic_battle_buff_01.png',
+    specialImageUrl: '/images/buffs/default-buff.png',
   },
   可直接抓起: {
     type: '持续效果',
@@ -1391,14 +1400,6 @@ const buffDefinitions: Record<string, BuffDefinition> = {
       '{眩晕}等状态自带“禁止购物”效果。此外，部分状态会特地单独附加该效果，此处对它们的相关来源进行列举。',
     unuseImage: true,
     specialImageUrl: '/images/buffs/default-debuff.png',
-  },
-  真视: {
-    aliases: ['透视'],
-    type: '持续效果',
-    class: '特殊',
-    description: '持续期间，角色能看到{隐身}或{间歇性隐身}状态下的敌方。',
-    unuseImage: true,
-    specialImageUrl: '/images/buffs/ic_battle_buff_12.png',
   },
   牵引: {
     type: '持续效果',
