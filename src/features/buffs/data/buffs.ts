@@ -254,7 +254,7 @@ const buffDefinitions: Record<string, BuffDefinition> = {
     class: '底层效果',
     aliases: ['冰冻', '冰冻眩晕', '爆炸', '爆炸眩晕', '硬直', '僵直', '烫伤', '电击'],
     description:
-      '持续期间，角色无法进行绝大多数操作（包括但不限于移动、跳跃、交互、使用技能等）。\n（注1：根据动画及某些附加效果的不同，“眩晕”在游戏内外实际上[有多个名称](详见本词条别名)，但它们本质上相同。出于习惯，通常将不会掉落道具和老鼠的眩晕称作$硬直$font-bold#或$僵直$font-bold#，其余眩晕则直接默认其具备掉落道具和老鼠效果（[若无，则需在描述中声明](由于过去长期存在名称混用的问题，目前网站上可能还残存部分未应用此规范的文本。若您发现了相关文本错误，欢迎通过在线提交进行修改（详见资料-工具-网站编辑指南），感谢)）',
+      '持续期间，角色无法进行绝大多数操作（包括但不限于移动、跳跃、交互、使用技能等）。\n（注意：根据动画及某些附加效果的不同，“眩晕”在游戏内外实际上[有多个名称](详见本词条别名)，但它们本质上是同一种效果。出于习惯，通常将不会掉落道具和老鼠的眩晕称作$硬直$font-bold#或$僵直$font-bold#，其余眩晕则直接默认其具备掉落道具和老鼠效果（[若无，则需在描述中声明](由于过去长期存在名称混用的问题，目前网站上可能还残存部分未应用此规范的文本。若您发现了相关文本错误，欢迎通过在线提交进行修改（详见资料-工具-网站编辑指南），感谢)）',
     unuseImage: true,
     stack:
       underlyingStack +
@@ -807,8 +807,30 @@ const buffDefinitions: Record<string, BuffDefinition> = {
     ],
     range: ['infinity', 'infinity'],
     description:
-      '持续期间，使角色的{HP上限}提高（或降低）指定数值。\n当角色提高HP上限时，立即{回复}等量的HP（若无，会单独注明）；当角色降低HP上限时，立即失去超出当前HP上限的HP。',
+      '持续期间，使角色的{HP上限}提高（或降低）指定数值。\n当角色提高HP上限时，立即{回复}等量的HP（若无，会单独注明）；当角色降低HP上限时，其HP超过降低后的HP上限的部分将被扣除。',
     stack: '同类效果加算叠加。',
+    unuseImage: true,
+    specialImageUrl: '/images/buffs/ic_battle_buff_05.png',
+  },
+  临时HP上限: {
+    type: '持续效果',
+    class: '回复',
+    aliases: [
+      '临时健康值上限',
+      '临时Hp上限',
+      '临时hp上限',
+      '临时HP值上限',
+      '临时Hp值上限',
+      '临时hp值上限',
+      '临时血量上限',
+      '临时生命值上限',
+      '临时生命上限',
+      '临时HP',
+      '临时健康值',
+    ],
+    range: [0, 'infinity'],
+    description:
+      '持续期间，使角色的{HP上限}临时提高一定数值，但角色降低HP时会降低等量的临时HP上限，降完为止。',
     unuseImage: true,
     specialImageUrl: '/images/buffs/ic_battle_buff_05.png',
   },
@@ -854,27 +876,6 @@ const buffDefinitions: Record<string, BuffDefinition> = {
     range: ['infinity', 'infinity'],
     description: '持续期间，使角色的{HP恢复}属性增加（或减少）指定数值。',
     stack: '同名效果加算叠加。\n' + commonStack,
-    unuseImage: true,
-    specialImageUrl: '/images/buffs/ic_battle_buff_05.png',
-  },
-  临时HP上限: {
-    type: '属性',
-    aliases: [
-      '临时健康值上限',
-      '临时Hp上限',
-      '临时hp上限',
-      '临时HP值上限',
-      '临时Hp值上限',
-      '临时hp值上限',
-      '临时血量上限',
-      '临时生命值上限',
-      '临时生命上限',
-      '临时HP',
-      '临时健康值',
-    ],
-    range: [0, 'infinity'],
-    description:
-      '{HP上限}临时提高一定数值，用于一次性地抵扣伤害。角色HP降低时会降低等量的临时HP上限，降完为止。',
     unuseImage: true,
     specialImageUrl: '/images/buffs/ic_battle_buff_05.png',
   },
