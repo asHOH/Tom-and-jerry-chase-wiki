@@ -35,9 +35,9 @@ jest.mock('../components/SingleItemReverseCard', () => ({
 }));
 
 describe.each([
-  ['traits', DetailTraitsCard],
-  ['references', DetailReverseCard],
-] as const)('related %s', (_name, Card) => {
+  ['traits', DetailTraitsCard, ['衍生物甲(0)', '衍生物乙(0)']],
+  ['references', DetailReverseCard, []],
+] as const)('related %s', (_name, Card, emptyEntityNames) => {
   beforeEach(() => {
     jest.mocked(getOwnEntities).mockReturnValue([
       { name: '衍生物甲', type: 'entity' },
@@ -78,7 +78,7 @@ describe.each([
     expect(screen.queryByText('entity:衍生物乙')).not.toBeInTheDocument();
   });
 
-  it('keeps prototypes visible when owned entities have no entries', () => {
+  it('keeps prototypes visible and applies the empty entity policy', () => {
     const entries = (item: SingleItem) =>
       Array.from({ length: item.type === 'entity' ? 0 : 1 }) as never;
     jest.mocked(singleItemRreverse).mockImplementation(entries);
@@ -86,7 +86,9 @@ describe.each([
 
     render(<Card singleItem={{ name: '当前物件', type: 'item' }} />);
 
-    expect(screen.queryByRole('button', { name: /衍生物/ })).not.toBeInTheDocument();
+    expect(screen.queryAllByRole('button', { name: /^衍生物/ })).toEqual(
+      emptyEntityNames.map((name) => screen.getByRole('button', { name }))
+    );
     expect(screen.getByRole('button', { name: '原型甲(1)' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '当前物件-原型(1)' })).toBeInTheDocument();
   });
