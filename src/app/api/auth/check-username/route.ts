@@ -30,13 +30,13 @@ export async function POST(request: NextRequest) {
     });
     if (blocked) return blocked;
 
-    const { username, token } = await request.json();
+    const { username, token, captchaProvider } = await request.json();
 
     if (!username || typeof username !== 'string') {
       return NextResponse.json({ error: 'Username is required' }, { status: 400 });
     }
 
-    if (!(await verifyCaptchaToken(token))) {
+    if (!(await verifyCaptchaToken(token, captchaProvider))) {
       return NextResponse.json({ error: 'Captcha verification failed' }, { status: 403 });
     }
 

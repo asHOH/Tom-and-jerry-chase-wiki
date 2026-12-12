@@ -3,55 +3,41 @@ import { createHmac, timingSafeEqual } from 'crypto';
 import { supabasePublishableKey } from '@/lib/supabase/config';
 import { env } from '@/env';
 
-export async function verifyCaptchaToken(token: string | null | undefined): Promise<boolean> {
-  const provider = env.NEXT_PUBLIC_CAPTCHA_PROVIDER;
-  const secretKey = env.CAPTCHA_SECRET_KEY;
+export async function verifyCaptchaToken(
+  token: unknown,
+  requestedProvider: unknown = env.NEXT_PUBLIC_CAPTCHA_PROVIDER
+): Promise<boolean> {
+  const primary = env.NEXT_PUBLIC_CAPTCHA_PROVIDER;
+  const fallback = primary === 'turnstile' && requestedProvider === 'hcaptcha';
+  if (requestedProvider !== primary && !fallback) return false;
 
-  // If captcha is disabled or not configured, do nothing.
-  if (!provider || !secretKey) {
-    return true;
-  }
+  // Preserve deployments without CAPTCHA. An optional provider must never
+  // authorize a request with missing credentials.
+  if (!primary || !env.CAPTCHA_SECRET_KEY) return !fallback;
+  if (typeof token !== 'string' || !token.trim()) return false;
 
-  // If no token is provided when captcha is enabled, throw forbidden.
-  if (!token) {
-    return false;
-  }
+  const secret = fallback ? env.HCAPTCHA_FALLBACK_SECRET_KEY : env.CAPTCHA_SECRET_KEY;
+  const sitekey = fallback
+    ? env.NEXT_PUBLIC_HCAPTCHA_FALLBACK_SITE_KEY
+    : env.NEXT_PUBLIC_CAPTCHA_SITE_KEY;
+  if (!secret || (fallback && !sitekey)) return false;
 
-  if (provider === 'hcaptcha') {
-    const params = new URLSearchParams();
-    params.append('response', token);
-    params.append('secret', secretKey);
-
-    const response = await fetch('https://api.hcaptcha.com/siteverify', {
+  try {
+    const params = new URLSearchParams({ response: token, secret });
+    if (requestedProvider === 'hcaptcha' && sitekey) params.set('sitekey', sitekey);
+    const endpoint =
+      requestedProvider === 'hcaptcha'
+        ? 'https://api.hcaptcha.com/siteverify'
+        : 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+    const response = await fetch(endpoint, {
       method: 'POST',
       body: params,
+      signal: AbortSignal.timeout(10000),
     });
-
-    return (await response.json()).success;
+    return response.ok && (await response.json()).success === true;
+  } catch {
+    return false;
   }
-
-  if (provider === 'turnstile') {
-    try {
-      const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          secret: secretKey,
-          response: token,
-        }),
-      });
-
-      const data = await response.json();
-      return !!data.success;
-    } catch (error) {
-      console.error('Turnstile verification failed:', error);
-      return false;
-    }
-  }
-
-  return true;
 }
 
 export function generateCaptchaProof(username: string): string {

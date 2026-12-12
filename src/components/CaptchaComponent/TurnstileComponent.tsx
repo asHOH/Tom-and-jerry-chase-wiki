@@ -1,24 +1,32 @@
-import { Component } from 'react';
-import { Turnstile } from '@marsidev/react-turnstile';
+import { useEffect } from 'react';
+import { DEFAULT_SCRIPT_ID, Turnstile } from '@marsidev/react-turnstile';
 
-import { env } from '@/env';
+import type { CaptchaWidgetProps } from './types';
 
-export default class TurnstileComponent extends Component<{
-  onVerify: (token: string) => void;
-}> {
-  handleVerify = (token: string) => {
-    this.props.onVerify(token);
-  };
+export default function TurnstileComponent({
+  siteKey,
+  onVerify,
+  onFailure,
+  size,
+  theme,
+}: CaptchaWidgetProps) {
+  useEffect(() => {
+    // The loader reuses an existing script by ID, even if the request stalled.
+    return () => {
+      if (!window.turnstile) document.getElementById(DEFAULT_SCRIPT_ID)?.remove();
+    };
+  }, []);
 
-  render() {
-    return (
-      <Turnstile
-        siteKey={env.NEXT_PUBLIC_CAPTCHA_SITE_KEY!}
-        onSuccess={this.handleVerify}
-        // options={{
-        //   size: 'invisible',
-        // }}
-      />
-    );
-  }
+  return (
+    <Turnstile
+      siteKey={siteKey}
+      options={{ size, theme }}
+      scriptOptions={{ onError: () => onFailure('load') }}
+      onSuccess={onVerify}
+      onError={() => onFailure('error')}
+      onUnsupported={() => onFailure('load')}
+      onExpire={() => onFailure('expired')}
+      onTimeout={() => onFailure('expired')}
+    />
+  );
 }

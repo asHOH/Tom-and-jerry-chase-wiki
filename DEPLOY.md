@@ -114,6 +114,15 @@ docker compose up -d
 
    `pm2 startup` 会输出一条需要使用 `sudo` 执行的命令，请按提示执行一次。
 
+### 登录与注册的备用验证码（可选）
+
+主验证使用 Turnstile 时，保留 `NEXT_PUBLIC_CAPTCHA_PROVIDER=turnstile`、`NEXT_PUBLIC_CAPTCHA_SITE_KEY` 和 `CAPTCHA_SECRET_KEY`。如需让用户在验证失败或等待过久时切换到 hCaptcha，在 `.env.production` 中同时配置以下两项并重新构建部署。
+
+- `NEXT_PUBLIC_HCAPTCHA_FALLBACK_SITE_KEY` 填写用于本站域名的 hCaptcha 站点密钥。
+- `HCAPTCHA_FALLBACK_SECRET_KEY` 填写对应的 hCaptcha 服务端密钥，仅供服务端使用。
+
+不启用备用验证时，两项均留空。仅配置备用站点密钥会显示切换按钮，但服务端会拒绝该验证。原有单独使用 hCaptcha 的部署仍使用主验证的三项配置。
+
 ## 方法三 手动构建
 
 ### 第 1 步 安装 Node.js

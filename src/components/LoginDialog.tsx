@@ -13,8 +13,10 @@ import { BaseDialog } from '@/components/ui/BaseDialog';
 import Button from '@/components/ui/Button';
 import { FormInput } from '@/components/ui/FormControls';
 import { CloseIcon } from '@/components/icons/CommonIcons';
+import { env } from '@/env';
 
 import CaptchaComponent from './CaptchaComponent';
+import type { CaptchaIssue, CaptchaProvider } from './CaptchaComponent/types';
 
 type LoginDialogProps = {
   open: boolean;
@@ -24,11 +26,27 @@ type LoginDialogProps = {
 
 type AuthStep = 'username' | 'password' | 'register';
 
+type CaptchaAttempt = {
+  id: number;
+  provider: CaptchaProvider;
+  token: string | null;
+  issue: CaptchaIssue | null;
+};
+
+function createCaptchaAttempt(
+  id = 0,
+  provider = env.NEXT_PUBLIC_CAPTCHA_PROVIDER,
+  issue: CaptchaIssue | null = null
+): CaptchaAttempt {
+  return { id, provider, token: provider ? null : '', issue: provider ? issue : null };
+}
+
 const LoginDialog: React.FC<LoginDialogProps> = ({ open, onClose, isMobile }) => {
   const router = useRouter();
   const { mutate } = useSWRConfig();
   const shouldReduceMotion = useReducedMotion();
   const dialogSessionRef = useRef(0);
+  const captchaRegion = useRef<HTMLDivElement>(null);
   const feedbackId = useId();
   const [step, setStep] = useState<AuthStep>('username');
   const [username, setUsername] = useState('');
@@ -37,7 +55,7 @@ const LoginDialog: React.FC<LoginDialogProps> = ({ open, onClose, isMobile }) =>
   const [nickname, setNickname] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [token, setToken] = useState<string | null>(null);
+  const [captcha, setCaptcha] = useState(createCaptchaAttempt);
   const [captchaProof, setCaptchaProof] = useState<string | null>(null);
 
   const [isUsernameCorrect, setIsUsernameCorrect] = useState(false);
@@ -75,7 +93,7 @@ const LoginDialog: React.FC<LoginDialogProps> = ({ open, onClose, isMobile }) =>
     setNickname('');
     setIsLoading(false);
     setError(null);
-    setToken(null);
+    setCaptcha((current) => createCaptchaAttempt(current.id + 1));
     setCaptchaProof(null);
     setIsUsernameCorrect(false);
     setPasswordStrength(null);
@@ -121,29 +139,36 @@ const LoginDialog: React.FC<LoginDialogProps> = ({ open, onClose, isMobile }) =>
     };
   }, [open, password, step]);
 
+  const restartCaptcha = (provider: CaptchaProvider, issue: CaptchaIssue | null = null) => {
+    setCaptcha((current) => createCaptchaAttempt(current.id + 1, provider, issue));
+  };
+
   const checkUsername = async () => {
-    if (token === null) {
-      setError('请通过验证码。');
-      return;
-    }
+    if (captcha.token === null || isLoading) return;
     if (!isUsernameCorrect) {
       setError('用户名格式错误。');
       return;
     }
     const session = dialogSessionRef.current;
+    // Siteverify tokens are single-use, even if the subsequent lookup fails.
+    restartCaptcha(captcha.provider);
     setIsLoading(true);
     setError(null);
     try {
       const response = await fetch('/api/auth/check-username', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, token }),
+        body: JSON.stringify({ username, token: captcha.token, captchaProvider: captcha.provider }),
       });
       const data = await response.json();
+      if (session !== dialogSessionRef.current) return;
       if (!response.ok) {
+        if (data.error === 'Captcha verification failed') {
+          restartCaptcha(captcha.provider, 'error');
+          return;
+        }
         throw new Error(data.error || '发生错误。');
       }
-      if (session !== dialogSessionRef.current) return;
 
       if (data.captchaProof) {
         setCaptchaProof(data.captchaProof);
@@ -175,6 +200,13 @@ const LoginDialog: React.FC<LoginDialogProps> = ({ open, onClose, isMobile }) =>
     }
   };
 
+  const retryExpiredProof = () => {
+    setCaptchaProof(null);
+    if (!captcha.provider) setError('操作超时，请重新提交。');
+    restartCaptcha(captcha.provider, 'expired');
+    setStep('username');
+  };
+
   const handleLogin = async (
     isPasswordless = false,
     proof: string | null = null,
@@ -196,6 +228,10 @@ const LoginDialog: React.FC<LoginDialogProps> = ({ open, onClose, isMobile }) =>
       });
       const data = await response.json();
       if (!response.ok) {
+        if (session === dialogSessionRef.current && data.error === 'Captcha verification failed') {
+          retryExpiredProof();
+          return;
+        }
         throw new Error(data.error || '登录失败。');
       }
       // Server-side login sets HttpOnly cookies; refresh to reflect session client-side
@@ -237,6 +273,10 @@ const LoginDialog: React.FC<LoginDialogProps> = ({ open, onClose, isMobile }) =>
       });
       const data = await response.json();
       if (!response.ok) {
+        if (session === dialogSessionRef.current && data.error === 'Captcha verification failed') {
+          retryExpiredProof();
+          return;
+        }
         throw new Error(data.error || '注册失败。');
       }
       // After successful registration, log the user in.
@@ -425,16 +465,53 @@ const LoginDialog: React.FC<LoginDialogProps> = ({ open, onClose, isMobile }) =>
               placeholder='用户名，支持汉字、拉丁字母、数字和._-+'
               aria-label='用户名'
               value={username}
-              onChange={(e) => setUsername(e.target.value)}
+              disabled={isLoading}
+              onChange={(e) => {
+                setUsername(e.target.value);
+                // An expired proof can return a partially filled form to this step.
+                setPassword('');
+                setConfirmPassword('');
+                setNickname('');
+                setRegistrationSubmitted(false);
+                setError(null);
+              }}
               autoFocus
             />
-            <div className='my-3'>
-              <CaptchaComponent
-                onVerify={function (token) {
-                  setToken(token);
-                }}
-              />
-            </div>
+            {captcha.provider && (
+              <div
+                ref={captchaRegion}
+                role='group'
+                aria-label='人机验证'
+                tabIndex={-1}
+                className='focus-visible:outline-focus rounded-md focus-visible:outline-2 focus-visible:outline-offset-2'
+              >
+                {!isLoading && (
+                  <CaptchaComponent
+                    key={captcha.id}
+                    provider={captcha.provider}
+                    issue={captcha.issue}
+                    verified={captcha.token !== null}
+                    onRestart={(provider) => {
+                      captchaRegion.current?.focus({ preventScroll: true });
+                      setError(null);
+                      restartCaptcha(provider);
+                    }}
+                    onVerify={(token) => {
+                      setCaptcha((current) =>
+                        current.id === captcha.id && !current.issue
+                          ? { ...current, token }
+                          : current
+                      );
+                    }}
+                    onFailure={(issue) => {
+                      setCaptcha((current) =>
+                        current.id === captcha.id ? { ...current, token: null, issue } : current
+                      );
+                    }}
+                  />
+                )}
+              </div>
+            )}
           </>
         );
     }
@@ -491,6 +568,7 @@ const LoginDialog: React.FC<LoginDialogProps> = ({ open, onClose, isMobile }) =>
           disabled={
             isLoading ||
             !isUsernameCorrect ||
+            (step === 'username' && captcha.token === null) ||
             (step === 'register' &&
               ((!!password && (!passwordStrength || passwordStrength.strength <= 1)) ||
                 (!!confirmPassword && password !== confirmPassword)))

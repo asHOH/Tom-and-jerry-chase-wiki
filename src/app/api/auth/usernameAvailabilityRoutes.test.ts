@@ -57,7 +57,7 @@ jest.mock('@/lib/cacheTags', () => ({
   invalidateCache: jest.fn(),
 }));
 
-const request = () =>
+const request = (captchaProvider?: string) =>
   new NextRequest('https://example.test/api/auth', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -66,6 +66,7 @@ const request = () =>
       nickname: '新用户',
       password: 'ValidPassw0rd!',
       token: 'captcha-token',
+      captchaProvider,
       captchaToken: 'captcha-proof',
     }),
   });
@@ -153,6 +154,12 @@ it.each([
   const response = await checkUsername(request());
   expect(response.status).toBe(200);
   expect(await response.json()).toEqual(expected);
+});
+
+it('forwards the selected CAPTCHA provider before issuing the username proof', async () => {
+  const response = await checkUsername(request('hcaptcha'));
+  expect(verifyCaptchaToken).toHaveBeenCalledWith('captcha-token', 'hcaptcha');
+  expect(await response.json()).toEqual({ status: 'not_exists', captchaProof: 'captcha-proof' });
 });
 
 it('registration rejects an existing username before creating an account', async () => {

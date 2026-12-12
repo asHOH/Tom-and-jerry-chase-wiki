@@ -2,7 +2,9 @@ import React, { type JSX } from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 import * as passwordUtils from '@/lib/passwordUtils';
+import { env } from '@/env';
 
+import type { CaptchaWidgetProps } from './CaptchaComponent/types';
 import LoginDialog from './LoginDialog';
 
 const mockConvertToPinyin = jest.fn(async (value: string) => value);
@@ -22,11 +24,39 @@ jest.mock('@/lib/pinyinUtils', () => ({
   convertToPinyin: (value: string) => mockConvertToPinyin(value),
 }));
 
-jest.mock('./CaptchaComponent', () => ({
+jest.mock('@/env', () => ({
+  env: {
+    NEXT_PUBLIC_CAPTCHA_PROVIDER: 'turnstile',
+    NEXT_PUBLIC_CAPTCHA_SITE_KEY: 'turnstile-site',
+    NEXT_PUBLIC_HCAPTCHA_FALLBACK_SITE_KEY: 'hcaptcha-site',
+  },
+}));
+
+let mockLastVerify: CaptchaWidgetProps['onVerify'];
+jest.mock('./CaptchaComponent/TurnstileComponent', () => ({
   __esModule: true,
-  default: ({ onVerify }: { onVerify: (token: string) => void }) => (
-    <button type='button' onClick={() => onVerify('captcha-token')}>
-      通过验证码
+  default: ({ onVerify, onFailure }: CaptchaWidgetProps) => {
+    mockLastVerify = onVerify;
+    return (
+      <>
+        <button type='button' onClick={() => onVerify('captcha-token')}>
+          通过验证码
+        </button>
+        <button type='button' onClick={() => onFailure('load')}>
+          加载失败
+        </button>
+        <button type='button' onClick={() => onFailure('expired')}>
+          验证码过期
+        </button>
+      </>
+    );
+  },
+}));
+jest.mock('./CaptchaComponent/HCaptchaComponent', () => ({
+  __esModule: true,
+  default: ({ onVerify, siteKey }: CaptchaWidgetProps) => (
+    <button type='button' onClick={() => onVerify('fresh-token')}>
+      {siteKey}
     </button>
   ),
 }));
@@ -64,7 +94,7 @@ describe('LoginDialog', () => {
 
   async function enterRegistration() {
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'tester' } });
-    fireEvent.click(screen.getByRole('button', { name: '通过验证码' }));
+    fireEvent.click(await screen.findByRole('button', { name: '通过验证码' }));
     await waitFor(() => expect(screen.getByRole('button', { name: '继续' })).toBeEnabled());
     fireEvent.click(screen.getByRole('button', { name: '继续' }));
     await screen.findByRole('heading', { name: '创建账户' });
@@ -92,7 +122,7 @@ describe('LoginDialog', () => {
     const username = screen.getByRole('textbox', { name: '用户名' });
     fireEvent.change(username, { target: { value: 'tester' } });
     expect(username).toHaveAccessibleName('用户名');
-    fireEvent.click(screen.getByRole('button', { name: '通过验证码' }));
+    fireEvent.click(await screen.findByRole('button', { name: '通过验证码' }));
     await waitFor(() => expect(screen.getByRole('button', { name: '继续' })).toBeEnabled());
     fireEvent.click(screen.getByRole('button', { name: '继续' }));
 
@@ -102,6 +132,136 @@ describe('LoginDialog', () => {
     fireEvent.change(password, { target: { value: strongPassword } });
     expect(password).toHaveValue(strongPassword);
     expect(password).toHaveAccessibleName('密码');
+  });
+
+  it('offers hCaptcha on failure and ignores callbacks from the old widget', async () => {
+    render(<LoginDialog open onClose={jest.fn()} isMobile />);
+    fireEvent.change(screen.getByLabelText('用户名'), { target: { value: 'tester' } });
+    const failed = await screen.findByText('加载失败');
+    expect(screen.queryByText('切换到 hCaptcha')).not.toBeInTheDocument();
+    const stale = mockLastVerify;
+    fireEvent.click(failed);
+    fireEvent.click(screen.getByText('切换到 hCaptcha'));
+    const fallback = await screen.findByText('hcaptcha-site');
+    expect(screen.getByRole('group', { name: '人机验证' })).toHaveFocus();
+    act(() => stale('late-token'));
+    expect(screen.getByText('继续')).toBeDisabled();
+    expect(fetch).not.toHaveBeenCalled();
+    fireEvent.click(fallback);
+    fireEvent.click(screen.getByText('继续'));
+    await screen.findByText('创建账户');
+    expect(fetch).toHaveBeenCalledWith(
+      '/api/auth/check-username',
+      expect.objectContaining({
+        body: JSON.stringify({
+          username: 'tester',
+          token: 'fresh-token',
+          captchaProvider: 'hcaptcha',
+        }),
+      })
+    );
+  });
+
+  it('requires a new token after expiry, server rejection and an uncertain response', async () => {
+    jest
+      .mocked(fetch)
+      .mockResolvedValueOnce({
+        ok: false,
+        json: async () => ({ error: 'Captcha verification failed' }),
+      } as Response)
+      .mockRejectedValueOnce(new Error('offline'));
+    render(<LoginDialog open onClose={jest.fn()} isMobile />);
+    fireEvent.change(screen.getByLabelText('用户名'), { target: { value: 'tester' } });
+    const submit = screen.getByText('继续');
+    fireEvent.click(await screen.findByText('通过验证码'));
+    await waitFor(() => expect(submit).toBeEnabled());
+    fireEvent.click(screen.getByText('验证码过期'));
+    expect(submit).toBeDisabled();
+    fireEvent.click(screen.getByText('重新验证'));
+    fireEvent.click(await screen.findByText('通过验证码'));
+    fireEvent.click(submit);
+    await screen.findByText('验证未通过，请重试。');
+    expect(submit).toBeDisabled();
+    fireEvent.click(screen.getByText('切换到 hCaptcha'));
+    fireEvent.click(await screen.findByText('hcaptcha-site'));
+    fireEvent.click(submit);
+    await screen.findByText('offline');
+    expect(screen.getByText('继续')).toBeDisabled();
+    expect(await screen.findByText('hcaptcha-site')).toBeInTheDocument();
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('offers a retry alone without fallback credentials', async () => {
+    jest.replaceProperty(env, 'NEXT_PUBLIC_HCAPTCHA_FALLBACK_SITE_KEY', undefined);
+    render(<LoginDialog open onClose={jest.fn()} isMobile />);
+    fireEvent.click(await screen.findByText('加载失败'));
+    expect(screen.queryByText('切换到 hCaptcha')).not.toBeInTheDocument();
+    expect(screen.getByText('重新验证')).toBeEnabled();
+  });
+
+  it('offers recovery after a silent stall without interrupting the original challenge', async () => {
+    jest.useFakeTimers();
+    try {
+      render(<LoginDialog open onClose={jest.fn()} isMobile />);
+      const original = await screen.findByText('通过验证码');
+      act(() => {
+        jest.advanceTimersByTime(12000);
+      });
+      expect(screen.getByText('切换到 hCaptcha')).toBeEnabled();
+      expect(screen.getByText('通过验证码')).toBe(original);
+      fireEvent.click(original);
+      expect(screen.queryByText('重新验证')).not.toBeInTheDocument();
+      expect(screen.queryByText('切换到 hCaptcha')).not.toBeInTheDocument();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('allows another username check after proof expiry with CAPTCHA disabled', async () => {
+    jest.replaceProperty(env, 'NEXT_PUBLIC_CAPTCHA_PROVIDER', undefined);
+    jest
+      .mocked(fetch)
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ status: 'exists_with_password', captchaProof: 'old' }),
+      } as Response)
+      .mockResolvedValueOnce({
+        ok: false,
+        json: async () => ({ error: 'Captcha verification failed' }),
+      } as Response);
+    render(<LoginDialog open onClose={jest.fn()} isMobile />);
+    fireEvent.change(screen.getByLabelText('用户名'), { target: { value: 'tester' } });
+    await waitFor(() => expect(screen.getByText('继续')).toBeEnabled());
+    fireEvent.click(screen.getByText('继续'));
+    fireEvent.change(await screen.findByLabelText('密码'), { target: { value: strongPassword } });
+    fireEvent.click(screen.getByText('继续'));
+    expect(await screen.findByLabelText('用户名')).toHaveValue('tester');
+    expect(screen.getByText('继续')).toBeEnabled();
+    fireEvent.click(screen.getByText('继续'));
+    await screen.findByText('创建账户');
+  });
+
+  it('clears registration fields when the username changes after proof expiry', async () => {
+    render(<LoginDialog open onClose={jest.fn()} isMobile />);
+    await enterRegistration();
+    fireEvent.change(screen.getByLabelText('昵称'), { target: { value: '昵称' } });
+    fireEvent.change(screen.getByLabelText('密码'), { target: { value: strongPassword } });
+    fireEvent.change(screen.getByLabelText('确认密码'), { target: { value: strongPassword } });
+    await screen.findByRole('meter');
+    jest.mocked(fetch).mockResolvedValueOnce({
+      ok: false,
+      json: async () => ({ error: 'Captcha verification failed' }),
+    } as Response);
+    fireEvent.click(screen.getByText('继续'));
+    expect(await screen.findByLabelText('用户名')).toHaveValue('tester');
+    fireEvent.change(screen.getByLabelText('用户名'), { target: { value: 'different' } });
+    fireEvent.click(screen.getByText('重新验证'));
+    expect(screen.getByRole('group', { name: '人机验证' })).toHaveFocus();
+    fireEvent.click(await screen.findByText('通过验证码'));
+    fireEvent.click(screen.getByText('继续'));
+    await screen.findByText('创建账户');
+    for (const field of ['昵称', '密码', '确认密码'])
+      expect(screen.getByLabelText(field)).toHaveValue('');
   });
 
   it('keeps strength feedback separate from live confirmation errors', async () => {
