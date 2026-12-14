@@ -201,24 +201,21 @@ function unchangedSegments(value: string | null): ArticleDiffSegment[] {
 
 function changedSegments(
   oldText: string,
-  newText: string
+  newText: string,
+  timeout: number
 ): {
   oldSegments: ArticleDiffSegment[];
   newSegments: ArticleDiffSegment[];
-} {
+} | null {
+  if (timeout <= 0) return null;
   const intlSegmenter = new Intl.Segmenter('zh-CN', { granularity: 'word' });
   const changes = diffWords(oldText, newText, {
     intlSegmenter,
     maxEditLength: MAX_INLINE_EDIT_LENGTH,
-    timeout: INLINE_DIFF_TIMEOUT_MS,
+    timeout,
   });
 
-  if (!changes) {
-    return {
-      oldSegments: [{ value: oldText, kind: 'removed' }],
-      newSegments: [{ value: newText, kind: 'added' }],
-    };
-  }
+  if (!changes) return null;
 
   return {
     oldSegments: changes
@@ -236,8 +233,14 @@ function changedSegments(
   };
 }
 
-function buildRowsFromChanges(changes: ChangeObject<string[]>[]): ArticleDiffRow[] {
+function buildRowsFromChanges(
+  changes: ChangeObject<string[]>[],
+  simplified = false
+): ArticleDiffResult {
   const rows: ArticleDiffRow[] = [];
+  // The moderation queue renders multiple diffs at once. Share the inline budget
+  // across the entire article rather than starting a new timeout per paragraph.
+  const deadline = performance.now() + INLINE_DIFF_TIMEOUT_MS;
   let oldLineNumber = 1;
   let newLineNumber = 1;
   let removed: string[] = [];
@@ -248,13 +251,12 @@ function buildRowsFromChanges(changes: ChangeObject<string[]>[]): ArticleDiffRow
     for (let index = 0; index < rowCount; index += 1) {
       const oldText = removed[index] ?? null;
       const newText = added[index] ?? null;
+      const paired = oldText !== null && newText !== null;
       const inline =
-        oldText !== null && newText !== null
-          ? changedSegments(oldText, newText)
-          : {
-              oldSegments: oldText ? [{ value: oldText, kind: 'removed' as const }] : [],
-              newSegments: newText ? [{ value: newText, kind: 'added' as const }] : [],
-            };
+        paired && !simplified
+          ? changedSegments(oldText, newText, deadline - performance.now())
+          : null;
+      if (paired && !inline) simplified = true;
 
       rows.push({
         kind: oldText === null ? 'added' : newText === null ? 'removed' : 'changed',
@@ -262,7 +264,8 @@ function buildRowsFromChanges(changes: ChangeObject<string[]>[]): ArticleDiffRow
         newLineNumber: newText === null ? null : newLineNumber++,
         oldText,
         newText,
-        ...inline,
+        oldSegments: inline?.oldSegments ?? (oldText ? [{ value: oldText, kind: 'removed' }] : []),
+        newSegments: inline?.newSegments ?? (newText ? [{ value: newText, kind: 'added' }] : []),
       });
     }
     removed = [];
@@ -294,10 +297,10 @@ function buildRowsFromChanges(changes: ChangeObject<string[]>[]): ArticleDiffRow
   });
   flushChangedRows();
 
-  return rows;
+  return { rows, identical: false, simplified };
 }
 
-function buildSimplifiedRows(oldLines: string[], newLines: string[]): ArticleDiffRow[] {
+function buildSimplifiedRows(oldLines: string[], newLines: string[]): ArticleDiffResult {
   const changes: ChangeObject<string[]>[] = [];
   if (oldLines.length > 0) {
     changes.push({ value: oldLines, added: false, removed: true, count: oldLines.length });
@@ -305,7 +308,7 @@ function buildSimplifiedRows(oldLines: string[], newLines: string[]): ArticleDif
   if (newLines.length > 0) {
     changes.push({ value: newLines, added: true, removed: false, count: newLines.length });
   }
-  return buildRowsFromChanges(changes);
+  return buildRowsFromChanges(changes, true);
 }
 
 export function createArticleDiff(
@@ -338,9 +341,7 @@ export function createArticleDiff(
     timeout: DIFF_TIMEOUT_MS,
   });
 
-  return changes
-    ? { rows: buildRowsFromChanges(changes), identical: false, simplified: false }
-    : { rows: buildSimplifiedRows(oldLines, newLines), identical: false, simplified: true };
+  return changes ? buildRowsFromChanges(changes) : buildSimplifiedRows(oldLines, newLines);
 }
 
 export function collapseArticleDiffRows(

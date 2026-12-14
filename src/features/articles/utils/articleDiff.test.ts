@@ -67,6 +67,27 @@ describe('article diff utilities', () => {
     });
   });
 
+  it('falls back to whole paragraphs when the shared inline budget runs out', () => {
+    const now = jest
+      .spyOn(performance, 'now')
+      .mockReturnValueOnce(0)
+      .mockReturnValueOnce(1)
+      .mockReturnValue(500);
+    try {
+      const result = createArticleDiff(
+        '<p>在厨房集合。</p><p>到厨房找队友。</p><p>保持联络。</p>',
+        '<p>在餐厅集合。</p><p>到餐厅找队友。</p><p>保持联络。</p>'
+      );
+      expect(result.simplified).toBe(true);
+      expect(result.rows[0]?.oldSegments).toContainEqual({ value: '厨房', kind: 'removed' });
+      expect(result.rows[1]?.oldSegments).toEqual([{ value: '到厨房找队友。', kind: 'removed' }]);
+      expect(result.rows[1]?.newSegments).toEqual([{ value: '到餐厅找队友。', kind: 'added' }]);
+      expect(result.rows[2]?.kind).toBe('context');
+    } finally {
+      now.mockRestore();
+    }
+  });
+
   it('collapses long unchanged regions and expands a selected gap', () => {
     const oldContent = Array.from({ length: 10 }, (_, index) => `<p>段落 ${index}</p>`).join('');
     const newContent = oldContent.replace('段落 5', '修改后的段落 5');

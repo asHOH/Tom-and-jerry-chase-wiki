@@ -13,6 +13,7 @@ import { fetchJson } from '@/lib/fetchJson';
 import { getSubmissionStatusPresentation } from '@/lib/submissionStatus';
 import { useClearArticleClientCache } from '@/hooks/useClearArticleClientCache';
 import { ARTICLE_CACHE_REFRESH_WARNING } from '@/constants/articles';
+import PendingArticleDiff from '@/features/articles/components/PendingArticleDiff';
 import Button from '@/components/ui/Button';
 import ButtonLink from '@/components/ui/ButtonLink';
 import Card from '@/components/ui/Card';
@@ -45,15 +46,19 @@ interface Submission {
   proposed_character_id?: string | null;
 }
 
+type PublishedVersions = Record<string, { id: string; content: string } | null>;
+
 interface SubmissionsData {
   submissions: Submission[];
   count: number;
+  published?: PublishedVersions;
 }
 
 // API response for moderators
 interface ModerationApiResponse {
   submissions: Array<Omit<Submission, 'title'> & { article_title: string }>;
   count: number;
+  published: PublishedVersions;
 }
 
 // API response for regular users
@@ -62,6 +67,35 @@ interface UserApiResponse {
     Omit<Submission, 'id' | 'version_id'> & { title: string; preview_token: string }
   >;
   total_count: number;
+}
+
+function SubmissionPreview({
+  submission,
+  published,
+}: {
+  submission: Submission;
+  published: PublishedVersions | undefined;
+}) {
+  const baseline = published?.[submission.article_id];
+  if (baseline) {
+    return (
+      <PendingArticleDiff
+        key={baseline.id}
+        published={baseline.content}
+        pending={submission.content}
+      />
+    );
+  }
+  return (
+    <Card className='bg-background/60 p-4'>
+      {published && (
+        <p className='text-muted-foreground mb-2 text-xs'>
+          {baseline === null ? '暂无已发布版本' : '暂时无法对比，请刷新列表重试'}
+        </p>
+      )}
+      <RichTextDisplay content={submission.content} preview />
+    </Card>
+  );
 }
 
 export default function PendingClient() {
@@ -98,6 +132,7 @@ export default function PendingClient() {
           title: s.article_title,
         })),
         count: rawData.count,
+        published: rawData.published,
       };
     }
 
@@ -213,7 +248,7 @@ export default function PendingClient() {
     return (
       <span
         className={cn(
-          'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium',
+          'inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-medium',
           presentation.badgeClassName
         )}
       >
@@ -338,7 +373,7 @@ export default function PendingClient() {
           {filteredSubmissions.map((submission) => (
             <Card key={submission.version_id} bordered className='p-6'>
               <div className='flex flex-col gap-6 lg:flex-row lg:items-start'>
-                <div className='flex-1'>
+                <div className='min-w-0 flex-1'>
                   <div className='mb-4 flex items-start justify-between'>
                     <div>
                       <h3 className='mb-2 text-lg font-semibold text-gray-900 dark:text-gray-100'>
@@ -369,9 +404,12 @@ export default function PendingClient() {
                     )}
                   </div>
 
-                  <Card className='bg-background/60 p-4'>
-                    <RichTextDisplay content={submission.content} preview />
-                  </Card>
+                  <SubmissionPreview
+                    submission={submission}
+                    published={
+                      canModerate && submission.status === 'pending' ? data?.published : undefined
+                    }
+                  />
                 </div>
 
                 <div className='flex flex-col gap-3 lg:w-48'>

@@ -56,11 +56,12 @@ beforeEach(() => {
           editor_id: 'editor',
           editor_nickname: '编辑',
           status: 'pending',
-          content: '内容',
+          content: '<p>约好在餐厅集合。</p><p>保持联络。</p>',
           created_at: '2026-09-19T00:00:00Z',
         },
       ],
       count: 1,
+      published: { a: { id: 'old', content: '<p>约好在厨房集合。</p><p>保持联络。</p>' } },
     },
     error: undefined,
     isLoading: false,
@@ -71,6 +72,50 @@ beforeEach(() => {
 
 afterEach(() => {
   global.fetch = originalFetch;
+});
+
+it('shows the comparison by default and lets moderators collapse and reopen it', () => {
+  const { container } = render(<PendingClient />);
+  const toggle = screen.getByRole('button', { name: '收起差异' });
+  expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  expect(container.querySelector('del')).toHaveTextContent('厨房');
+  expect(container.querySelector('ins')).toHaveTextContent('餐厅');
+  expect(screen.getByText('保持联络。')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: '批准' })).toBeEnabled();
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  expect(container.querySelector('del')).toBeNull();
+  expect(screen.getByText('文章内容')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: '查看差异' }));
+  expect(container.querySelector('ins')).toHaveTextContent('餐厅');
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+it('keeps the preview for new, unavailable and rejected submissions', () => {
+  const submissions = ['new', 'unavailable', 'rejected'].map((id) => ({
+    article_id: id,
+    version_id: id,
+    article_title: id,
+    status: id === 'rejected' ? 'rejected' : 'pending',
+    created_at: '2026-09-19T00:00:00Z',
+    content: '<p>内容</p>',
+  }));
+  jest.mocked(useSWR).mockReturnValue({
+    data: {
+      submissions,
+      count: 3,
+      published: { new: null, rejected: { id: 'old', content: '原文' } },
+    },
+    error: undefined,
+    isLoading: false,
+    isValidating: false,
+    mutate,
+  });
+  render(<PendingClient />);
+  expect(screen.getByText('暂无已发布版本')).toBeInTheDocument();
+  expect(screen.getByText('暂时无法对比，请刷新列表重试')).toBeInTheDocument();
+  expect(screen.getAllByText('文章内容')).toHaveLength(3);
+  expect(screen.queryByRole('button', { name: /查看差异|收起差异/ })).not.toBeInTheDocument();
 });
 
 it('reports approved plus failed thanks, still refreshing the queue without repeating moderation', async () => {
