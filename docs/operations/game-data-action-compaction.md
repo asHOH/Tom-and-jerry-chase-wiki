@@ -4,9 +4,9 @@
 
 首次部署、日常代码更新和普通内容修改都不需要执行这里的操作。
 
-站点运行一段时间后，管理员在网页中审核通过的游戏数据修改会积累在 Supabase 中。只有当维护者准备把一批修改永久写入仓库，并让线上站点不再从数据库重复加载这批修改时，才使用本手册。时间不是触发条件：可能是数周、数月，也可能一直不需要。开始前必须已经完成批次清点、源码修改和本地验证，并获得生产操作授权。
+仅在准备将一批已批准的公开改动永久合入仓库基线时使用本手册。开始前必须已经完成批次清点、源码修改和本地验证，并获得生产操作授权。
 
-核心要求：**移除对应数据库行后，公开数据只能发生维护者明确批准的内容修正，其他数据必须不变。** 比对、行清单和执行记录由工具处理，维护者不需要手工操作这些证据。
+核心要求：**对应记录退出公开回放后，公开数据只能发生维护者明确批准的内容修正，其他数据必须不变。** 比对、行清单和执行记录由工具处理，维护者不需要手工操作这些证据。
 
 后台不再提供单条改动“标为已同步”的操作；归档统一使用本文的已验证批次流程。`scripts/squash-pending-game-data-actions.mjs` 仅用于只读分析和导出，不再支持 `--apply` 或修改数据库行。
 
@@ -14,13 +14,13 @@
 
 1. **维护者授权本批次**：说明范围、目标、是否允许数据库归档及代码推送、由谁部署。已有授权持续有效；仅范围、目标或内容冲突变化时补充确认。
 2. **Codex 准备代码**：冻结清单，修改、验证并提交。源数据验证绑定已提交版本。
-3. **Codex 归档数据库行**：运行 `sync`，核对完整数据、保存证据、原子切换并逐条复查。无需预先部署补丁。
+3. **归档数据库行**。若启用了[定时部署](server-deployment.md#自动部署)，操作者先暂停任务，等待正在进行的部署结束。再由 Codex 运行 `sync`，核对完整数据、保存证据、原子切换并逐条复查。无需预先部署补丁。
 4. **操作者推送并部署一次**：使用 `--force-build` 构建切换后的数据快照；已有推送权限时由 Codex 推送。
-5. **Codex 最终检查**：运行只读 `post-check`，核对线上版本、快照、归档行、依赖行和公开数据，通过后完成。
+5. **Codex 最终检查**。运行 `post-check` 核对线上版本、快照、归档行、依赖行和公开数据。通过后，操作者再恢复原有定时任务。
 
 归档后至新版本部署完成，旧站点可能暂时回退内容或保留旧缓存。提前说明这一过渡影响，沿用本批次授权，无需另设一次确认。
 
-只有想先查看检查结果、尚未授权数据库修改，或需要排查问题时，才单独运行 `check`。正常已授权批次不必先手工 `check` 再 `sync`，因为 `sync` 本身会重新检查。
+`check` 和 `post-check` 对数据库只读，但会把验证结果写入本地 manifest。若只想预检且不改 manifest，使用下方的 `--mode=local`。已授权的 `sync` 会重跑预检，无需先单独运行 `check`。
 
 ### 归档后部署：确保重新构建
 
@@ -37,7 +37,7 @@ cd /workspace/Tom-and-jerry-chase-wiki
 
 ## 理解这项操作
 
-Supabase 的 `game_data_actions` 保存网页中审核通过的动态修改。归档流程先把这些修改写入仓库中的静态数据，再把对应数据库行从公开加载状态改为已归档状态。
+[公开回放快照](../../supabase/migrations/20260725000000_game_data_auto_publish_review_split.sql)按 `is_public = true` 选取记录，包含自动公开后仍待复核的 `pending/public` 改动。**能在页面看到，不代表可以归档。** [切换行和验证依赖行](../../src/lib/gameData/compactionPatchVerification.ts)都必须是 `approved/public`。待复核的公开改动仍参与完整数据比对，不得选入这两组。归档保留历史记录，不删除数据库行。
 
 每次操作都要准备一个 manifest，用来冻结本次处理的精确行和验证证据。其中两类行不能混用：
 
@@ -68,31 +68,31 @@ Supabase 的 `game_data_actions` 保存网页中审核通过的动态修改。�
 
 ## 工具命令（由 Codex 或操作者执行）
 
-部署前可先执行本地预检，无需 production origin：
+先将下列命令中尖括号及其中的文字替换为本批次的实际值，核对目标主机和站点地址。部署前可先执行本地预检，无需 production origin。
 
 ```bash
 npm run verify:game-data-compaction -- \
   --mode=local \
-  --manifest=.tmp/<manifest>.json \
-  --patched-ref=<patched-baseline-commit>
+  --manifest='.tmp/<manifest>.json' \
+  --patched-ref='<patched-baseline-commit>'
 ```
 
-本地预检读取配置的 Supabase approved snapshot，核对 manifest、action patch、完整 published parity 和快照稳定性；`local` 表示不依赖部署，仍需联网。它检查已提交的 Git ref，不修改数据库或 manifest，并拒绝 `--write-manifest`。`sync` 重跑这些检查并绑定补丁提交和快照；其 `production` 为 `null`，生产凭证由部署后的 `post-check` 生成。
+本地预检读取所配置 Supabase 项目的公开回放快照，核对 manifest、action patch、完整 published parity 和快照稳定性；`local` 表示不依赖部署，仍需联网。它检查已提交的 Git ref，不修改数据库或 manifest，并拒绝 `--write-manifest`。`sync` 重跑这些检查并绑定补丁提交和快照；其 `production` 为 `null`，生产凭证由部署后的 `post-check` 生成。
 
-1. 本批次数据库归档已获授权后执行 `sync`。它先核对目标和完整预检，失败时保持数据库状态；无需首次部署或重复授权：
+1. 本批次数据库归档已获授权且自动部署已暂停或未启用时，执行 `sync`。目标核对或预检失败时，工具会在切换前停止。
 
    先在本地被 Git 忽略的 `.env.local` 中配置 `GAME_DATA_COMPACTION_ACTOR_ID`，或通过已有环境变量提供授权操作者的 UUID。工具会直接读取它，无需把 ID 展开到命令参数或日志中。旧的 `--actor-id` 参数仍兼容并优先于环境变量；常规操作使用环境变量。
 
    ```bash
    npm run cutover:game-data-compaction -- \
      --mode=sync \
-     --manifest=.tmp/<manifest>.json \
-     --patched-ref=<patched-baseline-commit> \
-     --expected-supabase-host=<project-ref>.supabase.co \
+     --manifest='.tmp/<manifest>.json' \
+     --patched-ref='<patched-baseline-commit>' \
+     --expected-supabase-host='<project-ref>.supabase.co' \
      --confirm=SYNC_APPROVED_COMPACTION_BATCH
    ```
 
-   `sync` 会在调用切换 RPC 前，从同一个 approved replay snapshot 自动保存精确的切换前 action 行，
+   `sync` 会在调用切换 RPC 前，从同一份公开回放快照自动保存精确的切换前 action 行，
    写入被忽略的 `.tmp/` 文件，并把文件路径、摘要、目标、epoch/revision 和行数绑定到 manifest。
    若证据无法持久写入、重新读取不一致或 snapshot 已变化，命令必须在 RPC 前停止。新批次不要手工构造 retained 文件。
 
@@ -100,16 +100,16 @@ npm run verify:game-data-compaction -- \
 
    预检失败时，输出保留外层 `preflight_failed`，并在 `error.verifierError` 中提供验证器的结构化原因，例如 `manifest_changed`。无法解析验证器输出时只报告通用失败和退出码，不回显原始命令或错误文本。
 
-2. 推送补丁提交，按上方 `--force-build` 命令构建并部署一次，使用切换后的 approved snapshot。
+2. 推送补丁提交，按上方 `--force-build` 命令构建并部署一次，使用切换后的公开回放快照。
 3. 部署后运行只读 `post-check`，自动使用 manifest 中绑定的 retained 证据：
 
    ```bash
    npm run cutover:game-data-compaction -- \
      --mode=post-check \
-     --manifest=.tmp/<manifest>.json \
-     --patched-ref=<patched-baseline-commit> \
+     --manifest='.tmp/<manifest>.json' \
+     --patched-ref='<patched-baseline-commit>' \
      --production-origin=https://www.tjwiki.com \
-     --expected-supabase-host=<project-ref>.supabase.co
+     --expected-supabase-host='<project-ref>.supabase.co'
    ```
 
    `post-check` 自动核对 retained 文件的路径、摘要和元数据，检查 `/api/version` 的 deployment identity、replay epoch、action revision、row count 和 commit，并在完整数据比对前后精确复查两类行。依赖行继续参与 action patch 验证，但不进入归档集合。缺行、状态变化或行角色重叠都会阻止生成通过记录。
@@ -128,14 +128,14 @@ npm run verify:game-data-compaction -- \
    ```bash
    npm run cutover:game-data-compaction -- \
      --mode=post-check \
-     --manifest=.tmp/<manifest>.json \
-     --retained-rows=.tmp/<retained-rows>.json \
-     --patched-ref=<frozen-patched-baseline-commit> \
+     --manifest='.tmp/<manifest>.json' \
+     --retained-rows='.tmp/<retained-rows>.json' \
+     --patched-ref='<frozen-patched-baseline-commit>' \
      --production-origin=https://www.tjwiki.com \
-     --expected-supabase-host=<project-ref>.supabase.co
+     --expected-supabase-host='<project-ref>.supabase.co'
    ```
 
-4. `post-check` 只读运行，不执行 approved-row preflight，也不调用 mutation RPC。它会确认归档行仍为 `synced/private`、manifest 中的依赖行仍为 `approved/public`，并用保留的 action 和当前 approved snapshot 重建 published parity。
+4. `post-check` 只读运行，不执行 approved-row preflight，也不调用 mutation RPC。它会确认归档行仍为 `synced/private`、manifest 中的依赖行仍为 `approved/public`，并用保留的 action 和当前公开回放快照重建 published parity。
 5. `/api/version` 的 artifact epoch、revision、row count、deployment identity 和部署提交关系都必须匹配当前生产快照。全部通过后才允许写入 `result.postCutoverVerification`。
 
 ## 必须立即停止的情况

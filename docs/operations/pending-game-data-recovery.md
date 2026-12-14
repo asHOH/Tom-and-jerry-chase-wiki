@@ -1,10 +1,11 @@
 # Recovering legacy pending text edits
 
 Older indexed edits can lack the original array context required by current approval checks.
-Recover a reviewed edit as a **new pending/private submission**, retaining the original contributor
-and linking its original row. Do not bypass freshness checks or overwrite the original entry.
+Only recover **pending/private** rows (`status = 'pending'` and `is_public = false`). An automatically published edit may still be pending review. It already participates in [public replay](../../src/lib/gameData/publicActionQueries.ts) and must not be resubmitted through this procedure.
 
-For a small cohort, use the read-only preparation command:
+After review, create a new pending/private submission that credits the original contributor and links the source row. Do not bypass freshness checks or overwrite the original entry.
+
+The [preparation script](../../scripts/prepare-pending-game-data-recovery.mjs) reads Supabase and writes a new local plan. Use a fresh output path under the ignored `.tmp/` directory. It refuses to overwrite an existing plan.
 
 ```powershell
 node scripts/prepare-pending-game-data-recovery.mjs .tmp/recovery-request.json .tmp/recovery-plan.json
@@ -36,7 +37,7 @@ normalizer. Structural edits and ambiguous targets need individual review.
 For an authorized repair, keep the plan and execution receipts under ignored `.tmp/`:
 
 1. Refetch each source and compare its complete entry, entity, contributor and pending/private state.
-2. Refresh the approved replay snapshot and rerun freshness and candidate replay on the prepared
+2. Refresh the public replay snapshot and rerun freshness and candidate replay on the prepared
    replacements. If data changed, prepare and review a new plan; never substitute a new old value.
 3. Submit through `prepared_publish_game_data_actions_request`, using the plan's stable
    `operationId`, the standard publish-operation fingerprint, the original `created_by` as
@@ -54,8 +55,8 @@ The preparation command never writes to Supabase. Do not commit plans, payloads 
 
 ## Relation replacements split across rows
 
-Submission and approval share the freshness and character validators, but submission checks the
-whole proposed request while approval also checks a row at its historical replay position. Replay
+Submission checks the whole proposed request. [Approval of a private row](../../src/lib/gameData/trustedGameDataMutations.ts)
+also checks freshness at its historical replay position. Replay
 orders rows by `created_at, id`; `publish_operation_ordinal` does not override that order. Rows from
 one request can share a timestamp, so a mutual-relation addition can sort before its required
 one-way-relation removals even after those removals are approved.
@@ -70,9 +71,9 @@ This prevents future split replacements; it does not
 regroup stored rows or increase the per-row action limit.
 
 For an existing split replacement, inspect all rows in the original publish operation and replay
-both the current state and the historical insertion state. If the removals are already approved
-and the remaining addition passes against the current state, recover it as a new pending/private
-submission after those removals, preserving attribution and linking the original. Follow the
+both the current state and the historical insertion state. Wait until the removals are approved
+and public. If the remaining addition is pending/private and passes against the current state,
+recover it as a new pending/private submission, preserving attribution and linking the original. Follow the
 refetch, validation, idempotency, verification and retirement safeguards above. The text-edit
 preparation command does not prepare relation repairs; these require individual review. Never
 rewrite timestamps or weaken approval validation to force an old row through.
@@ -83,5 +84,5 @@ plus existing public actions produces exactly the intended published result, tha
 checks and complete candidate replay accept the original row, and that approving it would not
 change that result. Deploy the baseline correction first, recheck the live state, then approve
 the original row through the normal moderation path. Keep it pending until deployment. Any later
-transition to `synced` must use the normal approved/public compaction workflow; do not directly
+transition to `synced` must use the [approved/public compaction workflow](game-data-action-compaction.md); do not directly
 change a pending row to synced.

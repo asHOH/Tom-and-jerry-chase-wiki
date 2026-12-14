@@ -8,7 +8,9 @@
 
 ## 自动化部署脚本
 
-[`scripts/ops/deploy_server.sh`](../../scripts/ops/deploy_server.sh) 负责拉取代码、安装依赖、构建、启动或重载 pm2，并验证健康状态和提交版本。[`scripts/ops/start_server.sh`](../../scripts/ops/start_server.sh) 只负责运行 `next start`，供 pm2 托管。
+[`scripts/ops/deploy_server.sh`](../../scripts/ops/deploy_server.sh) 负责拉取代码、安装依赖、构建、切换 PM2 运行的版本，并验证健康状态和提交版本。[`scripts/ops/start_server.sh`](../../scripts/ops/start_server.sh) 加载发布目录的环境变量和 Node.js 版本，再运行 `npm start`。
+
+下文的相对路径命令均在原仓库根目录执行。手动和自动部署成功切换后都会执行 `git reset --hard`，请事先保存已跟踪文件的本地修改。
 
 ### 构建和恢复
 
@@ -26,7 +28,7 @@
 
 需要构建时，脚本在清理后、复制候选版本或安装项目依赖前检查发布目录所在文件系统，要求至少 **5 GiB 可用空间和 100,000 个空闲 inode**。不足时提前退出，保留当前服务；可用 `df -h /workspace/Tom-and-jerry-chase-wiki.releases`、`df -i /workspace/Tom-and-jerry-chase-wiki.releases` 和 `du -xhd1 /workspace/Tom-and-jerry-chase-wiki.releases` 排查，再清理其他占用或扩容。复用现有构建时跳过此检查。此门槛是当前发布规模的最低余量，无法保证构建峰值；构建期间会同时保留当前、回退及候选版本，版本或缓存增大后应重新评估容量。
 
-2 vCPU、4 GB 内存服务器默认仍使用一个构建 worker。自动堆上限会参考当前可用内存，按为运行中的站点和原生分配预留至少 1 GiB 余量来计算；连最低 768 MiB 堆上限都无法满足时，构建前退出。`NODE_MEMORY_LIMIT` 可显式覆盖传给 Node 的 V8 old-space 上限，但 Next.js 16.3.5 会移除静态生成 worker 的此项限制，因此它不能保证该 worker 或整个构建的内存上限。部署时仍应观察服务器峰值内存；空间不足时改用异机构建。
+部署脚本设置 `NEXT_CPU_COUNT=1`。自动堆上限会参考当前可用内存，按为运行中的站点和原生分配预留至少 1 GiB 余量来计算；连最低 768 MiB 堆上限都无法满足时，构建前退出。`NODE_MEMORY_LIMIT` 可显式覆盖传给 Node 的 V8 old-space 上限，它不限制整个构建的总内存。部署时仍应观察服务器峰值内存；空间不足时改用异机构建。
 
 服务器构建继续跳过 TypeScript 检查。手动部署前应确认目标提交已通过 CI。为避免准备阶段重启其他应用，部署不再自动执行 `pm2 update`。PM2 daemon 升级应单独安排。并发部署由 `flock` 拒绝。
 
@@ -38,7 +40,7 @@
 
 首次手动部署成功后，可让 cron 每五分钟用 `--auto` 检查一次 `main`。脚本只在目标提交通过 GitHub 上的 `main` 推送 CI 后才部署该提交。公开仓库无需令牌。提交未变化、CI 未通过或 GitHub 不可用时，站点继续运行原版本。
 
-以下示例适用于已启用 cron、由 root 管理 PM2、仓库位于 `/workspace` 的服务器。自动部署会以该账号执行仓库中的构建代码，请限制 `main` 的写入和合并权限。成功切换后脚本会重置原仓库，启用前请先保存已跟踪文件的本地改动。
+以下示例适用于已启用 cron、由 root 管理 PM2、仓库位于 `/workspace` 的服务器。自动部署会以该账号执行仓库中的构建代码，请限制 `main` 的写入和合并权限。
 
 如果仓库内脚本的 `--help` 尚未包含 `--auto`，先在 Bash 中输入已审核且包含自动部署功能的完整提交号，单独更新脚本。如果检测到本地改动，先用 `git status` 检查再继续。
 
@@ -84,24 +86,26 @@ bash /workspace/Tom-and-jerry-chase-wiki/scripts/ops/deploy_server.sh --auto &&
 如果 `node_modules` 可能被手动修改或损坏，可强制重新安装：
 
 ```bash
-FORCE_DEPENDENCY_INSTALL=1 ./deploy_server.sh
+FORCE_DEPENDENCY_INSTALL=1 ./scripts/ops/deploy_server.sh
 ```
 
 ### 公开路径健康检查
 
-部署脚本默认检查本机 `/api/health` 的响应，以及 `/api/version` 是否包含预期提交版本和 `gameDataArtifact` 对象。验证当前版本、候选版本和回退版本时使用相同要求；缺少构建快照时，即使提交号正确也会验证失败，关闭文章功能时生成的空快照仍可通过检查。需要同时检查经过反向代理或 CDN 的公开路径时，传入：
+部署脚本默认检查本机 `/api/health` 的响应，以及 `/api/version` 是否包含预期提交版本和 `gameDataArtifact` 对象。关闭文章功能时生成的空快照对象也可通过检查。手动 `--force-build` 恢复时，现有版本及其回退允许该字段显式为 `null`，不允许缺失。候选版本始终要求快照对象。
+
+如需在切换、回退或复用构建时一并验证反向代理或 CDN 的公开路径，可传入以下变量。准备候选版本前对当前版本的初检只使用本机检查地址。
 
 ```bash
 PUBLIC_HEALTH_CHECK_URL=https://www.example.com/api/health \
 PUBLIC_VERSION_CHECK_URL=https://www.example.com/api/version \
-./deploy_server.sh
+./scripts/ops/deploy_server.sh
 ```
 
 可通过 `HEALTH_CHECK_MAX_ATTEMPTS` 和 `HEALTH_CHECK_RETRY_DELAY_SECONDS` 调整验证次数和间隔。公开 URL 必须指向本次部署的站点，避免验证到其他环境或旧域名。
 
 ## 反向代理和缓存
 
-`next.config.ts` 会为运行时响应发送核心安全头，包括 CSP 和 HSTS。使用 Netlify、Cloudflare、Nginx 或其他代理时，还应为静态资源配置与 `vercel.json` 一致的缓存策略。
+[`next.config.ts`](../../next.config.ts) 配置了 CSP 和 HSTS 等响应头。使用 Netlify、Cloudflare、Nginx 或其他代理时，还应为静态资源配置与 `vercel.json` 一致的缓存策略。
 
 变更代理或 CDN 配置后，至少检查：
 
@@ -159,15 +163,15 @@ AI 助手复用现有服务端 `SUPABASE_SECRET_KEY`，未配置时兼容 `SUPAB
 
    ```bash
    cloudflared tunnel ingress validate
-   cloudflared tunnel route dns <TUNNEL_UUID> wiki.example.com
+   cloudflared tunnel route dns tjwiki wiki.example.com
    ```
 
 5. 显式指定配置文件安装系统服务，避免 `sudo` 将 `$HOME` 切换到 `/root` 后找不到配置：
 
    ```bash
-   sudo cloudflared --config /home/<USER>/.cloudflared/config.yml service install
+   sudo cloudflared --config "$HOME/.cloudflared/config.yml" service install
    sudo systemctl start cloudflared
    sudo systemctl status cloudflared --no-pager
    ```
 
-不要把 remotely-managed Tunnel 的 token 服务命令与本地 `config.yml`/credentials-file 流程混用。详细说明以 Cloudflare 的[本地管理 Tunnel](https://developers.cloudflare.com/tunnel/advanced/local-management/)和[Linux 服务](https://developers.cloudflare.com/tunnel/advanced/local-management/as-a-service/linux/)文档为准。
+不要把 remotely-managed Tunnel 的 token 服务命令与本地 `config.yml`/credentials-file 流程混用。详细说明以 Cloudflare 的[本地管理 Tunnel](https://developers.cloudflare.com/tunnel/features/locally-managed-tunnels/)和[Linux 服务](https://developers.cloudflare.com/tunnel/features/locally-managed-tunnels/as-a-service/linux/)文档为准。

@@ -37,10 +37,10 @@ curl --get 'https://www.tjwiki.com/api.php' \
 ## 字段与限制
 
 - 昵称精确匹配，保留大小写、空格及下划线，不套用 MediaWiki 页面标题的规范化规则。
-- `ususers` 可用 `|` 分隔至多 15 个昵称，每个昵称最多 500 个字符；响应按请求顺序排列。空昵称、超限参数或不支持的 `usprop` 会返回 MediaWiki 格式的错误对象。
+- `ususers` 可用 `|` 分隔至多 15 个昵称，每个昵称最多 500 个 UTF-16 码元（按 JavaScript 的 `length` 计）；响应按请求顺序排列。空昵称、超限参数或不支持的 `usprop` 会返回 MediaWiki 格式的错误对象。
 - `name` 始终返回；其他字段仅在 `usprop` 指定时返回。不传 `usprop` 时只返回昵称。
 - `groups` 使用公开用户资料中的用户组显示名称。后续的 `action=query&meta=allmessages&amprefix=group-` 请求返回空的 `query.allmessages` 数组，AkariBot 因而直接显示这些名称。其他消息前缀不受支持。
-- `registration` 是账号注册时间；`editcount` 是公开资料的贡献总数，即已批准的文章版本数与游戏数据贡献数之和，游戏数据沿用公开资料的筛选规则并包含已同步记录。它不是所有提交、审核或评论的总数。
+- `registration` 是账号注册时间；`editcount` 是公开资料的贡献总数，即已批准的文章版本数与游戏数据贡献数之和，游戏数据[按公开或已同步计数](../../src/lib/gameData/contributionFilter.ts)。自动公开后仍待复核的改动计入总数，未公开的待审改动不计入。
 - 本站不提供公开性别，`gender` 固定为 `unknown`。接受 `blockinfo` 参数以兼容机器人，但不返回封禁详情、操作者或原因。
 - 不返回登录用户名、邮箱、凭据、账号 UUID 或虚构的数字用户 ID。
 - 不存在的用户返回 `{ "name": "请求昵称", "missing": true }`。Supabase 被禁用或未配置时，沿用公开资料读取器的不可用行为，同样返回缺失用户；后端异常返回通用 `internal_api_error`，不包含内部错误详情。

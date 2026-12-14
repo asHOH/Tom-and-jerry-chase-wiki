@@ -29,13 +29,13 @@ Dependabot 为 npm 包 `supabase` 的版本升级创建独立 PR。即使 migrat
 
 ### Data API 显式授权
 
-Supabase 自 2026 年 10 月 30 日起停止为现有项目的 `public` 新表自动授予 Data API 权限；已有表保留原权限。新项目、预览环境和本地 reset 回放 migration 时会重新创建表，因此也必须具备显式授权。
+不同项目的默认权限可能不同。为保证新项目、预览环境和本地回放结果一致，不依赖 `public` 新表的自动授权。参见 [Supabase Data API 权限指南](https://supabase.com/docs/guides/api/securing-your-api)。
 
-创建供 Data API 使用的表或视图时，在同一 migration 中按调用角色声明所需的 `GRANT`，并配置 RLS 与策略。`security_invoker` 视图还需要调用角色拥有底层表的读取权限；`service_role` 绕过 RLS，仍需对象权限。序列权限按实际调用需要单独授予。
+创建供 Data API 使用的表或视图时，在同一 migration 中按调用角色声明所需的 `GRANT`，并在底层表上配置 RLS 与策略。`security_invoker` 视图还需要调用角色拥有底层表的读取权限；`service_role` 绕过 RLS，仍需对象权限。序列权限按实际调用需要单独授予。
 
 历史表的必要授权由 `20261020000000_explicit_data_api_grants.sql` 补齐。保留已有的 RPC 写入边界、通知 `read_at` 列级更新权限和发布操作表的服务端只读权限；避免通过 `GRANT ALL ON ALL TABLES` 恢复默认开放。已应用的历史 migration 保持原样，修正通过新 migration 完成。
 
-验证时应在关闭自动授权的可丢弃本地环境完整回放，再运行 `npm exec -- supabase test db` 检查权限与现有数据库行为。仓库当前锁定的 CLI 可在临时测试配置的 `[api]` 下设置 `auto_expose_new_tables = false`；该开关属于过渡配置，升级 CLI 时应核对是否仍支持。
+验证时应在关闭自动授权的可丢弃本地环境完整回放，再运行 `npm exec -- supabase test db --local` 检查权限与现有数据库行为。仓库当前锁定的 CLI 可在临时测试配置的 `[api]` 下设置 `auto_expose_new_tables = false`；该开关属于过渡配置，升级 CLI 时应核对是否仍支持。
 
 ### 执行步骤
 
@@ -58,21 +58,23 @@ Supabase 自 2026 年 10 月 30 日起停止为现有项目的 `public` 新表�
 
    检查输出的差异；若涉及表、字段或函数，先核对 migration 是否完整，不要只为通过 CI 删除类型。项目自定义的类型修正应放在 `src/data/database.types.ts`。
 
-3. 将 Supabase CLI 链接到自己确认过的目标项目。
-4. 查看迁移历史并执行 dry run：
+3. 选定一个已获授权的远端目标。下列命令使用仓库锁定的 CLI，在 Bash 中执行。测试项目 `tjwiki-test` 必须使用 `STAGING_DATABASE_URL`，不要回退到 `--linked`。先独立确认连接串指向测试项目，勿在日志中输出凭据。
+
+   ```bash
+   npm exec -- supabase migration list --db-url "${STAGING_DATABASE_URL:?请先配置测试库连接串}"
+   npm exec -- supabase db push --db-url "${STAGING_DATABASE_URL:?请先配置测试库连接串}" --dry-run
+   ```
+
+   仅对另行确认过项目标识的已链接目标，改用以下命令。
 
    ```bash
    npm exec -- supabase migration list --linked
    npm exec -- supabase db push --linked --dry-run
    ```
 
-5. 只有在本地和远端 migration history 一致、dry run 只包含预期 migration 且 project ref 正确时，才执行：
+4. 核对已应用版本与仓库历史一致，差异仅为预期的待应用迁移。确认 dry run 清单和目标正确且已获推送授权后，**仅对同一目标**重跑上一步的 `db push` 命令，移除 `--dry-run`，保留原来的目标参数。出现其他差异时停止并[核对历史](#历史不一致和非-cli-应用)。
 
-   ```bash
-   npm exec -- supabase db push --linked
-   ```
-
-6. 应用后再次运行 dry run，要求没有待应用 migration，并验证相关函数权限和关键查询。
+5. 应用后对同一目标再次运行 dry run，要求没有待应用迁移，并验证相关函数权限和关键查询。
 
 回滚应通过新的前向 migration 完成。不要修改已经应用到任何远端环境的 migration 文件。
 
