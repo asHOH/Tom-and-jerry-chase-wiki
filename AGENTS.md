@@ -1,5 +1,6 @@
 # Project
 
+- Never work on or push directly to `main`. Switch to `develop` or a feature branch before editing or committing.
 - Product UI is `zh-CN` and mobile-first.
 - Read private `.codex/AGENTS.md` before work when present.
 - Production uses VPS/Cloudflared; Vercel is preview. Follow `DEPLOY.md` for deployment/environment setup; use the Vercel plugin for platform guidance and preview diagnostics.
