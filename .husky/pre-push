@@ -18,7 +18,7 @@ else
   RUN_MODE="fast"
 fi
 
-# Ensure README acknowledgments stay in sync when contributors change
+# Keep contributor credits in sync with the website
 if git rev-parse --abbrev-ref --symbolic-full-name @{u} > /dev/null 2>&1; then
   DIFF_RANGE="@{u}..HEAD"
 else
@@ -26,10 +26,10 @@ else
 fi
 
 if git diff --name-only "$DIFF_RANGE" | grep -q "src/data/contributors.ts"; then
-  echo "[pre-push] Contributors data changed; syncing README acknowledgments..."
+  echo "[pre-push] Contributors data changed; syncing CONTRIBUTORS.md..."
   npm run update-readme
-  if ! git diff --quiet README.md; then
-    echo "[pre-push] README updated. Please add it to your commit (e.g., git add README.md && git commit --amend) before pushing."
+  if ! git diff --quiet CONTRIBUTORS.md; then
+    echo "[pre-push] Commit the updated CONTRIBUTORS.md before pushing."
     exit 1
   fi
 fi

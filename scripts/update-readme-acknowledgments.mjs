@@ -26,7 +26,7 @@ async function importContributorsFromTS() {
   }
 }
 
-async function updateReadmeAcknowledgments() {
+async function updateAcknowledgments() {
   try {
     // Dynamically import contributors data from TypeScript file
     const contributors = await importContributorsFromTS();
@@ -101,38 +101,34 @@ async function updateReadmeAcknowledgments() {
       acknowledgmentLines.push(`- ${formatContributors(videoCreators)} 制作教学视频`);
     }
 
-    // Read current README
-    const readmePath = join(projectRoot, 'README.md');
-    let readmeContent = readFileSync(readmePath, 'utf-8');
+    const creditsPath = join(projectRoot, 'CONTRIBUTORS.md');
+    const credits = readFileSync(creditsPath, 'utf-8');
 
     // Find and replace the acknowledgments section
-    const startMarker = '## 🙏 特别鸣谢';
+    const startMarker = '# 🙏 特别鸣谢';
     const endMarker = '\n**再次感谢所有为项目作出贡献的玩家和开发者！**';
 
-    const startIndex = readmeContent.indexOf(startMarker);
-    const endIndex = readmeContent.indexOf(endMarker, startIndex);
+    const startIndex = credits.indexOf(startMarker);
+    const endIndex = credits.indexOf(endMarker, startIndex);
 
     if (startIndex === -1 || endIndex === -1) {
-      throw new Error('Could not find acknowledgments section markers in README.md');
+      throw new Error('Could not find acknowledgments section markers in CONTRIBUTORS.md');
     }
 
-    const beforeSection = readmeContent.substring(0, startIndex + startMarker.length);
-    const afterSection = readmeContent.substring(endIndex);
+    const beforeSection = credits.substring(0, startIndex + startMarker.length);
+    const afterSection = credits.substring(endIndex);
 
     const newAcknowledgments =
       acknowledgmentLines.length > 0
         ? `\n\n<!-- prettier-ignore -->\n${acknowledgmentLines.join('\n')}\n`
         : '\n\n（暂无特别鸣谢）\n';
 
-    const newReadmeContent = beforeSection + newAcknowledgments + afterSection;
-
-    // Write back to README
-    writeFileSync(readmePath, newReadmeContent, 'utf-8');
-    console.log('✅ README acknowledgments updated successfully!');
+    writeFileSync(creditsPath, beforeSection + newAcknowledgments + afterSection, 'utf-8');
+    console.log('✅ CONTRIBUTORS.md updated successfully!');
   } catch (error) {
-    console.error('❌ Error updating README acknowledgments:', error.message);
+    console.error('❌ Error updating CONTRIBUTORS.md:', error.message);
     process.exit(1);
   }
 }
 
-updateReadmeAcknowledgments();
+updateAcknowledgments();

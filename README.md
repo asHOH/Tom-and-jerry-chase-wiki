@@ -1,98 +1,43 @@
 # 猫和老鼠手游百科
 
+[猫鼠百科](https://www.tjwiki.com)是《猫和老鼠手游》的非官方玩家资料站。你可以搜索角色、技能、知识卡、道具和状态，切换简略与详细描述，查阅游戏机制，也可以分享攻略和修订资料。
+
 [![CI](https://github.com/asHOH/Tom-and-jerry-chase-wiki/actions/workflows/ci.yml/badge.svg)](https://github.com/asHOH/Tom-and-jerry-chase-wiki/actions/workflows/ci.yml)
 [![猫鼠百科](https://img.shields.io/badge/网站-猫鼠百科-blue)](https://www.tjwiki.com)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 [![License: CC BY 4.0](https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 [![QQ群](https://img.shields.io/badge/QQ群-615882730-brightgreen?logo=tencentqq&logoColor=white)](https://qun.qq.com/universal-share/share?ac=1&authKey=%2BgPPblp3JfnQP2o3BI5PO1NmwvsNciCCaVCtSI9T6RAbv6yV2QHzzjz6gwY%2Bva9U&busi_data=eyJncm91cENvZGUiOiI2MTU4ODI3MzAiLCJ0b2tlbiI6Ijg3Ym9kMk9HTUVFTnJSU25GU2JCdWJoNEwxNGNOUlhWMGgvK3lMTWRGdy80Z0FnaUd4Yy9LYkZsYUJ5ZStTbUgiLCJ1aW4iOiIyOTAxODMzMjI1In0%3D&data=0yzCZAnaW0ZOxf01YibLkPBLkN17DRX2fS1NGi5Nndx2Qq2DMFDdWr1pxH3J8F9RefUGjWh_Zel5Rfjy-dPZ2A&svctype=4&tempid=h5_group_info)
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FasHOH%2FTom-and-jerry-chase-wiki%2Ftree%2Fdevelop&env=NEXT_PUBLIC_DISABLE_ARTICLES,NEXT_PUBLIC_DISABLE_FEEDBACK_EMAIL,NEXT_TELEMETRY_DISABLED&envDefaults=%7B%22NEXT_PUBLIC_DISABLE_ARTICLES%22%3A%221%22%2C%22NEXT_PUBLIC_DISABLE_FEEDBACK_EMAIL%22%3A%221%22%2C%22NEXT_TELEMETRY_DISABLED%22%3A%221%22%7D&envDescription=The%20environmental%20values%20disable%20some%20features.&project-name=tjwiki&repository-name=tjwiki&demo-title=%E7%8C%AB%E5%92%8C%E8%80%81%E9%BC%A0%E6%89%8B%E6%B8%B8%E7%99%BE%E7%A7%91&demo-description=%E7%8C%AB%E5%92%8C%E8%80%81%E9%BC%A0%E6%89%8B%E6%B8%B8%E7%99%BE%E7%A7%91%20-%20%E6%8F%90%E4%BE%9B%E8%AF%A6%E7%BB%86%E7%9A%84%E8%A7%92%E8%89%B2%E5%B1%9E%E6%80%A7%E3%80%81%E6%8A%80%E8%83%BD%E3%80%81%E5%8A%A0%E7%82%B9%E3%80%81%E7%9F%A5%E8%AF%86%E5%8D%A1%E6%9F%A5%E8%AF%A2%E6%8E%A8%E8%8D%90%E7%AD%89%E6%95%B0%E6%8D%AE%E5%92%8C%E6%94%BB%E7%95%A5&demo-url=https%3A%2F%2Fwww.tjwiki.com&demo-image=https%3A%2F%2Fwww.tjwiki.com%2Ficon.png)
-[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https%3A%2F%2Fgithub.com%2FasHOH%2FTom-and-jerry-chase-wiki#NEXT_PUBLIC_DISABLE_ARTICLES=1&NEXT_PUBLIC_DISABLE_FEEDBACK_EMAIL=1&NEXT_TELEMETRY_DISABLED=1&branch=develop)
+[网站使用指南](https://www.tjwiki.com/usages/) · [猫鼠地图百科](https://maps.tjwiki.com/) · [开发预览](https://dev.tjwiki.com) · [文档索引](docs/README.md) · [贡献者](CONTRIBUTORS.md)
 
-专为《猫和老鼠手游》玩家打造的数据查询网站。
+## 📁 项目结构
 
-## 📱 功能简介
+项目使用 [Next.js 16](https://nextjs.org/) App Router、[React 19](https://react.dev/)、[TypeScript](https://www.typescriptlang.org/) 和 [Tailwind CSS 4](https://tailwindcss.com/)。[Supabase](https://supabase.com/) 提供认证和数据库服务。
 
-- **角色查询**: 查看角色属性、技能、推荐加点和知识卡等
-- **知识卡/道具/衍生物/特技/状态查询**: 查看其准确效果
-- **文章分享**: 浏览其他爱好者的记录、思考和发现
-- **筛选与搜索**: 快速找到目标条目
+- [src/app](src/app/) 组织页面和 API 路由。[src/features](src/features/) 按角色、知识卡、文章等功能划分模块。
+- [src/components](src/components/) 提供共享组件，[src/hooks](src/hooks/) 提供通用钩子。
+- [src/data](src/data/) 和各功能模块提供游戏数据基线。[src/lib](src/lib/) 负责合并线上公开改动、管理编辑会话等逻辑。
+- [scripts](scripts/) 存放构建和运维脚本，[supabase/migrations](supabase/migrations/) 维护数据库迁移。
 
-## 🌟 亮点
-
-- 数值精确、机制详尽
-- 极为直观的数据展示
-- 描述详略可自由切换
-
-## 🚀 快速访问
-
-- **在线网站**: [www.tjwiki.com](https://www.tjwiki.com)
-- **开发预览**: [dev.tjwiki.com](https://dev.tjwiki.com)
-
-## 💬 社区交流
-
-- **QQ交流群**: [615882730](https://qun.qq.com/universal-share/share?ac=1&authKey=%2BgPPblp3JfnQP2o3BI5PO1NmwvsNciCCaVCtSI9T6RAbv6yV2QHzzjz6gwY%2Bva9U&busi_data=eyJncm91cENvZGUiOiI2MTU4ODI3MzAiLCJ0b2tlbiI6Ijg3Ym9kMk9HTUVFTnJSU25GU2JCdWJoNEwxNGNOUlhWMGgvK3lMTWRGdy80Z0FnaUd4Yy9LYkZsYUJ5ZStTbUgiLCJ1aW4iOiIyOTAxODMzMjI1In0%3D&data=0yzCZAnaW0ZOxf01YibLkPBLkN17DRX2fS1NGi5Nndx2Qq2DMFDdWr1pxH3J8F9RefUGjWh_Zel5Rfjy-dPZ2A&svctype=4&tempid=h5_group_info) (了解项目进展、提供建议、贡献内容、技术交流)
-
-## 项目计划
-
-- **统一用词** - 技能描述中的“硬直/眩晕”等（定义待统一）
-- **画廊** - 各种猫鼠二创（缺素材）
-- **地图** - 展示地图资料，见 [猫鼠地图百科](https://maps.tjwiki.com/)
-
-## ❤️ 支持本项目
-
-欢迎通过 Patreon [赞助](https://patreon.com/asHOH)。特别感谢所有[赞助者](SPONSORS.md)！
-
-## 🛠️ 技术栈
-
-- **框架**: [Next.js 16](https://nextjs.org/) (App Router) & [React 19](https://react.dev/)
-- **语言**: [TypeScript](https://www.typescriptlang.org/)
-- **样式**: [Tailwind CSS 4](https://tailwindcss.com/)
-- **状态管理**: [Valtio](https://valtio.pmnd.rs/) & [SWR](https://swr.vercel.app/)
-- **测试**: [Jest](https://jestjs.io/) & [React Testing Library](https://testing-library.com/)
-- **部署**: VPS + Cloudflare Tunnel（生产），[Vercel](https://vercel.com/)（开发预览）
-- **代码规范**: [Oxlint](https://oxc.rs/docs/guide/usage/linter.html) & [Prettier](https://prettier.io/)
-- **认证与数据**: [Supabase](https://supabase.com/) (Auth、Postgres、RPC)
+从[项目架构](docs/architecture.md)了解角色页面如何读取资料，以及一次编辑如何发布。
 
 ## 💻 本地开发
 
-### 环境要求
-
-- **Node.js**：版本以 [package.json](package.json) 的 `engines.node` 为准。
-- **npm**：使用 `packageManager` 声明的版本（当前为 `11.20.0`），并满足 `devEngines` 要求。
-
-### 开发步骤
-
-1.  **克隆仓库**:
-
-    ```bash
-    git clone https://github.com/asHOH/Tom-and-jerry-chase-wiki.git
-    cd Tom-and-jerry-chase-wiki
-    ```
-
-2.  **安装依赖**:
-
-    ```bash
-    npm ci
-    ```
-
-    只有在需要变更依赖版本并更新 `package-lock.json` 时，才使用 `npm install`。
-
-3.  **配置环境变量**:
-
-    将 [`.env.example`](.env.example) 复制为 `.env.local`，并按文件内注释配置。
-
-4.  **启动开发服务器**:
-    ```bash
-    npm run dev
-    ```
-    之后，在浏览器中打开 `http://localhost:3000` 即可。
-
-### 主要 npm 命令
+使用 [package.json](package.json) 中 `engines`、`devEngines` 和 `packageManager` 指定的版本，当前为 Node.js 26 和 npm 11.20.0。
 
 ```bash
-# 开发
-npm run dev             # 启动开发服务器
+git clone https://github.com/asHOH/Tom-and-jerry-chase-wiki.git
+cd Tom-and-jerry-chase-wiki
+npm ci
+```
+
+将 [`.env.example`](.env.example) 复制为 `.env.local`，按注释配置所需功能。运行 `npm run dev`，打开 [localhost:3000](http://localhost:3000)。
+
+仅在需要变更依赖并更新 `package-lock.json` 时使用 `npm install`。
+
+### 常用命令
+
+```bash
 npm run build           # 构建生产版本
 npm run start           # 启动生产服务器
 
@@ -104,50 +49,20 @@ npm test                # 应用测试
 npm run test:scripts    # 脚本测试
 ```
 
-其他命令见 [package.json](package.json) 的 `scripts`。
+其他命令见 [package.json](package.json) 的 `scripts`，提交前可对照 [CI 检查](.github/workflows/README.md)。
 
 ## 🚢 部署
 
-部署教程（含 Docker / Vercel / Cloudflare Tunnel / 公网 IP + 80/443）见 [DEPLOY.md](DEPLOY.md)。
+本站生产环境使用 VPS 和 Cloudflare Tunnel，开发预览使用 Vercel。自行搭建站点请看[首次部署指南](DEPLOY.md)，已有站点请看[服务器维护手册](docs/operations/server-deployment.md)。
 
-## 🤝 一起完善这个项目吧
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FasHOH%2FTom-and-jerry-chase-wiki%2Ftree%2Fdevelop&env=NEXT_PUBLIC_DISABLE_ARTICLES,NEXT_PUBLIC_DISABLE_FEEDBACK_EMAIL,NEXT_TELEMETRY_DISABLED&envDefaults=%7B%22NEXT_PUBLIC_DISABLE_ARTICLES%22%3A%221%22%2C%22NEXT_PUBLIC_DISABLE_FEEDBACK_EMAIL%22%3A%221%22%2C%22NEXT_TELEMETRY_DISABLED%22%3A%221%22%7D&envDescription=The%20environmental%20values%20disable%20some%20features.&project-name=tjwiki&repository-name=tjwiki&demo-title=%E7%8C%AB%E5%92%8C%E8%80%81%E9%BC%A0%E6%89%8B%E6%B8%B8%E7%99%BE%E7%A7%91&demo-description=%E7%8C%AB%E5%92%8C%E8%80%81%E9%BC%A0%E6%89%8B%E6%B8%B8%E7%99%BE%E7%A7%91%20-%20%E6%8F%90%E4%BE%9B%E8%AF%A6%E7%BB%86%E7%9A%84%E8%A7%92%E8%89%B2%E5%B1%9E%E6%80%A7%E3%80%81%E6%8A%80%E8%83%BD%E3%80%81%E5%8A%A0%E7%82%B9%E3%80%81%E7%9F%A5%E8%AF%86%E5%8D%A1%E6%9F%A5%E8%AF%A2%E6%8E%A8%E8%8D%90%E7%AD%89%E6%95%B0%E6%8D%AE%E5%92%8C%E6%94%BB%E7%95%A5&demo-url=https%3A%2F%2Fwww.tjwiki.com&demo-image=https%3A%2F%2Fwww.tjwiki.com%2Ficon.png)
+[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https%3A%2F%2Fgithub.com%2FasHOH%2FTom-and-jerry-chase-wiki#NEXT_PUBLIC_DISABLE_ARTICLES=1&NEXT_PUBLIC_DISABLE_FEEDBACK_EMAIL=1&NEXT_TELEMETRY_DISABLED=1&branch=develop)
 
-**方法一** - 加入[QQ交流群](#-社区交流)
+## 🤝 参与项目
 
-**方法二** - 直接提交PR
+欢迎[编辑资料或投稿](https://www.tjwiki.com/usages/edit/)、提交 Pull Request，或加入 [QQ 交流群 615882730](https://qun.qq.com/universal-share/share?ac=1&authKey=%2BgPPblp3JfnQP2o3BI5PO1NmwvsNciCCaVCtSI9T6RAbv6yV2QHzzjz6gwY%2Bva9U&busi_data=eyJncm91cENvZGUiOiI2MTU4ODI3MzAiLCJ0b2tlbiI6Ijg3Ym9kMk9HTUVFTnJSU25GU2JCdWJoNEwxNGNOUlhWMGgvK3lMTWRGdy80Z0FnaUd4Yy9LYkZsYUJ5ZStTbUgiLCJ1aW4iOiIyOTAxODMzMjI1In0%3D&data=0yzCZAnaW0ZOxf01YibLkPBLkN17DRX2fS1NGi5Nndx2Qq2DMFDdWr1pxH3J8F9RefUGjWh_Zel5Rfjy-dPZ2A&svctype=4&tempid=h5_group_info) 讨论。欢迎协助统一技能描述中的“硬直”“眩晕”等术语，或为二创画廊提供素材。
 
-## 📁 项目结构
-
-```text
-.
-├── .github/            # GitHub Actions 工作流与模板
-├── .husky/             # Git 钩子配置
-├── public/             # 静态资源 (图片, PWA manifest)
-├── src/
-│   ├── app/            # Next.js App Router 页面与 API 路由
-│   ├── components/     # React 组件
-│   │   └── ui/         # 基础 UI 组件
-│   ├── constants/      # 全局常量
-│   ├── context/        # React Context 提供者
-│   ├── data/           # 核心数据与类型定义
-│   ├── features/       # 按业务领域组织的功能模块
-│   └── lib/            # 工具函数与业务逻辑
-│       └── supabase/   # Supabase 客户端（browser/server/public/admin）
-├── scripts/            # 工具脚本
-├── supabase/migrations/ # 数据库迁移
-├── README.md           # 项目说明
-└── package.json        # 项目依赖与脚本
-```
-
-## 🙏 特别鸣谢
-
-<!-- prettier-ignore -->
-- [追风汤姆](https://space.bilibili.com/3493135485241940)、[隔壁老米LM](https://space.bilibili.com/3493090618771682)、[音乐家杰瑞](https://github.com/ConductorJerry)、[梦回\_淦德蒸蚌](https://space.bilibili.com/1193776217)、[是莫莫喵](https://space.bilibili.com/443541296)、如梦、[是红豆嗷](https://space.bilibili.com/515297471) 提供测试数据
-- [隔壁老米LM](https://space.bilibili.com/3493090618771682)、[凡叔哇](https://space.bilibili.com/273122087)、丸子、[Beeboo](https://tom-and-jerry-chase.fandom.com/wiki/User:BeebooTNJC)、爆浆猪排 分享图片素材
-- [海阔天空](https://github.com/3swordman)、[音乐家杰瑞](https://github.com/ConductorJerry) 进行项目开发
-- [海阔天空](https://github.com/3swordman)、[追风汤姆](https://space.bilibili.com/3493135485241940)、[隔壁老米LM](https://space.bilibili.com/3493090618771682)、[音乐家杰瑞](https://github.com/ConductorJerry)、[雨狼嗷嗷](https://space.bilibili.com/3546721078479411)、[爱你不慎走安详](https://space.bilibili.com/3493083362625926)、[虚拟未来](https://space.bilibili.com/489570540)、[人畜有害的白菜](https://space.bilibili.com/3494366331013311)、[SYSTEM\_CPYTHON](https://space.bilibili.com/2060407817)、[夜空乄浩瀚](https://space.bilibili.com/3546658333788386)、[追风汤姆Official](https://space.bilibili.com/1060009579)、[-无尽炽羽-](https://space.bilibili.com/3493104889891012)、[北雀](https://space.bilibili.com/510324311)、一个气球君、[樱鹜ying](https://space.bilibili.com/1441596139)、你小睿大帝、[大水将军](https://space.bilibili.com/1466875723)、[冰美式](https://space.bilibili.com/439320147)、[饮泉思源](https://zh.moegirl.org.cn/User:Yqsychzs)、[睡亿夏](https://space.bilibili.com/1350743315)、[港鸽](https://space.bilibili.com/431678062)、[若梦](https://space.bilibili.com/3537122405386648)、生煎包勇闯猫鼠、[祈风盼陌上花开](https://space.bilibili.com/3493133927057609)、[\_1322\_](https://space.bilibili.com/508985250)、dream、想&nbsp;&nbsp;笑、人偶、[青城落梦](https://space.bilibili.com/1183463489)、长河落日、豆浆、迷者很无聊、[HZZHD](https://space.bilibili.com/3493130452076692)、小郑、瘦宅、[五彩斑斓的铅](https://space.bilibili.com/2010889930)、[乐善好施陈阿姨](https://space.bilibili.com/418408689)、秋雨绵绵、无敌猫虎大王wy、如梦if、[丷小天丷](https://space.bilibili.com/3546770502060350)、sunny、[韶风愿の恶魔泰猫](https://space.bilibili.com/1945435633)、戍孝 撰写角色文案
-
-**再次感谢所有为项目作出贡献的玩家和开发者！** 🎮
+感谢[所有贡献者](CONTRIBUTORS.md)提供测试数据、图片、代码和文案。欢迎通过 Patreon [赞助](https://patreon.com/asHOH)。特别感谢所有[赞助者](SPONSORS.md)！
 
 ## 📄 版权与许可
 
