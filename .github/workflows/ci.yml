@@ -62,6 +62,9 @@ jobs:
       - name: Validate actor profiles
         run: npm run validate:actor-profiles
 
+      - name: Check local Markdown links
+        run: npm run check:markdown-links
+
       - name: Run Prettier check
         run: npm run prettier:check
 

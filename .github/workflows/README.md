@@ -10,7 +10,7 @@ This directory contains automated workflows for the project.
 - **Purpose**: Code quality checks and testing
 - **Jobs**:
   - Database Types: Replay migrations and verify generated Supabase types
-  - Code Quality: Actor profiles, Prettier formatting, Oxlint, Tailwind class simplifications, TypeScript compilation
+  - Code Quality: Actor profiles, local Markdown links, Prettier formatting, Oxlint, Tailwind class simplifications, TypeScript compilation
   - Tests & Coverage: Run tests and generate coverage reports
 
 ### 2. **Security Audit (dependency-check.yml)**
@@ -44,6 +44,14 @@ All workflows ensure:
 - ✅ Type checking (TypeScript)
 - ✅ Test execution and coverage
 - ✅ Security compliance
+
+### Local Markdown links
+
+Run `npm run check:markdown-links` after moving files or renaming headings. It checks repository paths, images and GitHub-style heading anchors in Markdown and MDX. Each error identifies the source file, line and column.
+
+Files under `docs/archive/` are excluded from scanning. Links into the archive must still point to existing paths, but archived headings are not checked.
+
+The check runs offline. It skips external URLs and root-relative MDX app routes. MDX links under `/images/` resolve against `public/images/`.
 
 ## 📋 Workflow Dependencies
 

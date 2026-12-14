@@ -38,15 +38,16 @@ npm ci
 ### 常用命令
 
 ```bash
-npm run build           # 构建生产版本
-npm run start           # 启动生产服务器
+npm run build                 # 构建生产版本
+npm run start                 # 启动生产服务器
 
 # 验证
-npm run lint            # 运行 Oxlint
-npm run prettier:check  # 检查格式
-npm run type-check      # TypeScript 类型检查
-npm test                # 应用测试
-npm run test:scripts    # 脚本测试
+npm run lint                  # 运行 Oxlint
+npm run check:markdown-links  # 检查本地链接和标题锚点，跳过 docs/archive/
+npm run prettier:check        # 检查格式
+npm run type-check            # TypeScript 类型检查
+npm test                      # 应用测试
+npm run test:scripts          # 脚本测试
 ```
 
 其他命令见 [package.json](package.json) 的 `scripts`，提交前可对照 [CI 检查](.github/workflows/README.md)。
