@@ -7,9 +7,10 @@ import { getGameDate } from '@/lib/gameUtils';
 import onThisDayEvents from '@/data/generated/historyOnThisDay.json';
 import { officialUpdateNotices } from '@/data/officialUpdateNotices';
 import OfficialUpdateLink from '@/features/shared/history/OfficialUpdateLink';
-import { formatHistoryEventDate, getOnThisDayEvents } from '@/features/shared/history/onThisDay';
+import { getOnThisDayEvents } from '@/features/shared/history/onThisDay';
 import Button from '@/components/ui/Button';
 import { ChevronDownIcon } from '@/components/icons/CommonIcons';
+import OfficialUpdateArchive from '@/components/OfficialUpdateArchive';
 
 type OnThisDayCardProps = {
   embedded?: boolean;
@@ -30,7 +31,7 @@ export default function OnThisDayCard({ embedded = false }: OnThisDayCardProps) 
     [today]
   );
 
-  if (entries && entries.topTier.length === 0) return null;
+  if (entries && entries.topTier.length === 0) return <OfficialUpdateArchive />;
 
   const visibleEntries = entries
     ? expanded
@@ -77,19 +78,16 @@ export default function OnThisDayCard({ embedded = false }: OnThisDayCardProps) 
                 className='border-t border-sky-200/70 pt-3 first:border-t-0 first:pt-0 dark:border-sky-900/50'
               >
                 <p className='flex flex-wrap items-center gap-2 text-xs font-medium text-sky-700 dark:text-sky-300'>
-                  <span>
-                    {entry.year}年 · {formatHistoryEventDate(entry.date)}
-                  </span>
-                  {entry.milestone && (
-                    <span className='rounded-full bg-sky-100 px-2 py-0.5 text-sky-800 dark:bg-sky-900/70 dark:text-sky-200'>
-                      {entry.milestone}
-                    </span>
-                  )}
                   <OfficialUpdateLink
                     year={entry.year}
                     date={entry.date}
                     href={officialUpdateNotices[entry.year]?.[entry.date]}
                   />
+                  {entry.milestone && (
+                    <span className='rounded-full bg-sky-100 px-2 py-0.5 text-sky-800 dark:bg-sky-900/70 dark:text-sky-200'>
+                      {entry.milestone}
+                    </span>
+                  )}
                 </p>
                 <div className='mt-1 text-sm leading-relaxed whitespace-pre-wrap text-slate-800 sm:text-base dark:text-slate-200'>
                   {entry.description}
@@ -97,14 +95,15 @@ export default function OnThisDayCard({ embedded = false }: OnThisDayCardProps) 
               </li>
             ))}
           </ul>
-          {hiddenCount > 0 && (
-            <div className='mt-3'>
+          <div className='mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1'>
+            {hiddenCount > 0 && (
               <Button
                 variant='unstyled'
                 type='button'
                 onClick={() => setExpanded((value) => !value)}
                 aria-expanded={expanded}
                 aria-controls='on-this-day-list'
+                aria-description={expanded ? undefined : '同时显示历年更新公告入口'}
                 className='focus-visible:ring-focus focus-visible:ring-offset-background inline-flex cursor-pointer items-center gap-1 rounded-sm text-sm font-medium text-sky-700 transition-colors hover:text-sky-800 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none dark:text-sky-300 dark:hover:text-sky-200'
               >
                 <span>{expanded ? '收起' : `展开其余 ${hiddenCount} 条`}</span>
@@ -115,8 +114,9 @@ export default function OnThisDayCard({ embedded = false }: OnThisDayCardProps) 
                   )}
                 />
               </Button>
-            </div>
-          )}
+            )}
+            {(expanded || hiddenCount === 0) && <OfficialUpdateArchive />}
+          </div>
         </>
       ) : (
         <div aria-hidden='true' className='min-h-12' />

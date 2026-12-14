@@ -15,7 +15,8 @@ it('links the official notice for a character release when expanded', () => {
   expect(link).toHaveAttribute('href', 'https://mp.weixin.qq.com/s/nr8_1MeE1PHf86dmqZWG9w');
   expect(link).toHaveAttribute('target', '_blank');
   expect(link.closest('li')).toHaveTextContent('上线');
-  expect(screen.queryByText(/官方更新公告/)).not.toBeInTheDocument();
+  expect(screen.getByText('点击日期查看官方更新公告')).toBeInTheDocument();
+  expect(screen.queryByText('官方更新公告')).not.toBeInTheDocument();
 });
 
 it('renders supplied entries in date order and preserves collapse behavior', () => {
@@ -36,11 +37,17 @@ it('renders supplied entries in date order and preserves collapse behavior', () 
   const button = screen.getByRole('button', { name: '角色历史记录' });
   expect(button).toHaveAttribute('aria-expanded', 'false');
   fireEvent.click(button);
-  expect(screen.getByText('2026.3.1-3.7 (新赛季)').closest('li')).toHaveClass('text-blue-600');
-  expect(screen.getByText('2025.1.1 (旧赛季)').closest('li')).toHaveTextContent('上线');
+  const [latest, oldest] = screen.getAllByRole('listitem');
+  expect(latest).toHaveTextContent('2026.3.1-3.7');
+  expect(latest).toHaveTextContent('新赛季 · 加强');
+  expect(latest).not.toHaveClass('text-blue-600');
+  expect(screen.getByText('调整说明').tagName).toBe('P');
+  expect(oldest).toHaveTextContent('旧赛季 · 上线');
+  expect(screen.getByText('加强 1 · 削弱 0 · 调整 0 · 重做 0')).toBeInTheDocument();
+  expect(screen.queryByText('点击日期查看官方更新公告')).not.toBeInTheDocument();
   expect(screen.queryByRole('link')).not.toBeInTheDocument();
   fireEvent.click(button);
-  expect(screen.queryByText('2026.3.1-3.7 (新赛季)')).not.toBeInTheDocument();
+  expect(screen.queryByText('2026.3.1-3.7')).not.toBeInTheDocument();
 });
 
 it('uses aliases in the local fallback and recomputes when names change', () => {
@@ -48,7 +55,7 @@ it('uses aliases in the local fallback and recomputes when names change', () => 
   const { rerender } = render(<LocalCharacterHistoryDisplay names={['本地角色', '剑客杰瑞']} />);
   fireEvent.click(screen.getByRole('button', { name: '角色历史记录' }));
   const expected = getHistory(['本地角色', '剑客杰瑞']);
-  expect(screen.getAllByText(/\(.*\)/, { selector: 'strong' })).toHaveLength(expected.length);
+  expect(screen.getAllByRole('listitem')).toHaveLength(expected.length);
   rerender(<LocalCharacterHistoryDisplay names={['没有历史记录的本地角色']} />);
   expect(screen.queryByRole('button')).not.toBeInTheDocument();
 });

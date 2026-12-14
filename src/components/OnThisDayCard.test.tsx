@@ -41,6 +41,7 @@ describe('OnThisDayCard', () => {
     render(<OnThisDayCard />);
 
     const link = screen.getByRole('link');
+    expect(link).toHaveTextContent(/^2019年 · 6月13日$/);
     expect(link).toHaveAccessibleName('2019年6月13日官方更新公告（在新标签页打开）');
     expect(link).toHaveAttribute('href', 'https://mp.weixin.qq.com/s/nr8_1MeE1PHf86dmqZWG9w');
     expect(link).toHaveAttribute('target', '_blank');
@@ -65,11 +66,16 @@ describe('OnThisDayCard', () => {
   it('reveals the remaining entries when expanded and hides them again', () => {
     render(<OnThisDayCard />);
 
+    expect(screen.queryByRole('button', { name: '历年更新公告' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '展开其余 2 条' }));
 
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
     expect(screen.getByText('游戏开启第三次测试。')).toBeInTheDocument();
     expect(screen.getByText('游戏开启第四次测试。')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '历年更新公告' })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog'
+    );
 
     const collapseButton = screen.getByRole('button', { name: '收起' });
     expect(collapseButton).toHaveAttribute('aria-expanded', 'true');
@@ -78,6 +84,7 @@ describe('OnThisDayCard', () => {
 
     expect(screen.getAllByRole('listitem')).toHaveLength(1);
     expect(screen.queryByText('游戏开启第三次测试。')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '历年更新公告' })).not.toBeInTheDocument();
   });
 
   it('omits the toggle when every entry is already visible', () => {
@@ -89,14 +96,15 @@ describe('OnThisDayCard', () => {
     render(<OnThisDayCard />);
 
     expect(screen.getByText('网易获得《猫和老鼠》IP代理权。')).toBeInTheDocument();
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getByRole('button')).toHaveAccessibleName('历年更新公告');
   });
 
-  it('renders nothing when no entry matches the date', () => {
+  it('keeps the archive available when no entry matches the date', () => {
     getEntriesMock.mockReturnValue({ topTier: [], others: [] });
 
     render(<OnThisDayCard />);
 
     expect(screen.queryByRole('heading', { name: '历史上的今天' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '历年更新公告' })).toBeInTheDocument();
   });
 });

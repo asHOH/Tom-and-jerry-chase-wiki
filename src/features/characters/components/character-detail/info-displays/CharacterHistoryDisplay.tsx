@@ -31,12 +31,6 @@ export default function CharacterHistoryDisplay({ history }: { history: readonly
     });
   }, [history]);
 
-  const getTypeText = (type: 'new' | ChangeType): string => {
-    if (type === 'new') return '上线';
-    // ChangeType enum values are already in Chinese
-    return type;
-  };
-
   // Don't render if there's no history
   if (sortedHistory.length === 0) {
     return null;
@@ -47,12 +41,12 @@ export default function CharacterHistoryDisplay({ history }: { history: readonly
   }
 
   return (
-    <div className='mt-2 text-xs text-gray-400 dark:text-gray-500'>
+    <div className='mt-2 text-xs text-gray-600 dark:text-gray-300'>
       <Button
         variant='unstyled'
         type='button'
         onClick={() => setIsExpanded(!isExpanded)}
-        className='flex items-center gap-1 transition-colors hover:text-gray-600 dark:hover:text-gray-300'
+        className='focus-visible:ring-focus flex min-h-6 cursor-pointer items-center gap-1 rounded-sm transition-colors hover:text-gray-900 focus-visible:ring-2 focus-visible:outline-none dark:hover:text-white'
         aria-expanded={isExpanded}
       >
         <span>角色历史记录</span>
@@ -65,37 +59,35 @@ export default function CharacterHistoryDisplay({ history }: { history: readonly
       </Button>
 
       {isExpanded && (
-        <ul className='mt-2 space-y-1 pl-2'>
-          <li>
-            <ul className='flex gap-1'>
-              {Object.values(ChangeType).map((value) => (
-                <li key={value}>
-                  <strong>{value}: </strong>
-                  {getCount(value)}
-                </li>
-              ))}
-            </ul>
-          </li>
-          {sortedHistory.map((entry, index) => (
-            <li
-              key={`${entry.year}-${entry.date}-${entry.type}-${index}`}
-              className={index === 0 ? 'text-blue-600 dark:text-blue-400' : ''}
-            >
-              <strong>
-                <OfficialUpdateLink
-                  year={entry.year}
-                  date={entry.date}
-                  href={entry.noticeUrl}
-                  showDate
-                />{' '}
-                ({entry.season})
-              </strong>
-              {' - '}
-              {getTypeText(entry.type)}
-              {entry.description ? `: ${entry.description}` : ''}
-            </li>
-          ))}
-        </ul>
+        <div className='mt-1 pl-2 leading-relaxed'>
+          <p>
+            {Object.values(ChangeType)
+              .map((type) => `${type} ${getCount(type)}`)
+              .join(' · ')}
+          </p>
+          {sortedHistory.some((entry) => entry.noticeUrl) && <p>点击日期查看官方更新公告</p>}
+          <ul className='mt-2 space-y-2'>
+            {sortedHistory.map((entry, index) => (
+              <li key={`${entry.year}-${entry.date}-${entry.type}-${index}`}>
+                <div className='flex flex-wrap items-baseline gap-x-2'>
+                  <strong>
+                    <OfficialUpdateLink
+                      year={entry.year}
+                      date={entry.date}
+                      href={entry.noticeUrl}
+                      compact
+                    />
+                  </strong>
+                  <span>
+                    {entry.season && `${entry.season} · `}
+                    {entry.type === 'new' ? '上线' : entry.type}
+                  </span>
+                </div>
+                {entry.description && <p>{entry.description}</p>}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );

@@ -40,12 +40,19 @@ describe('TodayHighlightsCard', () => {
   it('opens the archive on the newest year and lets readers browse other years', () => {
     render(<TodayHighlightsCard />);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: '历年官方更新公告' }));
-    const archive = within(screen.getByRole('dialog', { name: '历年官方更新公告' }));
+    fireEvent.click(screen.getByRole('button', { name: '历年更新公告' }));
+    const archive = within(screen.getByRole('dialog', { name: '官方更新公告' }));
     const year = archive.getByRole('combobox', { name: '公告年份' });
     expect(year).toHaveValue(Object.keys(officialUpdateNotices).at(-1));
 
     fireEvent.change(year, { target: { value: '2026' } });
+    expect(
+      archive.getAllByRole('link', { name: /2026年7月/ }).map((link) => link.textContent)
+    ).toEqual(['02', '09', '16', '23', '30']);
+    const months = archive
+      .getAllByRole('term')
+      .map((term) => Number.parseInt(term.textContent!, 10));
+    expect(months).toEqual([...months].sort((a, b) => b - a));
     expect(archive.getByRole('link', { name: /2026年7月30日/ })).toHaveAttribute(
       'href',
       'https://mp.weixin.qq.com/s/s3WpuWWiyOOIbHnXRVfOhg'
