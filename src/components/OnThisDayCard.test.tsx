@@ -29,6 +29,24 @@ beforeEach(() => {
 });
 
 describe('OnThisDayCard', () => {
+  it('links only exact notice dates, not ranges or missing years', () => {
+    getEntriesMock.mockReturnValue({
+      topTier: [
+        { year: 2019, date: '6.13', description: '角色上线' },
+        { year: 2019, date: '6.13-6.20', description: '活动期间' },
+        { year: 2018, date: '6.13', description: '测试期间' },
+      ],
+      others: [],
+    });
+    render(<OnThisDayCard />);
+
+    const link = screen.getByRole('link');
+    expect(link).toHaveAccessibleName('2019年6月13日官方更新公告（在新标签页打开）');
+    expect(link).toHaveAttribute('href', 'https://mp.weixin.qq.com/s/nr8_1MeE1PHf86dmqZWG9w');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link.closest('li')).toHaveTextContent('角色上线');
+  });
+
   it('shows only the top tier by default', () => {
     render(<OnThisDayCard />);
 

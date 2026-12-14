@@ -1,4 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+
+import { officialUpdateNotices } from '@/data/officialUpdateNotices';
 
 import TodayHighlightsCard from './TodayHighlightsCard';
 
@@ -35,6 +37,28 @@ jest.mock('@/features/shared/history/onThisDay', () => ({
 }));
 
 describe('TodayHighlightsCard', () => {
+  it('opens the archive on the newest year and lets readers browse other years', () => {
+    render(<TodayHighlightsCard />);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '历年官方更新公告' }));
+    const archive = within(screen.getByRole('dialog', { name: '历年官方更新公告' }));
+    const year = archive.getByRole('combobox', { name: '公告年份' });
+    expect(year).toHaveValue(Object.keys(officialUpdateNotices).at(-1));
+
+    fireEvent.change(year, { target: { value: '2026' } });
+    expect(archive.getByRole('link', { name: /2026年7月30日/ })).toHaveAttribute(
+      'href',
+      'https://mp.weixin.qq.com/s/s3WpuWWiyOOIbHnXRVfOhg'
+    );
+    fireEvent.change(year, { target: { value: '2020' } });
+    expect(archive.queryByRole('link', { name: /2026年/ })).not.toBeInTheDocument();
+    expect(archive.getByRole('link', { name: /2020年9月30日/ })).toHaveAttribute(
+      'href',
+      'https://mp.weixin.qq.com/s/C5ZTF9RHrHnwiULOa3ZHrg'
+    );
+    expect(archive.queryByRole('link', { name: /2020年10月1日/ })).not.toBeInTheDocument();
+  });
+
   it('renders the daily trait and history entries without a wrapper heading', () => {
     render(<TodayHighlightsCard />);
 

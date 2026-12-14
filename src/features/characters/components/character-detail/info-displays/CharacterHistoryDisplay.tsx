@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { cn } from '@/lib/design';
 import type { HistoryEntry } from '@/lib/historyUtils';
 import { ChangeType } from '@/data/types';
+import OfficialUpdateLink from '@/features/shared/history/OfficialUpdateLink';
 import Button from '@/components/ui/Button';
 import { ChevronDownIcon } from '@/components/icons/CommonIcons';
 
@@ -81,7 +82,13 @@ export default function CharacterHistoryDisplay({ history }: { history: readonly
               className={index === 0 ? 'text-blue-600 dark:text-blue-400' : ''}
             >
               <strong>
-                {entry.year}.{entry.date} ({entry.season})
+                <OfficialUpdateLink
+                  year={entry.year}
+                  date={entry.date}
+                  href={entry.noticeUrl}
+                  showDate
+                />{' '}
+                ({entry.season})
               </strong>
               {' - '}
               {getTypeText(entry.type)}

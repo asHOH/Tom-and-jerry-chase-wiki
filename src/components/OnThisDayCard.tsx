@@ -5,6 +5,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { cn } from '@/lib/design';
 import { getGameDate } from '@/lib/gameUtils';
 import onThisDayEvents from '@/data/generated/historyOnThisDay.json';
+import { officialUpdateNotices } from '@/data/officialUpdateNotices';
+import OfficialUpdateLink from '@/features/shared/history/OfficialUpdateLink';
 import { formatHistoryEventDate, getOnThisDayEvents } from '@/features/shared/history/onThisDay';
 import Button from '@/components/ui/Button';
 import { ChevronDownIcon } from '@/components/icons/CommonIcons';
@@ -83,6 +85,11 @@ export default function OnThisDayCard({ embedded = false }: OnThisDayCardProps) 
                       {entry.milestone}
                     </span>
                   )}
+                  <OfficialUpdateLink
+                    year={entry.year}
+                    date={entry.date}
+                    href={officialUpdateNotices[entry.year]?.[entry.date]}
+                  />
                 </p>
                 <div className='mt-1 text-sm leading-relaxed whitespace-pre-wrap text-slate-800 sm:text-base dark:text-slate-200'>
                   {entry.description}
