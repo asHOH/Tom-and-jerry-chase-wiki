@@ -539,6 +539,15 @@ export const characterRelationMapTraits: CharacterRelationTrait[] = [
     },
   },
   {
+    description: '船长室占有布局与斗牛的极大地利。',
+    relation: {
+      kind: 'advantageMaps',
+      subject: { name: '牛仔汤姆', type: 'character' },
+      target: { name: '夏日游轮I', type: 'map' },
+      isMinor: false,
+    },
+  },
+  {
     description: '斯飞能够利用武器技能从甲板飞上电影院，同时地形利于斯飞追击',
     relation: {
       kind: 'advantageMaps',
@@ -738,6 +747,15 @@ export const characterRelationMapTraits: CharacterRelationTrait[] = [
       kind: 'disadvantageMaps',
       subject: { name: '牛仔汤姆', type: 'character' },
       target: { name: '经典之家I', type: 'map' },
+      isMinor: false,
+    },
+  },
+  {
+    description: '兴奋效果喷洒间使得有来源伤害的弹弓广域攻击极为危险。',
+    relation: {
+      kind: 'disadvantageMaps',
+      subject: { name: '牛仔汤姆', type: 'character' },
+      target: { name: '太空堡垒III', type: 'map' },
       isMinor: false,
     },
   },

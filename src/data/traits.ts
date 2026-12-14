@@ -15,34 +15,6 @@ export const createTraitsData = (): Record<string, Trait> => ({
    * factionId仅用于区分特技里的两个急速翻滚/应急治疗，平时不需要填写
    * */
   //------------------以下特性填写时间较早，采用主体命名；新填写的特性采用录入时间命名------------------/
-  汤姆1: {
-    group: [
-      { name: '发怒冲刺', type: 'skill' },
-      { name: '番茄', type: 'item' },
-    ],
-    description: '发怒冲刺无法解除番茄带来的减速效果。',
-  },
-  汤姆2: {
-    group: [
-      [
-        { name: '蓝图-投射物', type: 'entity' },
-        { name: '线条猫', type: 'entity' },
-      ],
-      { name: '发怒冲刺', type: 'skill' },
-    ],
-    description: '发怒冲刺期间不会因被3级蓝图直接命中而导致变身为线条猫。',
-  },
-  汤姆4: {
-    group: [
-      { name: '发怒冲刺', type: 'skill' },
-      { name: '星星', type: 'entity' },
-      [
-        { name: '蓝图', type: 'entity' },
-        { name: '线条猫', type: 'entity' },
-      ],
-    ],
-    description: '发怒冲刺期间在蓝图内受到伤害（例如被1/2/4/6星命中）依然会变身为线条猫。',
-  },
   汤姆5: {
     group: [
       { name: '手型枪', type: 'entity' },
@@ -59,12 +31,15 @@ export const createTraitsData = (): Record<string, Trait> => ({
       { name: '鼠虚弱', type: 'buff' },
     ],
     description:
-      '手型枪可以抓回虚弱的老鼠，且[3级的直接抓起效果会正常生效](效果持续期间，汤姆爪刀命中虚弱老鼠时会将其直接抓起)。',
+      '手型枪可以抓回虚弱的老鼠，且会正常生效眩晕及[3级的直接抓起效果](效果持续期间，汤姆爪刀命中虚弱老鼠时会将其直接抓起)。',
   },
   汤姆7: {
     group: [
       { name: '手型枪', type: 'entity' },
-      { name: '比利鼠', type: 'entity' },
+      [
+        { name: '比利鼠', type: 'entity' },
+        { name: '巨型比利鼠', type: 'entity' },
+      ],
     ],
     description:
       '手型枪可以抓回比利鼠，且比利鼠会受到眩晕。若手型枪已满3级且比利鼠在受手型枪眩晕期间解除变身状态，则可将该老鼠直接抓起。',
@@ -848,7 +823,7 @@ export const createTraitsData = (): Record<string, Trait> => ({
 
   '20251220-06': {
     description:
-      '变身比利鼠时，所有{泰菲类角色}会改为变身为大泰菲，有着圆滚滚的大肚子，攻击时使用肚皮撞击敌方。',
+      '变身比利鼠时，所有{泰菲类角色}会改为变身为对应形象的大泰菲，有着圆滚滚的大肚子，攻击时使用肚皮撞击敌方。',
     group: [{ name: '泰菲类角色', type: 'itemGroup' }, [{ name: '比利鼠', type: 'entity' }]],
   },
 
@@ -985,20 +960,6 @@ export const createTraitsData = (): Record<string, Trait> => ({
     ],
   },
 
-  '20260309-01': {
-    description: '梦游在扔出毛线球后因其它效果变身为比利鼠/小星星等状态时，毛线不会消失。',
-    group: [
-      { name: '毛线球', type: 'skill' },
-      [
-        { name: '星星', type: 'entity' },
-        { name: '小星星', type: 'entity' },
-        { name: '小情绪', type: 'skill' },
-        { name: '变身饮料', type: 'item' },
-        { name: '比利鼠', type: 'entity' },
-      ],
-    ],
-  },
-
   '20260309-02': {
     description: '梦游杰瑞扔出毛线球后钻管道/进入乾坤袋会使毛线球消失。',
     group: [
@@ -1126,26 +1087,6 @@ export const createTraitsData = (): Record<string, Trait> => ({
     group: [
       { name: '火箭炮', type: 'entity' },
       { name: '鱼钩', type: 'entity' },
-    ],
-  },
-
-  '20260504-01': {
-    description:
-      '梦游在扔出毛线球后被仙女鼠的仙女棒（6星）命中进入变身状态/饮用变身药水进入变身状态/在米雪儿使用小情绪时安抚米雪儿进入变身状态时，毛线不会消失。',
-    group: [
-      { name: '毛线球', type: 'skill' },
-      [{ name: '星星', type: 'entity' }],
-      [{ name: '小情绪', type: 'skill' }],
-      [{ name: '变身饮料', type: 'item' }],
-    ],
-  },
-
-  '20260504-02': {
-    description: '梦游杰瑞扔出毛线球后钻管道/进入乾坤袋会使毛线球消失。',
-    group: [
-      { name: '梦游杰瑞', type: 'character' },
-      [{ name: '乾坤袋', type: 'entity' }],
-      [{ name: '管道', type: 'fixture' }],
     ],
   },
 
@@ -2172,6 +2113,245 @@ export const createTraitsData = (): Record<string, Trait> => ({
       },
     ],
     description: '迅捷状态可以免疫“强光耀眼”，这同时会导致拿坡里鼠无法依靠足球造成眩晕。',
+  },
+  小牛桩1: {
+    group: [
+      { name: '小牛', type: 'entity' },
+      [
+        { name: '装饰树大作战', type: 'mode' },
+        { name: '5V5经典奶酪赛', type: 'mode' },
+      ],
+    ],
+    description: '在可抱起队友的模式中，牛仔杰瑞的其他队友也能抱起小牛。',
+  },
+  小牛桩2: {
+    group: [
+      { name: '小牛', type: 'entity' },
+      { name: '克隆大作战', type: 'mode' },
+    ],
+    description: '在克隆大作战中，牛仔杰瑞无法抱起小牛。',
+  },
+  小牛桩3: {
+    group: [
+      { name: '小牛', type: 'entity' },
+      { name: '斗牛', type: 'entity' },
+    ],
+    description: '小牛与斗牛相遇时，会彼此调转方向。',
+  },
+  蓝图1: {
+    group: [
+      { name: '蓝图-投射物', type: 'entity' },
+      [
+        { name: '护盾', type: 'buff' },
+        { name: '无敌', type: 'buff' },
+      ],
+    ],
+    description: '护盾/无敌可以抵消被3级蓝图直接命中时的变身线条猫效果。',
+    excludeFactionId: 'mouse',
+  },
+  蓝图2: {
+    group: [
+      { name: '蓝图', type: 'entity' },
+      [
+        { name: '护盾', type: 'buff' },
+        { name: '无敌', type: 'buff' },
+      ],
+      { name: '星星', type: 'entity' },
+    ],
+    description:
+      '持有护盾/无敌期间，在蓝图内受到无视护盾的伤害（例如被1/2/4/6星命中）时，依然会变身为线条猫。',
+    excludeFactionId: 'mouse',
+  },
+  皇家盔甲5: {
+    group: [
+      { name: '皇家盔甲', type: 'entity' },
+      { name: '蓝图-投射物', type: 'entity' },
+    ],
+    description: '皇家盔甲被3级蓝图命中不会变成粉笔猫。',
+  },
+  皇家盔甲3: {
+    group: [
+      { name: '皇家盔甲', type: 'entity' },
+      { name: '心灵手巧', type: 'knowledgeCard' },
+    ],
+    description:
+      '被穿戴的皇家盔甲可以继承侍卫汤姆的心灵手巧，但盔甲无法进行相关交互，所以实际上无效果。',
+  },
+  皇家盔甲4: {
+    group: [
+      { name: '皇家盔甲', type: 'entity' },
+      { name: '蓝图', type: 'entity' },
+    ],
+    description:
+      '皇家盔甲在蓝图内受到伤害会变成粉笔猫；侍卫汤姆手中抓着老鼠进入皇家盔甲并被变成粉笔猫时，手中的老鼠不会掉落，且此时无法退出盔甲。',
+  },
+  皇家盔甲1: {
+    group: [
+      { name: '皇家盔甲', type: 'entity' },
+      { name: '护盾饮料', type: 'item' },
+    ],
+    description:
+      '持有猫护盾状态的侍卫汤姆穿戴皇家盔甲时，盔甲总是获得2层猫护盾状态（无论侍卫汤姆原本剩余几层护盾）。',
+  },
+  皇家盔甲2: {
+    group: [
+      { name: '皇家盔甲', type: 'entity' },
+      { name: '乘胜追击', type: 'knowledgeCard' },
+    ],
+    description:
+      '被穿戴的皇家盔甲可以继承侍卫汤姆的乘胜追击，但由于该知识卡提供的状态也会被继承，因此会造成覆盖，导致皇家盔甲至多获得1层乘胜追击状态（本体的状态仍能正常叠加）。',
+  },
+  皇家盔甲6: {
+    group: [
+      { name: '皇家盔甲', type: 'entity' },
+      { name: '恶魔之门', type: 'entity' },
+    ],
+    description: '恶魔之门可以传送穿戴状态下的皇家盔甲，无法传送未穿戴状态下的皇家盔甲。',
+  },
+  皇家盔甲7: {
+    group: [
+      { name: '皇家盔甲', type: 'entity' },
+      { name: '风之屏障', type: 'entity' },
+    ],
+    description: '皇家盔甲无视风之屏障。',
+  },
+  皇家盔甲8: {
+    group: [
+      { name: '皇家盔甲', type: 'entity' },
+      [
+        { name: '能源装置', type: 'skill' },
+        { name: '机械身躯', type: 'skill' },
+      ],
+    ],
+    description: '朵朵释放电流可无视皇家盔甲对盔甲里的猫造成伤害，也可以救下队友。',
+  },
+  皇家盔甲12: {
+    group: [
+      { name: '皇家盔甲', type: 'entity' },
+      { name: '蓝色小淘气', type: 'entity' },
+    ],
+    description: '皇家盔甲不会被蓝色小淘气追踪，但能被其命中。',
+  },
+  皇家盔甲11: {
+    group: [
+      { name: '皇家盔甲', type: 'entity' },
+      { name: '木塞子', type: 'entity' },
+    ],
+    description: '皇家盔甲被朝圣者泰菲的木塞子命中头部后不会有免疫木塞子的效果。',
+  },
+  皇家盔甲9: {
+    group: [
+      { name: '皇家盔甲', type: 'entity' },
+      { name: '星星', type: 'entity' },
+    ],
+    description: '皇家盔甲无视仙女鼠的星星（直接穿过皇家盔甲）。',
+  },
+  皇家盔甲10: {
+    group: [
+      { name: '皇家盔甲', type: 'entity' },
+      { name: '卡牌', type: 'itemGroup' },
+    ],
+    description: '皇家盔甲无视魔术师的卡牌效果（三种卡牌均不触发效果）。',
+  },
+  皇家盔甲14: {
+    group: [
+      { name: '皇家盔甲', type: 'entity' },
+      [
+        { name: '牛仔吉他', type: 'skill' },
+        { name: '大仙人掌', type: 'entity' },
+        { name: '小仙人掌', type: 'entity' },
+        { name: '小牛', type: 'entity' },
+      ],
+    ],
+    description: '牛仔杰瑞的技能对皇家盔甲无效。',
+  },
+  皇家盔甲13: {
+    group: [
+      { name: '皇家盔甲', type: 'entity' },
+      { name: '鱼钩', type: 'entity' },
+    ],
+    description: '尼宝的钩子无法钩下穿着皇家盔甲的猫手里的老鼠，但可以打断“旋风斧”。',
+  },
+  皇家盔甲15: {
+    group: [
+      { name: '皇家盔甲', type: 'entity' },
+      { name: '滑步踢', type: 'skill' },
+    ],
+    description: '皇家盔甲免疫滑步踢。',
+  },
+  皇家盔甲18: {
+    group: [
+      { name: '皇家盔甲', type: 'entity' },
+      { name: '说出你的故事', type: 'skill' },
+    ],
+    description: '米可无法为皇家盔甲添加素材状态。',
+  },
+  皇家盔甲17: {
+    group: [
+      { name: '皇家盔甲', type: 'entity' },
+      { name: '勇往直前', type: 'skill' },
+    ],
+    description: '皇家盔甲免疫勇往直前。',
+  },
+  皇家盔甲19: {
+    group: [
+      { name: '皇家盔甲', type: 'entity' },
+      { name: '记录美好瞬间', type: 'skill' },
+    ],
+    description: '相机可以给盔甲拍照并造成伤害，但盔甲无法被回溯。',
+  },
+  皇家盔甲16: {
+    group: [
+      { name: '皇家盔甲', type: 'entity' },
+      { name: '乾坤袋', type: 'entity' },
+    ],
+    description: '乾坤袋可以将皇家盔甲吞掉。',
+  },
+  皇家盔甲20: {
+    group: [
+      { name: '斧头', type: 'entity' },
+      { name: '盾牌', type: 'entity' },
+    ],
+    description: '处于初始下落状态的斧头/盾牌可以以对方的顶部为落点。',
+  },
+  老牛仔1: {
+    group: [
+      { name: '老牛仔', type: 'skill' },
+      { name: '铁血', type: 'knowledgeCard' },
+    ],
+    description:
+      '3级老牛仔及铁血会在受到虚弱时一同触发，但随后3级老牛仔状态会清除铁血状态，导致铁血无效且进入CD。若在铁血期间激活3级老牛仔，则会在铁血结束后直接触发3级老牛仔效果。',
+  },
+  毛线球3: {
+    group: [
+      { name: '梦游杰瑞', type: 'character' },
+      [
+        { name: '乾坤袋', type: 'entity' },
+        { name: '管道', type: 'fixture' },
+      ],
+    ],
+    description: '梦游杰瑞扔出毛线球后钻管道/进入乾坤袋会使毛线球消失。',
+  },
+  毛线球2: {
+    group: [
+      { name: '毛线球', type: 'skill' },
+      { name: '小星星', type: 'entity' },
+    ],
+    description: '梦游杰瑞在扔出毛线球期间变身为小星星，毛线不会消失。',
+  },
+  毛线球1: {
+    group: [
+      { name: '毛线球', type: 'skill' },
+      { name: '比利鼠', type: 'entity' },
+    ],
+    description: '梦游杰瑞在扔出毛线球期间变身为比利鼠，毛线不会消失。',
+  },
+  '20261213-01': {
+    group: [
+      { name: '自爆行动', type: 'skill', factionId: 'mouse' },
+      { name: '火箭', type: 'item', factionId: 'cat' },
+    ],
+    description: '鲍姆被绑在在火箭上时，如果处于虚弱状态，则自爆行动倒计时结束后可炸毁火箭',
   },
 });
 
