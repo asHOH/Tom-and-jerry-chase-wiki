@@ -6,12 +6,12 @@
 
 # Game Data
 
-- Public data combines the checked-in baseline with approved `game_data_actions`. Render through `getPublishedDomainReadModel` or `getPublishedEntityRouteReadModel`; static baseline lookups bypass approved edits.
-- Pages combining domains share an approved-action snapshot and register consumed revisions; follow `src/app/(main)/relations/page.tsx` and `PublishedRevisionBoundary`.
+- [Public game data](docs/architecture.md) combines the checked-in baseline with public `game_data_actions` (`is_public = true`, including edits awaiting review). Render through `getPublishedDomainReadModel` or `getPublishedEntityRouteReadModel`. Static baseline lookups bypass online edits.
+- Pages combining domains share one public-action snapshot and register consumed revisions. Follow `src/app/(main)/relations/page.tsx` and `PublishedRevisionBoundary`.
 - New editable types require aligned `publishableEntityTypes.ts`, published types, canonical sources, edit stores/registry, and exhaustiveness tests.
 - New character roots enter through the baseline and `src/features/characters/data/characterMetadata.ts`. Supply verified actor profiles or register pending ones in `src/features/actor-profiles/pendingProfiles.ts`; pending statistics stay excluded from rankings/games. Remove pending entries when verified. Never invent canonical statistics.
 - Submissions require a UUID v4 `Idempotency-Key` and atomic request RPC. After uncertain results, preserve draft/retry state; retries reuse the original endpoint, payload, and key. Reject unsupported fields, contradictory relations, new character roots, and no-net-change rows; unchanged container checks may accompany real edits. Keep `src/lib/gameData/characterDataValidation.ts` aligned with character fields.
-- Character pairs share `characters.<owner>.characterRelationOverrides.<other>`, owned by the lexically smaller ID. Description, tags, and strength are shared; inverse kinds are derived. `null` removes the pair, including suggestions. Use existing pair helpers; preserve legacy reads/history. See [workflow context](docs/2026-09-30-game-data-workflow-direction.md).
+- Character pairs share `characters.<owner>.characterRelationOverrides.<other>`, owned by the lexically smaller ID. Description, tags, and strength are shared; inverse kinds are derived. `null` removes the pair, including suggestions. Use existing pair helpers; preserve legacy reads/history. See the [workflow decision](docs/decisions/2026-09-30-game-data-workflow-direction.md).
 - Features use typed editable-data hooks or `EditSession` draft APIs; stores, registry topology, subscribers, and browser-history helpers remain internal. Tests use `src/testUtils/editRuntime.ts` through session APIs. Shared action types/pure replay helpers remain available server-side.
 - Regenerate `src/data/generated/` through its scripts. After editing `src/data/history.ts`, run `npm run generate:history-dates`.
 
