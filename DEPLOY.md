@@ -31,18 +31,16 @@
 
 ### 第 2 步 获取项目代码
 
+以下示例使用 `develop` 分支。生产部署请选择已包含 Docker 构建修复的 `main` 版本。
+
 ```bash
-git clone --branch main https://github.com/asHOH/Tom-and-jerry-chase-wiki.git
+git clone --branch develop https://github.com/asHOH/Tom-and-jerry-chase-wiki.git
 cd Tom-and-jerry-chase-wiki
 ```
 
 ### 第 3 步 构建并启动
 
-[Dockerfile](Dockerfile) 和 [Compose 配置](docker-compose.yml)默认关闭文章和反馈邮件。构建前检查 Dockerfile 最后阶段的 CSP 文件名。若仓库只有 [`csp.config.ts`](csp.config.ts)，而复制指令仍引用 `csp.config.mjs`，构建会在复制时失败。请先在本地将该行改为以下内容，或改用[手动构建](#方法三-手动构建)。
-
-```dockerfile
-COPY --from=builder /app/csp.config.ts ./csp.config.ts
-```
+[Dockerfile](Dockerfile) 和 [Compose 配置](docker-compose.yml)默认关闭文章和反馈邮件。
 
 ```bash
 docker compose build && docker compose up -d

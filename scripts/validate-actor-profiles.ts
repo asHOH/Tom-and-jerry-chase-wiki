@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
@@ -23,12 +24,16 @@ const main = async () => {
     excludedNames: EXCLUDED_ACTOR_PROFILE_NAMES,
   });
 
-  const trackedRawPath = execFileSync('git', ['ls-files', '--', RAW_PATH], {
-    encoding: 'utf8',
-  }).trim();
-  if (trackedRawPath.length > 0) throw new Error(`${RAW_PATH} must not be tracked`);
-
-  execFileSync('git', ['check-ignore', '--quiet', '--', RAW_PATH]);
+  if (existsSync('.git')) {
+    const trackedRawPath = execFileSync('git', ['ls-files', '--', RAW_PATH], {
+      encoding: 'utf8',
+    }).trim();
+    if (trackedRawPath.length > 0) throw new Error(`${RAW_PATH} must not be tracked`);
+    execFileSync('git', ['check-ignore', '--quiet', '--', RAW_PATH]);
+  } else if (existsSync(RAW_PATH)) {
+    // Docker and source archives have no Git index to check.
+    throw new Error(`${RAW_PATH} must not be included in a source archive`);
+  }
   console.log(`Validated ${profiles.length} canonical actor profiles`);
 };
 
