@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { cn } from '@/lib/design';
 import ActionTile from '@/components/ui/ActionTile';
 import Image from '@/components/Image';
 
@@ -13,6 +14,7 @@ interface FactionButtonProps {
   onClick?: () => void;
   ariaLabel: string;
   className?: string;
+  compact?: boolean | undefined;
 
   preload?: boolean;
 }
@@ -27,6 +29,7 @@ function FactionButton({
   onClick,
   ariaLabel,
   className,
+  compact,
   preload = false,
 }: FactionButtonProps) {
   const icon = imageSrc ? (
@@ -54,10 +57,12 @@ function FactionButton({
     description,
     ariaLabel,
     layout: 'stacked' as const,
-    className: `flex-1 gap-1 px-0 py-3 hover:-translate-y-0.5 hover:shadow-lg md:gap-2${
-      className ? ` ${className}` : ''
-    }`,
-    titleClassName: 'text-xl md:text-2xl',
+    className: cn(
+      'flex-1 gap-1 px-0 py-3 hover:-translate-y-0.5 hover:shadow-lg md:gap-2',
+      compact && 'min-w-0',
+      className
+    ),
+    titleClassName: compact ? 'text-base md:text-2xl' : 'text-xl md:text-2xl',
     descriptionClassName: 'mt-0.5 text-xs md:mt-1 md:text-sm',
     ...(href ? { href } : {}),
     ...(onClick ? { onClick } : {}),

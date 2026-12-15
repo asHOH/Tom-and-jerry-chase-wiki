@@ -73,7 +73,7 @@ export default function HomeContentClient({ description, hasServiceKey }: Props)
       {NAV_ITEMS.map((section, index) => {
         const buttons = getSectionButtons(section.children);
         if (buttons.length === 0) return null;
-        return <HomePageSection key={index} title={section.label} buttons={buttons} />;
+        return <HomePageSection key={index} title={section.label} buttons={buttons} compact />;
       })}
 
       <div className='mx-auto max-w-4xl'>

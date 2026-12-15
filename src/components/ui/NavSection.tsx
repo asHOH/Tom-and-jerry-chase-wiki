@@ -19,9 +19,10 @@ interface FactionButtonProps {
 interface HomePageSectionProps {
   title?: string;
   buttons: FactionButtonProps[];
+  compact?: boolean;
 }
 
-const HomePageSection: React.FC<HomePageSectionProps> = ({ title, buttons }) => {
+const HomePageSection: React.FC<HomePageSectionProps> = ({ title, buttons, compact }) => {
   const [sectionRef, isVisible] = useIntersectionObserver({
     threshold: 0.1,
     freezeOnceVisible: true,
@@ -32,7 +33,8 @@ const HomePageSection: React.FC<HomePageSectionProps> = ({ title, buttons }) => 
     <div
       ref={sectionRef}
       className={cn(
-        'mt-12 flex flex-col items-center px-2 transition-all duration-300 ease-out md:mt-16 md:px-4',
+        'mt-12 flex flex-col items-center transition-all duration-300 ease-out md:mt-16',
+        !compact && 'px-2 md:px-4',
         isVisible ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
       )}
     >
@@ -45,7 +47,11 @@ const HomePageSection: React.FC<HomePageSectionProps> = ({ title, buttons }) => 
         </h2>
       )}
       <FactionButtonGroup
-        {...(buttons.length === 4 ? { className: 'sm:grid sm:grid-cols-2' } : {})}
+        className={cn(
+          compact && 'grid max-w-4xl grid-cols-2',
+          compact && buttons.length === 6 && 'md:grid-cols-3',
+          !compact && buttons.length === 4 && 'sm:grid sm:grid-cols-2'
+        )}
       >
         {buttons.map((button) => (
           <FactionButton
@@ -56,6 +62,7 @@ const HomePageSection: React.FC<HomePageSectionProps> = ({ title, buttons }) => 
             description={button.description}
             href={button.href}
             ariaLabel={button.ariaLabel}
+            compact={compact}
             preload
           />
         ))}
