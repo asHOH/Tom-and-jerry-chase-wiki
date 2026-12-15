@@ -1,4 +1,29 @@
-import { htmlToWikiText, normalizeHeadingLevels, wikiTextToHTML } from './richTextUtils';
+import {
+  htmlToWikiText,
+  normalizeHeadingLevels,
+  repairHeadingOrder,
+  wikiTextToHTML,
+} from './richTextUtils';
+
+describe('repairHeadingOrder', () => {
+  it('keeps skipped siblings together and preserves nested formatting and other sections', () => {
+    const html =
+      '<h2>A</h2><p>Text</p><h4 class="rte-text-center"><em>B</em></h4>' +
+      '<h6>C</h6><h4>D</h4><h2>E</h2><h3>F</h3><h4>G</h4>';
+    const repaired = repairHeadingOrder(html);
+    expect(repaired).toBe(
+      '<h2>A</h2><p>Text</p><h3 class="rte-text-center"><em>B</em></h3>' +
+        '<h4>C</h4><h3>D</h3><h2>E</h2><h3>F</h3><h4>G</h4>'
+    );
+    expect(repairHeadingOrder(repaired)).toBe(repaired);
+  });
+
+  it('repairs late starts, H1 and gaps in one pass without relying on empty headings', () => {
+    expect(repairHeadingOrder('<h4>A</h4><h1>B</h1><h2>C</h2><h4></h4><h5>D</h5>')).toBe(
+      '<h2>A</h2><h2>B</h2><h3>C</h3><h3></h3><h4>D</h4>'
+    );
+  });
+});
 
 describe('Heading conversions', () => {
   it('maps Wiki heading markers to the correct HTML levels', () => {

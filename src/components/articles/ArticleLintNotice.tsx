@@ -48,7 +48,7 @@ export const ArticleLintNotice: React.FC<ArticleLintNoticeProps> = ({ results, o
                           onClick={onFixHeadings}
                           className='shrink-0 rounded border border-current px-2 py-1 text-xs font-semibold transition hover:bg-white/20'
                         >
-                          一键修复
+                          一键修复层级
                         </Button>
                       )}
                   </div>

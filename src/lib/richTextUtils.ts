@@ -395,6 +395,25 @@ export function htmlToWikiText(html: string): string {
   return text.trim();
 }
 
+// Explicit lint fix only. Loading an edit source must not silently restructure its sections.
+export function repairHeadingOrder(html: string): string {
+  const ancestors: number[] = [];
+  return html.replace(
+    /<h([1-6])(\b[^>]*)>([\s\S]*?)<\/h\1\s*>/gi,
+    (_, rawLevel: string, attributes: string, body: string) => {
+      const level = Number(rawLevel);
+      // As in the linter, an empty heading doesn't establish a parent for later headings.
+      if (body) {
+        while (ancestors.length && ancestors[ancestors.length - 1]! >= level) ancestors.pop();
+        ancestors.push(level);
+      }
+      // Use the original hierarchy so consecutive skipped siblings stay at the same depth.
+      const repaired = Math.min(6, Math.max(2, ancestors.length + 1));
+      return `<h${repaired}${attributes}>${body}</h${repaired}>`;
+    }
+  );
+}
+
 export function normalizeHeadingLevels(html: string): string {
   if (!html) return html;
 

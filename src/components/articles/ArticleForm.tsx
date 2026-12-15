@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 
 import type { ArticleCharacterOption } from '@/lib/articles/articleCharacterOptions';
 import { cn } from '@/lib/design';
-import { normalizeHeadingLevels } from '@/lib/richTextUtils';
+import { repairHeadingOrder } from '@/lib/richTextUtils';
 import { ARTICLE_EDITOR_PLACEHOLDER } from '@/constants/articles';
 import Button from '@/components/ui/Button';
 import { ArticleCharacterSelector } from '@/components/ui/CharacterSelector';
@@ -114,10 +114,7 @@ const ArticleForm: React.FC<ArticleFormProps> = ({
     onCommitMessageChange(`${typoPrefixWithComma}${trimmed}`);
   };
 
-  const handleNormalizeHeadings = () => {
-    const normalized = normalizeHeadingLevels(content);
-    onContentChange(normalized);
-  };
+  const handleFixHeadings = () => onContentChange(repairHeadingOrder(content));
 
   return (
     <div className='mx-auto max-w-4xl md:px-4'>
@@ -209,7 +206,7 @@ const ArticleForm: React.FC<ArticleFormProps> = ({
 
           {/* Lint notices (errors/warnings) */}
           {lintResults.length > 0 && (
-            <ArticleLintNotice results={lintResults} onFixHeadings={handleNormalizeHeadings} />
+            <ArticleLintNotice results={lintResults} onFixHeadings={handleFixHeadings} />
           )}
 
           {/* Commit Message for Updates */}
