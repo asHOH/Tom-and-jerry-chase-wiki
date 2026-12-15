@@ -69,6 +69,10 @@ const catCharacterDefinitions = {
             ],
             description: '应对管道图的卡组，大图带{屈打成招}，小图带{熊熊燃烧}。',
           },
+          {
+            cards: ['S-击晕', 'S-乘胜追击', 'S-屈打成招'],
+            description: '待补充',
+          },
         ],
         description: '',
         defaultFolded: false,
