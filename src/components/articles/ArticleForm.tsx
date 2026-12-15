@@ -12,6 +12,7 @@ import { FormInput, FormSelect } from '@/components/ui/FormControls';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import Notice from '@/components/ui/Notice';
 import RichTextEditor from '@/components/ui/RichTextEditor';
+import ArticleDraftPreview from '@/components/articles/ArticleDraftPreview';
 import { ArticleLintNotice, getArticleLintResults } from '@/components/articles/ArticleLintNotice';
 import { CheckBadgeIcon, CloseIcon, XCircleSolidIcon } from '@/components/icons/CommonIcons';
 
@@ -80,12 +81,13 @@ const ArticleForm: React.FC<ArticleFormProps> = ({
   const lintResults = getArticleLintResults(title, content);
   const hasLintError = lintResults.some((item) => item.severity === 'error');
   const [agreedToLicense, setAgreedToLicense] = useState(false);
+  const selectedCategory = categories.find((item) => item.id === category);
   const isSaveDisabled =
     isSubmitting ||
     isLoadingCategories ||
-    (!!category && (categories.length === 0 || !categories.find((c) => c.id === category))) ||
     !title.trim() ||
     !category ||
+    !selectedCategory ||
     !content ||
     (showCharacterSelector && !characterId) ||
     (showCommitMessage && !commitMessage.trim()) ||
@@ -128,7 +130,14 @@ const ArticleForm: React.FC<ArticleFormProps> = ({
       )}
 
       <div className='md:p-8'>
-        <form onSubmit={(e) => e.preventDefault()} className='space-y-8'>
+        <form
+          onSubmit={(e) => e.preventDefault()}
+          onKeyDown={(event) => {
+            // The global Backspace shortcut must not discard a draft, including from its preview portal.
+            if (event.key === 'Backspace') event.stopPropagation();
+          }}
+          className='space-y-8'
+        >
           <div className='space-y-2'>
             <label
               htmlFor='title'
@@ -194,9 +203,18 @@ const ArticleForm: React.FC<ArticleFormProps> = ({
           )}
 
           <div className='space-y-2'>
-            <label className='block text-lg font-semibold text-gray-900 dark:text-gray-100'>
-              文章内容 <span className='text-red-500'>*</span>
-            </label>
+            <div className='flex items-center justify-between gap-3'>
+              <label className='block text-lg font-semibold text-gray-900 dark:text-gray-100'>
+                文章内容 <span className='text-red-500'>*</span>
+              </label>
+              <ArticleDraftPreview
+                title={title}
+                categoryName={selectedCategory?.name}
+                characterId={showCharacterSelector ? (characterId ?? null) : null}
+                content={content}
+                disabled={isSubmitting}
+              />
+            </div>
             <RichTextEditor
               content={content}
               onChange={onContentChange}
