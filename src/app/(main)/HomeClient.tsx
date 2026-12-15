@@ -68,13 +68,13 @@ export default function HomeContentClient({ description, hasServiceKey }: Props)
     <PageShell width='wide' className='space-y-6'>
       <PageHeader title={SITE_NAME} description={description} descriptionVisibility='desktop' />
 
-      <TodayHighlightsCard />
-
       {NAV_ITEMS.map((section, index) => {
         const buttons = getSectionButtons(section.children);
         if (buttons.length === 0) return null;
         return <HomePageSection key={index} title={section.label} buttons={buttons} compact />;
       })}
+
+      <TodayHighlightsCard />
 
       <div className='mx-auto max-w-4xl'>
         <HomepageNotices />
