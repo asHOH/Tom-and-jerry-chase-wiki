@@ -16,16 +16,21 @@ export interface FeedbackSectionRef {
   isOpen: () => boolean;
 }
 
+type FeedbackSectionProps = { inline?: boolean };
+
 const FeedbackSection =
   env.NEXT_PUBLIC_DISABLE_FEEDBACK_EMAIL === '1'
-    ? forwardRef<FeedbackSectionRef>(function FeedbackSection(_, ref) {
+    ? forwardRef<FeedbackSectionRef, FeedbackSectionProps>(function FeedbackSection(_, ref) {
         useImperativeHandle(ref, () => ({
           openFeedback: () => null,
           isOpen: () => false,
         }));
         return null;
       })
-    : forwardRef<FeedbackSectionRef>(function FeedbackSection(_, ref) {
+    : forwardRef<FeedbackSectionRef, FeedbackSectionProps>(function FeedbackSection(
+        { inline },
+        ref
+      ) {
         const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
         const [feedbackFormData, setFeedbackFormData] = useState({
           type: 'suggestion',
@@ -89,16 +94,25 @@ const FeedbackSection =
 
         return (
           <>
-            {/* Feedback Button */}
-            <ActionTile
-              title='反馈建议'
-              description='提交建议或报告问题'
-              icon={<ChatBubbleIcon className='h-8 w-8' strokeWidth={2} />}
-              onClick={() => setIsFeedbackOpen(true)}
-              ariaLabel='反馈建议'
-              layout='stacked'
-              {...HOME_ACTION_TILE_PROPS}
-            />
+            {inline ? (
+              <Button
+                variant='unstyled'
+                className='focus-visible:ring-focus cursor-pointer py-2 hover:underline focus-visible:ring-2'
+                onClick={() => setIsFeedbackOpen(true)}
+              >
+                反馈建议
+              </Button>
+            ) : (
+              <ActionTile
+                title='反馈建议'
+                description='提交建议或报告问题'
+                icon={<ChatBubbleIcon className='h-8 w-8' strokeWidth={2} />}
+                onClick={() => setIsFeedbackOpen(true)}
+                ariaLabel='反馈建议'
+                layout='stacked'
+                {...HOME_ACTION_TILE_PROPS}
+              />
+            )}
 
             {/* Feedback Modal */}
             <BaseDialog

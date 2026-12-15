@@ -8,14 +8,14 @@ import { SITE_NAME } from '@/constants/brand';
 import { QQ_GROUP_NUMBER, QQ_GROUP_URL } from '@/constants/community';
 import { isNavGroup, NAV_ITEMS, NavItem } from '@/constants/navigation';
 import ExternalLinksDisplay from '@/components/ui/ExternalLinksDisplay';
-import FactionButton from '@/components/ui/FactionButton';
 import FeedbackSection, { FeedbackSectionRef } from '@/components/ui/FeedbackSection';
 import HomePageSection from '@/components/ui/NavSection';
 import OfficialSitesDisplay from '@/components/ui/OfficialSitesDisplay';
 import PageHeader from '@/components/ui/PageHeader';
 import PageShell from '@/components/ui/PageShell';
 import HomepageNotices from '@/components/HomepageNotices';
-import { ChatBubbleIcon } from '@/components/icons/CommonIcons';
+import { ChatBubbleIcon, ChevronDownIcon } from '@/components/icons/CommonIcons';
+import Link from '@/components/Link';
 import LoginDialog from '@/components/LoginDialog';
 import { ProjectStatement } from '@/components/ProjectStatement';
 import TodayHighlightsCard from '@/components/TodayHighlightsCard';
@@ -80,67 +80,51 @@ export default function HomeContentClient({ description, hasServiceKey }: Props)
         <HomepageNotices />
       </div>
 
-      {/* Division line before 网站说明 */}
-      <div className='mt-12 px-2 sm:mt-18 sm:px-4 md:mt-24'>
-        <div className='mx-auto max-w-4xl'>
-          <div className='bg-border h-px w-full'></div>
-        </div>
-      </div>
-
-      <div className='mt-6 px-2 text-center sm:mt-8 sm:px-4'>
-        <h2
-          className='mb-2 py-2 text-3xl font-bold dark:text-white'
-          onDoubleClick={handleDoubleClick}
-        >
+      <footer className='border-border mx-auto max-w-4xl border-t pt-5 text-center text-sm'>
+        <h2 className='mb-2 text-left text-lg font-bold' onDoubleClick={handleDoubleClick}>
           网站说明
         </h2>
-        <div className='mx-auto max-w-2xl px-2 py-3 text-gray-600 sm:px-4 dark:text-gray-300'>
-          <ProjectStatement
-            {...(isFeedbackEnabled
-              ? { onFeedbackClick: () => feedbackSectionRef.current?.openFeedback() }
-              : {})}
-          />
+        <ProjectStatement
+          {...(isFeedbackEnabled
+            ? { onFeedbackClick: () => feedbackSectionRef.current?.openFeedback() }
+            : {})}
+        />
+        <details className='group mt-4'>
+          <summary className='border-border focus-visible:ring-focus cursor-pointer list-none border-b px-1 py-1 focus-visible:ring-2'>
+            <h2 className='flex items-center justify-between text-base font-bold'>
+              站点列表
+              <ChevronDownIcon className='size-4 -rotate-90 group-open:rotate-0' />
+            </h2>
+          </summary>
+          <div className='space-y-6 py-6'>
+            <OfficialSitesDisplay />
+            <ExternalLinksDisplay />
+          </div>
+        </details>
+        <div className='mt-3 flex flex-wrap items-center justify-center gap-x-5 font-medium text-blue-600 dark:text-blue-400'>
           <a
             href={QQ_GROUP_URL}
             target='_blank'
             rel='noopener noreferrer'
-            className='focus-visible:ring-focus focus-visible:ring-offset-background mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 underline-offset-4 transition-colors hover:text-blue-700 hover:underline focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none dark:text-blue-400 dark:hover:text-blue-300'
+            className='focus-visible:ring-focus inline-flex items-center gap-1.5 py-2 hover:underline focus-visible:ring-2'
             aria-label={`加入QQ交流群 ${QQ_GROUP_NUMBER}（在新窗口打开）`}
           >
             <ChatBubbleIcon className='size-4' strokeWidth={2} />
             <span>加入QQ交流群 {QQ_GROUP_NUMBER}</span>
             <span aria-hidden='true'>↗</span>
           </a>
+          <div className='flex gap-5'>
+            <FeedbackSection ref={feedbackSectionRef} inline />
+            <Link
+              href='/usages/use'
+              className='focus-visible:ring-focus py-2 hover:underline focus-visible:ring-2'
+            >
+              使用指南
+            </Link>
+          </div>
         </div>
         <VersionDisplay />
-        <div className='mt-4 flex flex-wrap justify-center gap-4 sm:mt-6'>
-          <FeedbackSection ref={feedbackSectionRef} />
-          <div>
-            <FactionButton
-              title='使用指南'
-              description='百科功能简介'
-              ariaLabel='使用指南：百科功能简介'
-              imageSrc='/images/mouseSkills/%E8%8E%B1%E6%81%A91-%E8%93%9D%E5%9B%BE.png'
-              href='/usages/use'
-              className='px-2'
-            />
-          </div>
-        </div>
-
-        <div className='mt-8 px-2 sm:mt-10 sm:px-4 md:mt-12'>
-          <div className='mx-auto max-w-4xl'>
-            <div className='bg-border h-px w-full'></div>
-          </div>
-        </div>
-
-        <div className='mt-6 sm:mt-8'>
-          <h2 className='mb-6 text-3xl font-bold dark:text-white'>站点列表</h2>
-          <OfficialSitesDisplay />
-          <div className='mt-10'>
-            <ExternalLinksDisplay />
-          </div>
-        </div>
-      </div>
+      </footer>
 
       <LoginDialog
         open={showLoginDialog}
