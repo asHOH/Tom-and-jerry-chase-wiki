@@ -33,16 +33,16 @@ const HomePageSection: React.FC<HomePageSectionProps> = ({ title, buttons, compa
     <div
       ref={sectionRef}
       className={cn(
-        'flex flex-col items-center transition-all duration-300 ease-out',
-        compact ? 'mx-auto max-w-4xl' : 'mt-12 px-2 md:mt-16 md:px-4',
+        'mt-12 flex flex-col items-center transition-all duration-300 ease-out md:mt-16',
+        !compact && 'px-2 md:px-4',
         isVisible ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
       )}
     >
       {title !== undefined && (
         <h2
           className={cn(
-            'leading-tight font-bold tracking-tight text-gray-800 dark:text-white',
-            compact ? 'mb-2 self-start text-lg md:text-xl' : 'mb-4 py-3 text-3xl md:text-4xl'
+            'py-3 text-3xl leading-tight font-bold tracking-tight text-gray-800 md:text-4xl dark:text-white',
+            compact ? 'mb-3' : 'mb-4'
           )}
           style={{ fontFamily: 'var(--font-display-stack)' }}
         >
@@ -51,7 +51,7 @@ const HomePageSection: React.FC<HomePageSectionProps> = ({ title, buttons, compa
       )}
       <FactionButtonGroup
         className={cn(
-          compact && 'grid max-w-none grid-cols-2',
+          compact && 'grid max-w-4xl grid-cols-2',
           compact && buttons.length === 6 && 'md:grid-cols-3',
           !compact && buttons.length === 4 && 'sm:grid sm:grid-cols-2'
         )}
