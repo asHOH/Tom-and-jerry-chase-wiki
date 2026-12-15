@@ -63,7 +63,7 @@ function FactionButton({
       className
     ),
     titleClassName: compact ? 'text-base md:text-2xl' : 'text-xl md:text-2xl',
-    descriptionClassName: 'mt-0.5 text-xs md:mt-1 md:text-sm',
+    descriptionClassName: cn('mt-0.5 text-xs md:mt-1 md:text-sm', compact && 'max-md:hidden'),
     ...(href ? { href } : {}),
     ...(onClick ? { onClick } : {}),
   };
