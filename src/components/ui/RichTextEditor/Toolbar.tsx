@@ -172,14 +172,6 @@ const Toolbar = React.memo(function Toolbar({
           >
             <UnderlineIcon />
           </ToolbarButton>
-          <ToolbarButton
-            onClick={commands.toggleStrike}
-            isActive={!!state.strike}
-            title='删除线 (Ctrl+Shift+S)'
-            mode={mode}
-          >
-            <StrikethroughIcon />
-          </ToolbarButton>
           {preset === 'full' && (
             <ToolbarButton
               onClick={commands.toggleHighlight}
@@ -190,6 +182,14 @@ const Toolbar = React.memo(function Toolbar({
               <HighlightIcon />
             </ToolbarButton>
           )}
+          <ToolbarButton
+            onClick={commands.toggleStrike}
+            isActive={!!state.strike}
+            title='删除线 (Ctrl+Shift+S)'
+            mode={mode}
+          >
+            <StrikethroughIcon />
+          </ToolbarButton>
         </div>
 
         <div className='h-6 w-px bg-gray-300 dark:bg-gray-600' />
