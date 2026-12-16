@@ -4,6 +4,7 @@ import 'server-only';
 
 import { createHash } from 'node:crypto';
 
+import { descriptionLabelText } from '@/lib/descriptionMarkup';
 import { getPublishedGameDataSnapshot } from '@/lib/gameData/published/publishedSnapshot';
 import type {
   PublishedGameDataByType,
@@ -138,11 +139,9 @@ function toPlainText(value: string | undefined): string {
 
   // Game-data descriptions use a small wiki-like notation. Preserve labels
   // while removing its visual-only wrappers before exposing an extract.
-  return value
-    .replace(/<[^>]*>/g, '')
-    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-    .replace(/\*\*([^*]+)\*\*/g, '$1')
+  return descriptionLabelText(
+    value.replace(/<[^>]*>/g, '').replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+  )
     .replace(/__([^_]+)__/g, '$1')
     .replace(/~~([^~]+)~~/g, '$1')
     .replace(/`([^`]+)`/g, '$1')

@@ -7,7 +7,7 @@ export type CharacterRecord = (typeof characters)[string];
 export type RenderTextPart = string | React.ReactElement;
 
 export type DamageTagCategory =
-  'source' | 'calculation' | 'electric' | 'shield' | 'injure' | 'bubble' | 'protection';
+  'source' | 'calculation' | 'display' | 'electric' | 'shield' | 'injure' | 'bubble' | 'protection';
 
 export type DamageTagEffects = {
   displayPrefixElements: React.ReactElement[];

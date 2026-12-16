@@ -170,6 +170,7 @@ export class InvalidGameDataValueError extends Error {
     readonly detail: {
       path: string;
       reason?:
+        | 'custom_style'
         | 'unsupported_field'
         | 'new_character'
         | 'relation_conflict'

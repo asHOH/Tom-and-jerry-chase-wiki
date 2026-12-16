@@ -43,6 +43,24 @@ describe('new action freshness', () => {
     jest.mocked(getCanonicalGameData).mockReturnValue(baseline as never);
   });
 
+  it('rejects custom classes in direct and nested edits, but accepts semantic emphasis', () => {
+    for (const change of [
+      set('Tom.description', 'original', '$文字$text-red-500#'),
+      set('Tom.description', 'original', '飞$$#跃'),
+      set('Tom.skills', [], [{ description: '[$名字$font-bold#](说明)' }]),
+    ]) {
+      expect(() => validateActionFreshness([], [row('edit', change)])).toThrow(
+        expect.objectContaining({ detail: expect.objectContaining({ reason: 'custom_style' }) })
+      );
+    }
+    expect(() =>
+      validateActionFreshness(
+        [],
+        [row('edit', set('Tom.description', 'original', '**技能**在==禁用==时无法使用'))]
+      )
+    ).not.toThrow();
+  });
+
   it('rejects a second editor overwriting a newer value', () => {
     expect(() =>
       validateActionFreshness(

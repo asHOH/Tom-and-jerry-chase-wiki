@@ -95,7 +95,7 @@ function TraitCollectionView({ traits }: { traits: Record<string, Trait> }) {
         description={
           <TextWithHoverTooltips
             text={`
-          列举已收录的所有特性，共$${`${allTraits.length}`}$font-bold#条，当前为第${startIndex + 1}-${Math.min(endIndex, allTraits.length)}条（第${currentPage}页/共${totalPages}页）`}
+          列举已收录的所有特性，共${allTraits.length}条，当前为第${startIndex + 1}-${Math.min(endIndex, allTraits.length)}条（第${currentPage}页/共${totalPages}页）`}
           />
         }
         actions={<EditButton />}

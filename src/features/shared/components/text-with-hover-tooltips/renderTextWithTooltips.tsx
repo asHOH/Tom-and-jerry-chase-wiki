@@ -5,10 +5,11 @@ import { resolveCharacterExpression } from './characterText';
 import {
   parseDamageContent,
   renderDamageTooltip,
+  renderDamageTotal,
   renderExplicitLink,
   resolveSkillLinkName,
 } from './explicitMarkupRendering';
-import { renderInlineClassTokens } from './inlineMarkup';
+import { colorNumbers, type NumberStyle } from './inlineMarkup';
 import { buildSemanticTextTokens } from './semanticTextTokens';
 import type { CharacterRecord, RenderTextPart } from './types';
 import UnitQuantity from './unitQuantity';
@@ -38,7 +39,10 @@ export const renderTextWithTooltips = (
   wallCrackDamageBoost?: number,
   currentCharacterId?: string,
   linkedTargets = new Set<string>(),
-  enableUnitQuantityTokens = true
+  {
+    numberStyle,
+    enableUnitQuantityTokens = true,
+  }: { numberStyle: NumberStyle; enableUnitQuantityTokens?: boolean } = { numberStyle: 'default' }
 ): RenderTextPart[] => {
   const parts: RenderTextPart[] = [];
   const semanticTokens = buildSemanticTextTokens(
@@ -50,11 +54,6 @@ export const renderTextWithTooltips = (
   for (const token of semanticTokens) {
     if (token.type === 'text') {
       parts.push(token.text);
-      continue;
-    }
-
-    if (token.type === 'styledText') {
-      parts.push(...renderInlineClassTokens([token], `class-${index}`));
       continue;
     }
 
@@ -70,17 +69,13 @@ export const renderTextWithTooltips = (
     }
 
     const { rawContent } = token;
-    const { isBaseOnly, categoryHint, classTokens, contentText } = token.parsed;
-    const visibleText = renderInlineClassTokens(
-      classTokens,
-      `explicit-${index}-${token.sourceIndex}`
-    );
+    const { isBaseOnly, categoryHint, contentText } = token.parsed;
     const elementKey = `hover-${index}-${token.sourceIndex}-${rawContent}`;
 
     if (contentText.includes('+')) {
       const additionExpression = parseAdditionExpression(contentText);
       const additionVisibleText = additionExpression
-        ? String(additionExpression.base + additionExpression.boost)
+        ? renderDamageTotal(additionExpression.base + additionExpression.boost)
         : contentText;
       const tooltipContent = additionExpression
         ? additionExpression.boost === 0
@@ -103,7 +98,7 @@ export const renderTextWithTooltips = (
         parts.push(
           renderExplicitLink({
             linkName: damage.numericPart,
-            displayText: damage.numericPart,
+            displayText: colorNumbers([damage.numericPart], numberStyle),
             categoryHint,
             sourceIndex: token.sourceIndex,
             sourceEnd: token.sourceEnd,
@@ -131,7 +126,7 @@ export const renderTextWithTooltips = (
       parts.push(
         renderExplicitLink({
           linkName: skillLinkName,
-          displayText: visibleText,
+          displayText: colorNumbers([contentText], numberStyle),
           categoryHint: '技能',
           sourceIndex: token.sourceIndex,
           sourceEnd: token.sourceEnd,
@@ -161,7 +156,10 @@ export const renderTextWithTooltips = (
       parts.push(
         renderExplicitLink({
           linkName: isTaggedFallback ? damage.numericPart : contentText,
-          displayText: isTaggedFallback ? damage.numericPart : visibleText,
+          displayText: colorNumbers(
+            [isTaggedFallback ? damage.numericPart : contentText],
+            numberStyle
+          ),
           categoryHint,
           sourceIndex: token.sourceIndex,
           sourceEnd: token.sourceEnd,
@@ -183,5 +181,5 @@ export const renderTextWithTooltips = (
     );
   }
 
-  return parts;
+  return colorNumbers(parts, numberStyle);
 };

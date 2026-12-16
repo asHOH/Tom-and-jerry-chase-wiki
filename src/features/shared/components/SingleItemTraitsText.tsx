@@ -21,7 +21,7 @@ export default function SingleItemTraitsText({
 
   if (allTraits.length === 0) {
     return (
-      <TextWithHoverTooltips text='    $暂未收录相关特性$italic text-gray-500 dark:text-gray-400 text-sm#' />
+      <span className='text-sm text-gray-500 italic dark:text-gray-400'>暂未收录相关特性</span>
     );
   }
 
