@@ -22,7 +22,7 @@ const TAG_DEFINITIONS: TagDefinition[] = [
     category: 'display',
     names: ['仅基础值'],
     processDisplay: () => ({
-      suffixNote: '；仅显示基础值，未计入当前角色的增伤',
+      suffixNote: '，未计入当前角色增伤',
       preventBoost: true,
     }),
   },
@@ -44,7 +44,7 @@ const TAG_DEFINITIONS: TagDefinition[] = [
     category: 'calculation',
     names: ['受双方影响', '可增', '可增型', '可增型伤害', '常规', '常规伤害'],
     processDisplay: () => ({
-      suffixNote: '；会受到其它来源的攻击增伤/减伤，受击增伤/减伤等效果影响',
+      suffixNote: '；实际伤害受双方增减伤影响',
     }),
   },
   {

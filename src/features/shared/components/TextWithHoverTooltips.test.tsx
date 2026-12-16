@@ -410,10 +410,11 @@ describe('TextWithHoverTooltips', () => {
 
     expect(container.textContent).toBe('造成50伤害，另造成70伤害');
     const tooltip = screen.getByText('50').closest('[data-tooltip]')?.getAttribute('data-tooltip');
-    expect(tooltip).toContain('基础伤害50');
-    expect(tooltip).toContain('仅显示基础值');
-    expect(tooltip).toContain('攻击增伤/减伤，受击增伤/减伤');
-    expect(tooltip).not.toContain('+角色增伤');
+    expect(tooltip).toBe('基础伤害50，未计入当前角色增伤；实际伤害受双方增减伤影响');
+    expect(screen.getByText('70').closest('[data-tooltip]')).toHaveAttribute(
+      'data-tooltip',
+      '基础伤害50+角色增伤20；实际伤害受双方增减伤影响'
+    );
   });
 
   it('uses zero attack boost for damage on non-character pages', () => {
