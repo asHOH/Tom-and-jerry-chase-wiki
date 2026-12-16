@@ -6,7 +6,6 @@ import { getOptionalActorProfile } from '@/features/actor-profiles/selectors';
 import { usePublishedCharacter } from '@/features/characters/components/character-detail/PublishedCharacterContext';
 import Tooltip from '@/components/ui/Tooltip';
 
-import { renderColorfulHighlight } from './text-with-hover-tooltips/inlineMarkup';
 import { renderTextWithTooltips } from './text-with-hover-tooltips/renderTextWithTooltips';
 import {
   buildTextWithHoverTooltipTokens,
@@ -83,21 +82,18 @@ export default function TextWithHoverTooltips({ text: rawText }: TextWithHoverTo
 
     plannedTokens.forEach((token, index) => {
       let tokenParts: RenderTextPart[];
+      const numberStyle = token.isHighlighted ? 'inherit' : 'default';
 
       if (token.type === 'text') {
-        const semanticParts = renderTextWithTooltips(
+        tokenParts = renderTextWithTooltips(
           token.text,
           attackBoost,
           index,
           wallCrackDamageBoost,
           currentCharacterId,
-          linkedTargets
+          linkedTargets,
+          { numberStyle }
         );
-        tokenParts = token.isHighlighted
-          ? semanticParts
-          : semanticParts.flatMap((part) =>
-              typeof part === 'string' ? renderColorfulHighlight(part) : part
-            );
       } else {
         const visibleRendered = renderTextWithTooltips(
           token.visibleText,
@@ -106,7 +102,7 @@ export default function TextWithHoverTooltips({ text: rawText }: TextWithHoverTo
           wallCrackDamageBoost,
           currentCharacterId,
           linkedTargets,
-          false
+          { numberStyle, enableUnitQuantityTokens: false }
         );
 
         const tooltipRendered = renderTextWithTooltips(
@@ -116,7 +112,7 @@ export default function TextWithHoverTooltips({ text: rawText }: TextWithHoverTo
           wallCrackDamageBoost,
           currentCharacterId,
           undefined,
-          false
+          { numberStyle: 'tooltip', enableUnitQuantityTokens: false }
         );
 
         tokenParts = [

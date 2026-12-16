@@ -2,7 +2,6 @@ import { render } from '@testing-library/react';
 
 import { replaceBuffIds } from './replaceBuffIds';
 import { preprocessText } from './text-with-hover-tooltips/characterText';
-import { renderColorfulHighlight } from './text-with-hover-tooltips/inlineMarkup';
 import { renderTextWithTooltips } from './text-with-hover-tooltips/renderTextWithTooltips';
 import TextWithHoverTooltips from './TextWithHoverTooltips';
 
@@ -40,10 +39,6 @@ jest.mock('./text-with-hover-tooltips/renderTextWithTooltips', () => ({
   renderTextWithTooltips: jest.fn((text: string) => [text]),
 }));
 
-jest.mock('./text-with-hover-tooltips/inlineMarkup', () => ({
-  renderColorfulHighlight: jest.fn((text: string) => [text]),
-}));
-
 describe('TextWithHoverTooltips memoization', () => {
   it('reuses parsed output when render inputs do not change', () => {
     const { rerender } = render(<TextWithHoverTooltips text='plain text' />);
@@ -53,6 +48,5 @@ describe('TextWithHoverTooltips memoization', () => {
     expect(replaceBuffIds).toHaveBeenCalledTimes(1);
     expect(preprocessText).toHaveBeenCalledTimes(1);
     expect(renderTextWithTooltips).toHaveBeenCalledTimes(1);
-    expect(renderColorfulHighlight).toHaveBeenCalledTimes(1);
   });
 });

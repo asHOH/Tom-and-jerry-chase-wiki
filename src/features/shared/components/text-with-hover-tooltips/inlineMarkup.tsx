@@ -62,7 +62,9 @@ export const renderInlineClassTokens = (
     )
   );
 
-export const renderColorfulHighlight = (text: string): RenderTextPart[] => {
+export type NumberStyle = 'default' | 'tooltip' | 'inherit';
+
+const renderNumbers = (text: string, style: NumberStyle, partIndex: number): RenderTextPart[] => {
   const parts: RenderTextPart[] = [];
   const regex = /(\d+(?:\.\d+)?)|([+\-×÷±%])/g;
   let lastIndex = 0;
@@ -75,8 +77,8 @@ export const renderColorfulHighlight = (text: string): RenderTextPart[] => {
 
     parts.push(
       <span
-        key={`numop-${lastIndex}-${match.index}-${match[0]}`}
-        className='text-blue-500 dark:text-sky-300'
+        key={`numop-${partIndex}-${match.index}`}
+        className={style === 'tooltip' ? 'text-sky-300' : 'text-blue-500 dark:text-sky-300'}
       >
         {match[0]}
       </span>
@@ -90,3 +92,10 @@ export const renderColorfulHighlight = (text: string): RenderTextPart[] => {
 
   return parts;
 };
+
+export const colorNumbers = (parts: RenderTextPart[], style: NumberStyle): RenderTextPart[] =>
+  style === 'inherit'
+    ? parts
+    : parts.flatMap((part, index) =>
+        typeof part === 'string' ? renderNumbers(part, style, index) : part
+      );

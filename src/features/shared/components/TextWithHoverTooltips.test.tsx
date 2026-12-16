@@ -4,6 +4,7 @@ import { render, screen } from '@testing-library/react';
 import { characters } from '@/data/static';
 import { actorProfilesByName } from '@/features/actor-profiles/data';
 import { PublishedCharacterProvider } from '@/features/characters/components/character-detail/PublishedCharacterContext';
+import Tooltip from '@/components/ui/Tooltip';
 import { createActorProfileFixture } from '@/testUtils/actorProfiles';
 
 import TextWithHoverTooltips from './TextWithHoverTooltips';
@@ -25,23 +26,25 @@ jest.mock('@/hooks/useLocalEditEntity', () => ({
 
 jest.mock('@/components/ui/Tooltip', () => ({
   __esModule: true,
-  default: ({ children, content }: { children: React.ReactNode; content: React.ReactNode }) => {
-    const getTextContent = (node: React.ReactNode): string =>
-      React.Children.toArray(node)
-        .map((child) => {
-          if (typeof child === 'string' || typeof child === 'number') {
-            return String(child);
-          }
-          if (React.isValidElement(child)) {
-            const props = child.props as { children?: React.ReactNode };
-            return getTextContent(props.children);
-          }
-          return '';
-        })
-        .join('');
+  default: jest.fn(
+    ({ children, content }: { children: React.ReactNode; content: React.ReactNode }) => {
+      const getTextContent = (node: React.ReactNode): string =>
+        React.Children.toArray(node)
+          .map((child) => {
+            if (typeof child === 'string' || typeof child === 'number') {
+              return String(child);
+            }
+            if (React.isValidElement(child)) {
+              const props = child.props as { children?: React.ReactNode };
+              return getTextContent(props.children);
+            }
+            return '';
+          })
+          .join('');
 
-    return <span data-tooltip={getTextContent(content)}>{children}</span>;
-  },
+      return <span data-tooltip={getTextContent(content)}>{children}</span>;
+    }
+  ),
 }));
 
 jest.mock('@/components/GotoLink', () => ({
@@ -218,6 +221,38 @@ describe('TextWithHoverTooltips', () => {
     expect(screen.getByText('短按')).toHaveAttribute('data-tooltip', '用于触发技能');
   });
 
+  it('colors numbers in annotation labels and on the dark tooltip surface', () => {
+    jest.mocked(Tooltip).mockImplementationOnce(({ children, content }) => (
+      <>
+        <span>{children}</span>
+        <span role='tooltip'>{content}</span>
+      </>
+    ));
+    render(<TextWithHoverTooltips text='[移速提高12.5%](每层+2.5%，仅限{5V5经典奶酪赛})' />);
+
+    expect(screen.getByText('12.5')).toHaveClass('text-blue-500', 'dark:text-sky-300');
+    const tooltip = screen.getByRole('tooltip');
+    expect(tooltip).toHaveTextContent('每层+2.5%，仅限5V5经典奶酪赛');
+    const mode = tooltip.querySelector('a');
+    expect(mode).toHaveAttribute('data-name', '5V5经典奶酪赛');
+    expect(mode?.querySelectorAll('.text-sky-300')).toHaveLength(2);
+    expect(
+      Array.from(tooltip.querySelectorAll('.text-sky-300'), (node) => node.textContent)
+    ).toEqual(['+', '2.5', '%', '5', '5']);
+  });
+
+  it('keeps explicit styles, damage and highlighted numbers distinct inside annotations', () => {
+    const { container } = render(
+      <TextWithHoverTooltips text='[持续$3$text-purple-500#秒，造成{10}伤害](说明)**[持续5秒](说明)**' />
+    );
+
+    expect(container.textContent).toBe('持续3秒，造成10伤害持续5秒');
+    expect(screen.getByText('3')).toHaveClass('text-purple-500');
+    expect(screen.getByText('10')).toHaveClass('text-red-500');
+    expect(container.querySelector('.box-decoration-clone')).toHaveTextContent('持续5秒');
+    expect(container.querySelector('.text-blue-500')).toBeNull();
+  });
+
   it('renders bracket tooltips inside markdown highlights', () => {
     render(<TextWithHoverTooltips text='**[短按](用于触发技能)**' />);
 
@@ -357,8 +392,22 @@ describe('TextWithHoverTooltips', () => {
   it('resolves leveled skill aliases for the current character', () => {
     render(<TextWithHoverTooltips text='强化{2级主动}' />);
 
-    expect(screen.getByText('2级主动')).toHaveAttribute('data-name', '2级发怒冲刺');
-    expect(screen.getByText('2级主动')).toHaveAttribute('data-category', '技能');
+    const level = screen.getByText('2');
+    expect(level).toHaveClass('text-blue-500', 'dark:text-sky-300');
+    const link = level.closest('a');
+    expect(link).toHaveTextContent('2级主动');
+    expect(link).toHaveAttribute('data-name', '2级发怒冲刺');
+    expect(link).toHaveAttribute('data-category', '技能');
+  });
+
+  it('colors repeated link labels without linking the same target twice', () => {
+    const { container } = render(
+      <TextWithHoverTooltips text='[《2级主动》持续2秒](说明){2级主动}' />
+    );
+
+    expect(container.textContent).toBe('2级主动持续2秒2级主动');
+    expect(container.querySelectorAll('a')).toHaveLength(1);
+    expect(container.querySelectorAll('.text-blue-500')).toHaveLength(3);
   });
 
   it('resolves current character expressions', () => {
