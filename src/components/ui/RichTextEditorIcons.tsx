@@ -47,6 +47,20 @@ export const StrikethroughIcon = React.memo<IconProps>(({ className = 'size-4', 
 ));
 StrikethroughIcon.displayName = 'StrikethroughIcon';
 
+export const HighlightIcon = React.memo<IconProps>(({ className = 'size-4', ...rest }) => (
+  <SvgIcon
+    className={className}
+    strokeWidth={1.8}
+    strokeLinejoin='round'
+    aria-hidden='true'
+    {...rest}
+  >
+    <path d='m14 3 6 6-8 8-2-1-2 2-4-4 2-2-1-2zM6 12l4 4' />
+    <path d='M3 21h18' className='stroke-amber-400' strokeWidth={3} strokeLinecap='round' />
+  </SvgIcon>
+));
+HighlightIcon.displayName = 'HighlightIcon';
+
 // export const InlineCodeIcon = React.memo<IconProps>(({ className = 'size-4', ...rest }) => (
 //   <SvgIcon className={className} viewBox='0 0 20 20' fill='currentColor' stroke='none' {...rest}>
 //     <path

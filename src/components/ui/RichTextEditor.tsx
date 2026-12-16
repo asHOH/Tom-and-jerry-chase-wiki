@@ -199,6 +199,10 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     toggleItalic: useCallback(() => editor?.chain().focus().toggleItalic().run(), [editor]),
     toggleUnderline: useCallback(() => editor?.chain().focus().toggleUnderline().run(), [editor]),
     toggleStrike: useCallback(() => editor?.chain().focus().toggleStrike().run(), [editor]),
+    toggleHighlight: useCallback(
+      () => editor?.chain().focus().toggleMark('highlight').run(),
+      [editor]
+    ),
     toggleInlineCode: useCallback(() => editor?.chain().focus().toggleCode().run(), [editor]),
     toggleHeading: useCallback(
       (level: 2 | 3 | 4) => editor?.chain().focus().toggleHeading({ level }).run(),

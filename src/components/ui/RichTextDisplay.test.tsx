@@ -24,6 +24,13 @@ jest.mock('@/components/Link', () => ({
 }));
 
 describe('RichTextDisplay', () => {
+  it('keeps highlighted article text without accepting custom colors or event handlers', () => {
+    render(
+      <RichTextDisplay content='<p><mark style="background:red" class="text-red-500" onclick="alert(1)">注意</mark></p>' />
+    );
+    expect(screen.getByText('注意').outerHTML).toBe('<mark>注意</mark>');
+  });
+
   it('should render server-sanitized HTML immediately when provided', () => {
     const { container } = render(
       <RichTextDisplay

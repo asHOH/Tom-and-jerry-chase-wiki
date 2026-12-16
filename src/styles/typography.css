@@ -2,6 +2,15 @@
   @apply prose-headings:text-gray-900 dark:prose-headings:text-gray-100 prose-a:text-blue-600 dark:prose-a:text-blue-400 prose-code:text-blue-600 dark:prose-code:text-blue-400 prose-code:bg-surface-muted prose-code:py-0.5 prose-code:rounded prose-pre:bg-surface-sunken prose-pre:border prose-pre:border-border prose-blockquote:bg-blue-50;
 }
 
+.prose mark {
+  @apply rounded-[2px] bg-amber-100/70 box-decoration-clone px-0.5 text-amber-950 dark:bg-amber-300/15 dark:text-amber-100;
+}
+
+.prose a mark,
+.prose mark a {
+  @apply underline underline-offset-2;
+}
+
 /* Article heading palette */
 .article-content :where(h1):not(:where([class~='not-prose'] *)) {
   color: #b300cb;

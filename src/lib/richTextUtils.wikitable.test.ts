@@ -1,6 +1,29 @@
 import { htmlToWikiText, wikiTextToHTML } from './richTextUtils';
 
 describe('WikiTable Support', () => {
+  it.each(['甲<br>乙', '<mark>甲</mark><br>乙', '<mark>甲<br>乙</mark>'])(
+    'keeps both lines of a table cell containing %s',
+    (content) => {
+      const table = `<table><tr><td>${content}</td></tr></table>`;
+      expect(wikiTextToHTML(htmlToWikiText(table))).toContain(`<td>${content}</td>`);
+    }
+  );
+
+  it('does not turn a highlighted single-character data cell into a row header', () => {
+    const table =
+      '<table><tr><th>角色</th><th>等级</th><th>得分</th></tr>' +
+      '<tr><td><mark>甲</mark></td><td>1</td><td>2</td></tr></table>';
+    expect(wikiTextToHTML(htmlToWikiText(table))).toContain('<td><mark>甲</mark></td>');
+  });
+
+  it('retains bare mark tags in cells without copying style attributes', () => {
+    const wiki = htmlToWikiText(
+      '<table><tr><td><mark style="background:red">重点</mark></td></tr></table>'
+    );
+    expect(wiki).toContain('| <mark>重点</mark>');
+    expect(wikiTextToHTML(wiki)).toContain('<mark>重点</mark>');
+  });
+
   const sampleWikiTable = `{| class="wikitable"
 !
 ! 吃蛋糕

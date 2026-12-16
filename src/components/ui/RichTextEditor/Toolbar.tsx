@@ -12,6 +12,7 @@ import {
   BlockquoteIcon,
   BoldIcon,
   BulletListIcon,
+  HighlightIcon,
   HorizontalRuleIcon,
   ImageIcon,
   ItalicIcon,
@@ -31,6 +32,7 @@ export interface ToolbarState {
   italic?: boolean;
   underline?: boolean;
   strike?: boolean;
+  highlight?: boolean;
   code?: boolean;
   headingLevel?: 1 | 2 | 3 | 4 | 5 | 6 | null;
   bulletList?: boolean;
@@ -48,6 +50,7 @@ export interface ToolbarCommands {
   toggleItalic(): void;
   toggleUnderline(): void;
   toggleStrike(): void;
+  toggleHighlight(): void;
   toggleInlineCode(): void;
   toggleHeading(level: 2 | 3 | 4): void;
   toggleBulletList(): void;
@@ -83,7 +86,7 @@ interface ToolbarProps {
 
 const ToolbarButton = React.memo(function ToolbarButton({
   onClick,
-  isActive = false,
+  isActive,
   disabled = false,
   children,
   title,
@@ -101,6 +104,8 @@ const ToolbarButton = React.memo(function ToolbarButton({
       variant='unstyled'
       type='button'
       onClick={onClick}
+      aria-label={typeof children === 'string' ? undefined : title}
+      aria-pressed={isActive}
       disabled={disabled || mode !== 'rich'}
       className={cn(
         'inline-flex h-8 items-center justify-center rounded-md border p-2 text-sm font-medium transition-all duration-200',
@@ -167,6 +172,16 @@ const Toolbar = React.memo(function Toolbar({
           >
             <UnderlineIcon />
           </ToolbarButton>
+          {preset === 'full' && (
+            <ToolbarButton
+              onClick={commands.toggleHighlight}
+              isActive={!!state.highlight}
+              title='高亮'
+              mode={mode}
+            >
+              <HighlightIcon />
+            </ToolbarButton>
+          )}
           <ToolbarButton
             onClick={commands.toggleStrike}
             isActive={!!state.strike}

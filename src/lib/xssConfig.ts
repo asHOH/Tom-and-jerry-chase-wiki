@@ -1,6 +1,7 @@
 const ALLOWED_HTML_TAGS: string[] = [
   'p',
   'strong',
+  'mark',
   'b',
   'em',
   'i',

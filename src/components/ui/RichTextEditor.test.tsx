@@ -47,6 +47,65 @@ function changeMode(name: 'Rich' | 'HTML' | 'WikiText (实验)') {
 }
 
 describe('RichTextEditor', () => {
+  it('toggles the selected phrase with the highlight button', async () => {
+    const onChange = jest.fn();
+    const { container } = render(
+      <ControlledEditor initialContent='<p>先观察再行动</p>' onChange={onChange} />
+    );
+    const button = await screen.findByRole('button', { name: '高亮' });
+    const editor = container.querySelector<HTMLElement>('[contenteditable=true]')!;
+    const text = editor.querySelector('p')!.firstChild!;
+    editor.focus();
+    window.getSelection()!.setBaseAndExtent(text, 0, text, 3);
+    fireEvent(document, new Event('selectionchange'));
+    fireEvent.click(button);
+    await waitFor(() => expect(button).toHaveAttribute('aria-pressed', 'true'));
+    expect(editor.querySelector('mark')).toHaveTextContent('先观察');
+    expect(onChange).toHaveBeenCalledWith('<p><mark>先观察</mark>再行动</p>');
+    fireEvent.click(button);
+    await waitFor(() => expect(button).toHaveAttribute('aria-pressed', 'false'));
+    expect(editor.querySelector('mark')).toBeNull();
+  });
+
+  it('keeps both lines of a highlighted soft break in WikiText', async () => {
+    const { container } = render(
+      <ControlledEditor initialContent='<p><mark>甲<br>乙</mark></p>' onChange={jest.fn()} />
+    );
+    await screen.findByRole('button', { name: '高亮' });
+    changeMode('WikiText (实验)');
+    expect(screen.getByRole('textbox', { name: 'WikiText editor' })).toHaveValue(
+      '<mark>甲<br>乙</mark>'
+    );
+    changeMode('Rich');
+    expect(container.querySelector('mark')?.innerHTML).toBe('甲<br>乙');
+  });
+
+  it('preserves article highlights across Rich, HTML and WikiText without changing headings', async () => {
+    render(
+      <ControlledEditor
+        initialContent='<h2>救援时机</h2><p>请<mark>先观察</mark>再行动。</p>'
+        onChange={jest.fn()}
+      />
+    );
+    const highlight = await screen.findByRole('button', { name: '高亮' });
+    expect(highlight).toBeEnabled();
+    expect(screen.getByText('先观察').tagName).toBe('MARK');
+
+    changeMode('HTML');
+    expect(highlight).toBeDisabled();
+    expect(
+      screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'HTML editor' }).value
+    ).toContain('<mark>先观察</mark>');
+    changeMode('WikiText (实验)');
+    const source = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'WikiText editor' });
+    expect(source.value).toContain('== 救援时机 ==');
+    expect(source.value).toContain('请<mark>先观察</mark>再行动。');
+    fireEvent.change(source, { target: { value: source.value.replace('先观察', '先看位置') } });
+    changeMode('Rich');
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('救援时机');
+    expect(screen.getByText('先看位置').tagName).toBe('MARK');
+  });
+
   it('preserves tables, allowed images, and alignment across controlled HTML and Rich edits', async () => {
     const onChange = jest.fn();
     render(<ControlledEditor initialContent={articleHtml} onChange={onChange} />);
@@ -96,12 +155,13 @@ describe('RichTextEditor', () => {
     render(<ControlledEditor initialContent='<p>Start</p>' onChange={onChange} preset='notice' />);
     const modes = within(await screen.findByRole('group', { name: '编辑模式' }));
     expect(modes.queryByRole('button', { name: /WikiText/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '高亮' })).not.toBeInTheDocument();
 
     changeMode('HTML');
     fireEvent.change(screen.getByRole('textbox', { name: 'HTML editor' }), {
       target: {
         value:
-          '<p style="text-align: right; color: red" class="untrusted">Notice</p>' +
+          '<p style="text-align: right; color: red" class="untrusted"><mark>Notice</mark></p>' +
           '<table><tr><td>Cell text</td></tr></table><img src="/images/jerry.png">',
       },
     });
