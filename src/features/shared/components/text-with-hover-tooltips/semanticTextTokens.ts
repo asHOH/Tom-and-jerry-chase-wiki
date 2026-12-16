@@ -1,6 +1,5 @@
 import { isCalculatedDamageContentText } from './damageDisplay';
 import { parseExplicitMarkup, type ParsedExplicitMarkup } from './explicitMarkup';
-import { buildInlineClassTokens, type InlineClassToken } from './inlineMarkup';
 
 type ExplicitMarkupToken = {
   type: 'explicitMarkup';
@@ -19,7 +18,8 @@ type UnitQuantityToken = {
 
 export type UnitQuantityKind = 'length' | 'cheesePushSpeed';
 
-export type SemanticTextToken = InlineClassToken | ExplicitMarkupToken | UnitQuantityToken;
+export type SemanticTextToken =
+  { type: 'text'; text: string; sourceIndex: number } | ExplicitMarkupToken | UnitQuantityToken;
 
 const UNIT_QUANTITY_PATTERN =
   /\d+(?:\.\d+)?\s*(?:%\s*[\/／]\s*(?:秒|s)(?!\s*[²2])|单位(?:长(?:度)?|距离)(?:\s*[\/／]\s*(?:秒|s)(?!\s*[²2]))?|单位\s*[\/／]\s*(?:秒|s)(?!\s*[²2])|[\/／]\s*(?:秒|s)(?!\s*[²2]))/g;
@@ -96,13 +96,10 @@ const appendTextTokens = (
   enableUnitQuantityTokens: boolean,
   source: string
 ): void => {
-  for (const token of buildInlineClassTokens(text)) {
-    if (token.type === 'text' && enableUnitQuantityTokens) {
-      tokens.push(...splitUnitQuantities(token.text, sourceOffset + token.sourceIndex, source));
-      continue;
-    }
-
-    tokens.push({ ...token, sourceIndex: sourceOffset + token.sourceIndex });
+  if (enableUnitQuantityTokens) {
+    tokens.push(...splitUnitQuantities(text, sourceOffset, source));
+  } else {
+    tokens.push({ type: 'text', text, sourceIndex: sourceOffset });
   }
 };
 

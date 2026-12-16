@@ -119,7 +119,7 @@ export default function MapDetailClient({
       content: (
         <DetailTextSection
           title='相关组件'
-          value={`共收录 $${ownFixtures.length}$text-indigo-700 dark:text-indigo-400# 个 $${effectiveMap.name}$text-fuchsia-600 dark:text-fuchsia-400# 存在的地图组件，点击下方按钮即可跳转。`}
+          value={`共收录 ${ownFixtures.length} 个 **${effectiveMap.name}** 存在的地图组件，点击下方按钮即可跳转。`}
           isDetailedView={isDetailedView}
         >
           <ul

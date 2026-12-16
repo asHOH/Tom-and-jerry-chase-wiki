@@ -189,8 +189,8 @@ describe('TextWithHoverTooltips', () => {
     expect(container.querySelector('a[href="/mechanics/move"]')).not.toBeInTheDocument();
   });
 
-  it('renders markdown bold text', () => {
-    render(<TextWithHoverTooltips text='造成**眩晕**效果' />);
+  it('renders amber highlights', () => {
+    render(<TextWithHoverTooltips text='造成==眩晕==效果' />);
 
     expect(screen.getByText('眩晕')).toHaveClass(
       'box-decoration-clone',
@@ -200,19 +200,28 @@ describe('TextWithHoverTooltips', () => {
   });
 
   it('renders automatic links inside markdown highlights', () => {
-    render(<TextWithHoverTooltips text='**布奇**登场' />);
+    render(<TextWithHoverTooltips text='==布奇==登场' />);
 
     const link = screen.getByText('布奇');
     expect(link).toHaveAttribute('data-name', '布奇');
     expect(link.closest('.box-decoration-clone')).toHaveClass('bg-amber-100/70');
   });
 
-  it('preserves inline-class tokens inside markdown highlights', () => {
-    render(<TextWithHoverTooltips text='**$重点$text-orange-500#**' />);
+  it('bolds names without changing an adjacent footnote or link destination', () => {
+    const { container } = render(<TextWithHoverTooltips text='**跟随***，**{2级主动}**' />);
+    expect(container.textContent).toBe('跟随*，2级主动');
+    expect(screen.getByText('跟随').tagName).toBe('STRONG');
+    expect(screen.getByText('2').closest('strong')).toHaveTextContent('2级主动');
+    expect(screen.getByText('2').closest('a')).toHaveAttribute('data-name', '2级发怒冲刺');
+  });
 
-    const styledText = screen.getByText('重点');
-    expect(styledText).toHaveClass('text-orange-500');
-    expect(styledText.closest('.box-decoration-clone')).toHaveClass('bg-amber-100/70');
+  it('renders emphasis in an annotation without splitting the trigger', () => {
+    const { container } = render(
+      <TextWithHoverTooltips text='[**名称**在==禁用==时](每隔**5秒**)' />
+    );
+    expect(container.querySelector('[data-tooltip="每隔5秒"]')).toHaveTextContent('名称在禁用时');
+    expect(screen.getByText('名称').tagName).toBe('STRONG');
+    expect(screen.getByText('禁用')).toHaveClass('bg-amber-100/70');
   });
 
   it('renders bracket tooltip text', () => {
@@ -241,20 +250,20 @@ describe('TextWithHoverTooltips', () => {
     ).toEqual(['+', '2.5', '%', '5', '5']);
   });
 
-  it('keeps explicit styles, damage and highlighted numbers distinct inside annotations', () => {
+  it('keeps bold, damage and highlighted numbers distinct inside annotations', () => {
     const { container } = render(
-      <TextWithHoverTooltips text='[持续$3$text-purple-500#秒，造成{10}伤害](说明)**[持续5秒](说明)**' />
+      <TextWithHoverTooltips text='[持续**3秒**，造成{10}伤害](说明)==[持续5秒](说明)==' />
     );
 
     expect(container.textContent).toBe('持续3秒，造成10伤害持续5秒');
-    expect(screen.getByText('3')).toHaveClass('text-purple-500');
+    expect(screen.getByText('3').closest('strong')).toHaveTextContent('3秒');
     expect(screen.getByText('10')).toHaveClass('text-red-500');
     expect(container.querySelector('.box-decoration-clone')).toHaveTextContent('持续5秒');
-    expect(container.querySelector('.text-blue-500')).toBeNull();
+    expect(container.querySelector('.box-decoration-clone .text-blue-500')).toBeNull();
   });
 
   it('renders bracket tooltips inside markdown highlights', () => {
-    render(<TextWithHoverTooltips text='**[短按](用于触发技能)**' />);
+    render(<TextWithHoverTooltips text='==[短按](用于触发技能)==' />);
 
     const trigger = screen.getByText('短按');
     expect(trigger).toHaveAttribute('data-tooltip', '用于触发技能');
@@ -299,16 +308,10 @@ describe('TextWithHoverTooltips', () => {
     }
   );
 
-  it('classifies styled numeric markup before consuming its damage suffix', () => {
-    const { container } = render(<TextWithHoverTooltips text='{$5$text-purple-500#}伤害' />);
-
-    expect(container.textContent).toBe('5伤害');
-  });
-
-  it('renders custom class spans', () => {
-    render(<TextWithHoverTooltips text='$暂未收录$italic text-gray-500#' />);
-
-    expect(screen.getByText('暂未收录')).toHaveClass('italic', 'text-gray-500');
+  it('never applies contributor-supplied classes', () => {
+    const { container } = render(<TextWithHoverTooltips text='$暂未收录$hidden#' />);
+    expect(container.querySelector('.hidden')).toBeNull();
+    expect(container).toHaveTextContent('暂未收录');
   });
 
   it('normalizes book-title brackets to goto links', () => {
@@ -326,7 +329,7 @@ describe('TextWithHoverTooltips', () => {
   });
 
   it('preserves knowledge card links inside markdown highlights', () => {
-    render(<TextWithHoverTooltips text='**{击晕(知识卡)}**' />);
+    render(<TextWithHoverTooltips text='=={击晕(知识卡)}==' />);
 
     const card = screen.getByText('击晕');
     expect(card.closest('a')).toHaveAttribute('data-category', '知识卡');
@@ -341,13 +344,13 @@ describe('TextWithHoverTooltips', () => {
 
   it('links repeated entries once across automatic links, highlights and styled markup', () => {
     const { container } = render(
-      <TextWithHoverTooltips text='布奇登场，**布奇**和{$布奇$text-orange-500#}再次登场。' />
+      <TextWithHoverTooltips text='布奇登场，==布奇==和**{布奇}**再次登场。' />
     );
 
     expect(container.textContent).toBe('布奇登场，布奇和布奇再次登场。');
     expect(container.querySelectorAll('[data-name="布奇"]')).toHaveLength(1);
     expect(container.querySelector('.box-decoration-clone')).toHaveTextContent('布奇');
-    expect(container.querySelector('.text-orange-500')).toHaveTextContent('布奇');
+    expect(container.querySelector('strong')).toHaveTextContent('布奇');
   });
 
   it.each([
@@ -506,14 +509,20 @@ describe('TextWithHoverTooltips', () => {
   });
 
   it.each([
-    ['**{5*}伤害**', '5伤害'],
-    ['**{5*}**伤害', '5伤害'],
-    ['**{_20*}**伤害', '20伤害'],
+    ['=={5*}伤害==', '5伤害'],
+    ['=={5*}==伤害', '5伤害'],
+    ['=={_20*}==伤害', '20伤害'],
   ])('renders highlighted damage suffixes exactly once for %s', (text, expectedText) => {
     const { container } = render(<TextWithHoverTooltips text={text} />);
 
     expect(container.textContent).toBe(expectedText);
     expect(container.querySelector('.box-decoration-clone')).toHaveTextContent(expectedText);
+  });
+
+  it('keeps the damage suffix unique across bold markup', () => {
+    const { container } = render(<TextWithHoverTooltips text='**{5*}**伤害' />);
+    expect(container.textContent).toBe('5伤害');
+    expect(screen.getByText('5')).toHaveClass('text-red-500');
   });
 
   it('renders wall crack damage tooltips', () => {

@@ -70,7 +70,7 @@ export default function FixtureDetailClient({ fixture }: { fixture: Fixture }) {
       content: (
         <DetailTextSection
           title='相关地图'
-          value={`共收录 $${effectiveFixture.supportedMaps?.length}$text-indigo-700 dark:text-indigo-400# 个出现 $${effectiveFixture.name}$text-fuchsia-600 dark:text-fuchsia-400# 的地图，点击下方按钮即可跳转。`}
+          value={`共收录 ${effectiveFixture.supportedMaps?.length} 个出现 **${effectiveFixture.name}** 的地图，点击下方按钮即可跳转。`}
           isDetailedView={isDetailedView}
         >
           <ul

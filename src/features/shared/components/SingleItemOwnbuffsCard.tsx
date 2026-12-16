@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { descriptionLabelText } from '@/lib/descriptionMarkup';
 import { getSingleItemOwnedBuffs } from '@/lib/singleItemOwnbuffs';
 import { SingleItem } from '@/data/types';
 import Image from '@/components/Image';
@@ -24,23 +25,9 @@ const MAX_COMPARE_LOOKBACK = 3;
 /** 比对文本相对原文本允许的最大长度倍率 */
 const MAX_COMPARE_LENGTH_RATIO = 1.1;
 
-/** 把 [显示文本](链接目标) 折叠为「显示文本」，用于长度度量 */
-const MARKDOWN_LINK_PATTERN = /\[([^\]]*)\]\([^)]*\)/g;
-
-/**
- * 把 $显示文本$样式描述# 折叠为「显示文本」，用于长度度量。
- * 例：`$暂未收录相关状态$italic text-gray-500 dark:text-gray-400 text-sm#`
- *     折叠为 `暂未收录相关状态`
- */
-const STYLE_SUFFIX_PATTERN = /\$([^$]*)\$[^#]*#/g;
-
-/**
- * 按“可见文本”度量长度：
- *   - markdown 链接的链接目标部分（悬停提示内容）不计入长度；
- *   - `$显示文本$样式描述#` 中 `#` 前的样式描述不计入长度，仅计入显示文本。
- */
+/** 注释内容和加粗、高亮标记不计入可见长度。 */
 function effectiveLength(text: string): number {
-  return text.replace(MARKDOWN_LINK_PATTERN, '$1').replace(STYLE_SUFFIX_PATTERN, '$1').length;
+  return descriptionLabelText(text).length;
 }
 
 /**
@@ -184,7 +171,7 @@ function buildCompareText(curr: BuffEntry, reference: BuffEntry): string | null 
  *  - 首条直接展示原文本，作为链式参照起点；
  *  - 后续条目依次向前最多 3 个参照项寻找「比对文本可见长度
  *    ≤ 当前条目可见长度 × 1.15」的候选（markdown 链接目标与
- *    `$文本$样式#` 中的样式均不计入长度）；
+ *    加粗和高亮标记均不计入长度）；
  *  - **若找到参照项**：把当前条目插入到该参照项在展示序列中的紧下方
  *    （形成链式堆叠，视觉上体现“相对谁比对”）；
  *  - **若仍全超长**：回落当前条目原文，并保持原顺序追加到末尾。
@@ -266,7 +253,7 @@ export default class SingleItemOwnbuffsCard extends React.Component<
 
     if (ownedBuffs.length === 0) {
       return (
-        <TextWithHoverTooltips text='    $暂未收录相关状态$italic text-gray-500 dark:text-gray-400 text-sm#' />
+        <span className='text-sm text-gray-500 italic dark:text-gray-400'>暂未收录相关状态</span>
       );
     }
 

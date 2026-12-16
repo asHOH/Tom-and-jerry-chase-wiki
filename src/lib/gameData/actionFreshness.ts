@@ -45,6 +45,27 @@ export class StaleGameDataEditError extends Error {
   }
 }
 
+// Check the final values, not oldValue or intermediate container checks.
+// An editor can replace a whole skill list as well as a single description.
+function checkDescriptionStyles(before: unknown, after: unknown, path: string): void {
+  if (before === after) return;
+  if (typeof after === 'string') {
+    if (after.includes('$$#') || /\$[^$\r\n]+\$[^$#\r\n]+#/.test(after)) {
+      throw new InvalidGameDataValueError({ path, reason: 'custom_style' });
+    }
+    return;
+  }
+  if (after && typeof after === 'object') {
+    for (const [key, value] of Object.entries(after)) {
+      const previous =
+        before && typeof before === 'object' && Object.hasOwn(before, key)
+          ? (before as Record<string, unknown>)[key]
+          : undefined;
+      checkDescriptionStyles(previous, value, path + '.' + key);
+    }
+  }
+}
+
 /** Check only new edits. Historical public replay deliberately does not enforce oldValue. */
 export function validateActionFreshness(
   currentRows: readonly ApprovedCandidateReplayRow[],
@@ -211,6 +232,7 @@ export function validateActionFreshness(
         after[index] = character;
       });
     }
+    roots.value.forEach((root, index) => checkDescriptionStyles(before[index], after[index], root));
     if (isEqual(before, after)) {
       throw new InvalidGameDataValueError({ path: row.actions[0]!.path, reason: 'no_changes' });
     }

@@ -1,70 +1,83 @@
-import {
-  buildTextWithHoverTooltipTokens,
-  claimHighlightedDamageSuffixes,
-} from './textWithHoverTooltipTokens';
+import { descriptionLabelText } from '@/lib/descriptionMarkup';
 
-describe('buildTextWithHoverTooltipTokens', () => {
-  it('builds plain, markdown, and bracket-tooltip tokens without React elements', () => {
-    const parsed = buildTextWithHoverTooltipTokens('A**B**[C](D)E', undefined);
+import { buildTextWithHoverTooltipTokens, claimDamageSuffixes } from './textWithHoverTooltipTokens';
 
-    expect(parsed.tokens).toEqual([
-      { type: 'text', text: 'A', isHighlighted: false },
-      { type: 'text', text: 'B', isHighlighted: true },
+const parse = (text: string) => buildTextWithHoverTooltipTokens(text, '汤姆').tokens;
+const plain = (text: string) => ({ type: 'text', text });
+
+describe('description formatting', () => {
+  it.each(['**', '=='])(
+    'isolates matching %s markers inside a tooltip from its wrapper',
+    (marker) => {
+      const type = marker === '**' ? 'bold' : 'highlight';
+      const input = marker + '[标记](' + marker + '说明' + marker + ')' + marker;
+      expect(parse(input)).toEqual([
+        {
+          type,
+          children: [
+            {
+              type: 'hoverTooltip',
+              label: [plain('标记')],
+              content: [{ type, children: [plain('说明')] }],
+            },
+          ],
+        },
+      ]);
+      expect(descriptionLabelText(input)).toBe('标记');
+    }
+  );
+
+  it('keeps only the displayed label for directed links inside annotations', () => {
+    expect(descriptionLabelText('==[**说明**](见{汤姆(角色)}的技能)==')).toBe('说明');
+  });
+
+  it('keeps emphasis within each half of an annotation', () => {
+    expect(parse('A[**B**](C==D==)E')).toEqual([
+      plain('A'),
       {
         type: 'hoverTooltip',
-        visibleText: 'C',
-        tooltipContent: 'D',
-        sourceIndex: 2,
-        matchIndex: 0,
-        isHighlighted: false,
+        label: [{ type: 'bold', children: [plain('B')] }],
+        content: [plain('C'), { type: 'highlight', children: [plain('D')] }],
       },
-      { type: 'text', text: 'E', isHighlighted: false },
+      plain('E'),
     ]);
   });
 
-  it('preserves highlight decoration on bracket tooltips', () => {
-    const parsed = buildTextWithHoverTooltipTokens('**[C](D)**', undefined);
-
-    expect(parsed.tokens).toEqual([
+  it('preserves whole annotations and category hints inside emphasis', () => {
+    expect(parse('==[布奇]({隐身(技能)})==')).toEqual([
       {
-        type: 'hoverTooltip',
-        visibleText: 'C',
-        tooltipContent: 'D',
-        sourceIndex: 0,
-        matchIndex: 0,
-        isHighlighted: true,
+        type: 'highlight',
+        children: [
+          { type: 'hoverTooltip', label: [plain('{布奇}')], content: [plain('{隐身(技能)}')] },
+        ],
       },
     ]);
   });
 
-  it('moves an external damage suffix into its highlighted semantic token', () => {
-    const parsed = buildTextWithHoverTooltipTokens('**{5*,无来源}**伤害', undefined);
+  it.each(['**{5*,无来源}**伤害', '=={_20*}==点伤害'])(
+    'claims a damage suffix once for %s',
+    (text) => {
+      expect(claimDamageSuffixes(parse(text), true).at(-1)).toEqual(plain(''));
+    }
+  );
 
-    expect(claimHighlightedDamageSuffixes(parsed.tokens, true)).toEqual([
-      { type: 'text', text: '{5*,无来源}伤害', isHighlighted: true },
-      { type: 'text', text: '', isHighlighted: false },
-    ]);
+  it('does not consume addition suffixes or damage when an attack profile is unavailable', () => {
+    for (const [text, boost] of [
+      ['=={5+2}==伤害', true],
+      ['**{5}**伤害', false],
+    ] as const) {
+      const tokens = parse(text);
+      expect(claimDamageSuffixes(tokens, boost)).toEqual(tokens);
+    }
   });
 
-  it('does not claim suffixes for expressions that do not render calculated damage', () => {
-    const parsed = buildTextWithHoverTooltipTokens('**{5+2}**伤害', undefined);
-
-    expect(claimHighlightedDamageSuffixes(parsed.tokens, true)).toEqual(parsed.tokens);
+  it('does not turn words separated by empty markers into knowledge-card links', () => {
+    expect(parse('飞****跃')).toEqual([plain('飞'), plain('跃')]);
   });
 
-  it('applies automatic links after splitting highlights and bracket tooltips', () => {
-    const parsed = buildTextWithHoverTooltipTokens('**布奇**[布奇](布奇)', '汤姆');
-
-    expect(parsed.tokens).toEqual([
-      { type: 'text', text: '{布奇}', isHighlighted: true },
-      {
-        type: 'hoverTooltip',
-        visibleText: '{布奇}',
-        tooltipContent: '{布奇}',
-        sourceIndex: 1,
-        matchIndex: 0,
-        isHighlighted: false,
-      },
-    ]);
+  it('retains unmatched punctuation and a literal footnote after a bold label', () => {
+    const input = '**跟随***，==未闭合';
+    expect(parse(input)[0]).toEqual({ type: 'bold', children: [plain('跟随')] });
+    expect(descriptionLabelText(input)).toBe('跟随*，==未闭合');
   });
 });

@@ -116,7 +116,7 @@ function parseDescription(
 }
 
 /**
- * 顶层分割：按 separators 中的字符分割，跳过 “”、{}、[]()、（）、$..$#.. 内部。
+ * 顶层分割：按 separators 中的字符分割，跳过 “”、{}、[]()、（）、加粗和高亮 内部。
  */
 function splitTopLevel(text: string, separators: string[]): string[] {
   const result: string[] = [];
@@ -180,23 +180,14 @@ function splitTopLevel(text: string, separators: string[]): string[] {
       continue;
     }
 
-    // $..$#.. —— 剥离但保留
-    if (ch === '$') {
-      let j = i + 1;
-      while (j < text.length && text[j] !== '$') j++;
-      if (j < text.length) {
-        let k = j + 1;
-        if (text[k] === '#') {
-          k++;
-          while (k < text.length && !/[\s，；。、]/.test(text[k]!)) k++;
-        }
-        current += text.slice(i, k);
-        i = k;
+    const marker = text.slice(i, i + 2);
+    if (marker === '**' || marker === '==') {
+      const close = text.indexOf(marker, i + 2);
+      if (close !== -1) {
+        current += text.slice(i, close + 2);
+        i = close + 2;
         continue;
       }
-      current += ch;
-      i++;
-      continue;
     }
 
     if (sepSet.has(ch)) {

@@ -11,17 +11,13 @@ import { itemGroups } from '@/data';
 
 import { checkItemMatchesGroup, checkItemMatchesTrait, searchBuffBySingleItem } from './tools';
 
-// 辅助函数：为singleItemOrGroup生成符合要求的链接文本，包括颜色信息
-const getSingleItemNameWithColorText = (singleItemOrGroup: SingleItemOrGroup): string => {
+// 保留类型提示，避免同名链接跳转到错误条目。
+const getSingleItemLink = (singleItemOrGroup: SingleItemOrGroup): string => {
   const SingleItemTypeChineseName =
     singleItemOrGroup.type === 'itemGroup'
       ? '组合'
       : SingleItemTypeChineseNameList[singleItemOrGroup.type];
-  const textColor =
-    singleItemOrGroup.type === 'itemGroup' || singleItemOrGroup.type === 'buff'
-      ? 'text-orange-600 dark:text-orange-400'
-      : 'text-blue-700 dark:text-blue-400';
-  return `{$${singleItemOrGroup.name}$${textColor}#(${SingleItemTypeChineseName})}`;
+  return `**{${singleItemOrGroup.name}(${SingleItemTypeChineseName})}**`;
 };
 
 // 辅助函数：生成Trait的完整group的显示文本。isMinor属性决定最终文本的前缀类型
@@ -35,13 +31,11 @@ const formatWholeGroup = (
   group.forEach((groupItem) => {
     if (Array.isArray(groupItem)) {
       // 对于数组类型，显示所有元素
-      const arrayItemNames = groupItem
-        .map((item) => getSingleItemNameWithColorText(item))
-        .join('/');
+      const arrayItemNames = groupItem.map((item) => getSingleItemLink(item)).join('/');
       itemNames.push(arrayItemNames);
     } else {
       // 对于单个SingleItem，显示其名称和类型
-      itemNames.push(getSingleItemNameWithColorText(groupItem));
+      itemNames.push(getSingleItemLink(groupItem));
     }
   });
 
@@ -68,9 +62,7 @@ const formatWithExclusion = (
 
       if (!containsTarget) {
         // 如果不包含目标，保留整个数组
-        const arrayItemNames = groupItem
-          .map((item) => getSingleItemNameWithColorText(item))
-          .join('/');
+        const arrayItemNames = groupItem.map((item) => getSingleItemLink(item)).join('/');
         itemNames.push(arrayItemNames);
       } else {
         // 如果包含目标，则需查找到具体是哪个对象，将其加入PrintItem
@@ -90,7 +82,7 @@ const formatWithExclusion = (
 
         if (!containsTarget) {
           // 如果不包含目标，则输出组合名
-          itemNames.push(getSingleItemNameWithColorText(groupItem));
+          itemNames.push(getSingleItemLink(groupItem));
         } else {
           // 如果包含目标，则在最终输出时以该组合的name替代原本SingleItem的name
           printItem.push(groupItem);
@@ -99,7 +91,7 @@ const formatWithExclusion = (
     } else {
       // 对于单个SingleItem，如果不是目标SingleItem，则保留
       if (!checkItemMatchesGroup(groupItem, singleItem, excludeFactionId)) {
-        itemNames.push(getSingleItemNameWithColorText(groupItem));
+        itemNames.push(getSingleItemLink(groupItem));
       }
     }
   });
@@ -109,7 +101,7 @@ const formatWithExclusion = (
     return `${singleItem.name}：${description}`;
   } else {
     const namesString = itemNames.join('、');
-    return `${isMinor ? ' └─' : ' • '}${getSingleItemNameWithColorText(printItem[printItem.length - 1]!)} 与 ${namesString}：${description}`;
+    return `${isMinor ? ' └─' : ' • '}${getSingleItemLink(printItem[printItem.length - 1]!)} 与 ${namesString}：${description}`;
   }
 };
 

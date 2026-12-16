@@ -9,7 +9,7 @@ import {
   renderExplicitLink,
   resolveSkillLinkName,
 } from './explicitMarkupRendering';
-import { colorNumbers, renderInlineClassTokens, type NumberStyle } from './inlineMarkup';
+import { colorNumbers, type NumberStyle } from './inlineMarkup';
 import { buildSemanticTextTokens } from './semanticTextTokens';
 import type { CharacterRecord, RenderTextPart } from './types';
 import UnitQuantity from './unitQuantity';
@@ -57,11 +57,6 @@ export const renderTextWithTooltips = (
       continue;
     }
 
-    if (token.type === 'styledText') {
-      parts.push(...renderInlineClassTokens([token], `class-${index}`));
-      continue;
-    }
-
     if (token.type === 'unitQuantity') {
       parts.push(
         <UnitQuantity
@@ -74,12 +69,7 @@ export const renderTextWithTooltips = (
     }
 
     const { rawContent } = token;
-    const { isBaseOnly, categoryHint, classTokens, contentText } = token.parsed;
-    const linkLabel = () =>
-      colorNumbers(
-        renderInlineClassTokens(classTokens, `explicit-${index}-${token.sourceIndex}`),
-        numberStyle
-      );
+    const { isBaseOnly, categoryHint, contentText } = token.parsed;
     const elementKey = `hover-${index}-${token.sourceIndex}-${rawContent}`;
 
     if (contentText.includes('+')) {
@@ -136,7 +126,7 @@ export const renderTextWithTooltips = (
       parts.push(
         renderExplicitLink({
           linkName: skillLinkName,
-          displayText: linkLabel(),
+          displayText: colorNumbers([contentText], numberStyle),
           categoryHint: '技能',
           sourceIndex: token.sourceIndex,
           sourceEnd: token.sourceEnd,
@@ -166,9 +156,10 @@ export const renderTextWithTooltips = (
       parts.push(
         renderExplicitLink({
           linkName: isTaggedFallback ? damage.numericPart : contentText,
-          displayText: isTaggedFallback
-            ? colorNumbers([damage.numericPart], numberStyle)
-            : linkLabel(),
+          displayText: colorNumbers(
+            [isTaggedFallback ? damage.numericPart : contentText],
+            numberStyle
+          ),
           categoryHint,
           sourceIndex: token.sourceIndex,
           sourceEnd: token.sourceEnd,

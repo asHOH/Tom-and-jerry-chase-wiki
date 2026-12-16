@@ -5,18 +5,13 @@ const compactTokens = (text: string, hasAttackBoost: boolean) =>
     if (token.type === 'explicitMarkup') {
       return { type: token.type, rawContent: token.rawContent };
     }
-    if (token.type === 'styledText') {
-      return { type: token.type, text: token.text, className: token.className };
-    }
     return { type: token.type, text: token.text };
   });
 
 describe('buildSemanticTextTokens', () => {
-  it('tokenizes plain text, inline classes, and both explicit marker forms before rendering', () => {
-    expect(compactTokens('A$B$text-red-500#C{D}E《F》G', true)).toEqual([
-      { type: 'text', text: 'A' },
-      { type: 'styledText', text: 'B', className: 'text-red-500' },
-      { type: 'text', text: 'C' },
+  it('tokenizes plain text and both explicit marker forms before rendering', () => {
+    expect(compactTokens('ABC{D}E《F》G', true)).toEqual([
+      { type: 'text', text: 'ABC' },
       { type: 'explicitMarkup', rawContent: 'D' },
       { type: 'text', text: 'E' },
       { type: 'explicitMarkup', rawContent: 'F' },
@@ -113,17 +108,14 @@ describe('buildSemanticTextTokens', () => {
     ]);
   });
 
-  it('does not tokenize quantities inside explicit markup or inline-class spans', () => {
-    expect(compactTokens('{$790单位长$text-red-500#}{10单位长}', true)).toEqual([
-      { type: 'explicitMarkup', rawContent: '$790单位长$text-red-500#' },
+  it('does not tokenize quantities inside explicit markup', () => {
+    expect(compactTokens('{790单位长}{10单位长}', true)).toEqual([
+      { type: 'explicitMarkup', rawContent: '790单位长' },
       { type: 'explicitMarkup', rawContent: '10单位长' },
-    ]);
-    expect(compactTokens('$790单位长$text-red-500#', true)).toEqual([
-      { type: 'styledText', text: '790单位长', className: 'text-red-500' },
     ]);
   });
 
-  it.each(['{5}伤害', '{5*}点伤害', '{$5$text-red-500#}伤害', '{_20*}伤害'])(
+  it.each(['{5}伤害', '{5*}点伤害', '{_20*}伤害'])(
     'assigns a rendered damage suffix to its semantic token for %s',
     (text) => {
       expect(compactTokens(text, true)).toEqual([

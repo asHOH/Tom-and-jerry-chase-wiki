@@ -69,6 +69,12 @@ describe('filterTraitsBySingleItem buff faction exclusion', () => {
 });
 
 describe('OneTraitText buff faction exclusion', () => {
+  it('emphasizes names without losing link category hints', () => {
+    const text = String(OneTraitText(shieldTrait()));
+    expect(text).toContain('**{护盾(状态)}**');
+    expect(text).toContain('**{牛仔吉他(技能)}**');
+  });
+
   it('does not select a buff special case through an excluded source', () => {
     const trait = shieldTrait('mouse');
     trait.spacialCase = [{ description: '护盾特例', group: [shield] }];

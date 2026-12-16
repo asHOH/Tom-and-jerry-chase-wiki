@@ -1,13 +1,6 @@
-import {
-  buildInlineClassTokens,
-  extractTextFromInlineClassTokens,
-  type InlineClassToken,
-} from './inlineMarkup';
-
 export type ParsedExplicitMarkup = {
   isBaseOnly: boolean;
   categoryHint: string | null;
-  classTokens: InlineClassToken[];
   contentText: string;
 };
 
@@ -41,12 +34,10 @@ export const parseExplicitMarkup = (rawContent: string): ParsedExplicitMarkup =>
   const isBaseOnly = rawContent.endsWith('*');
   const content = isBaseOnly ? rawContent.slice(0, -1) : rawContent;
   const { baseName, categoryHint } = extractBaseNameAndCategoryHint(content);
-  const classTokens = buildInlineClassTokens(baseName);
 
   return {
     isBaseOnly,
     categoryHint,
-    classTokens,
-    contentText: extractTextFromInlineClassTokens(classTokens),
+    contentText: baseName,
   };
 };

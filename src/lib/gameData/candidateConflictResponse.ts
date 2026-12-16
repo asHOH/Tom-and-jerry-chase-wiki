@@ -124,6 +124,8 @@ export function invalidGameDataMessage(error: TrustedGameDataMutationError): str
     return `字段「${path}」包含当前克制方向不可用的分类，请更换或删除后重新提交。`;
   if (reason === 'no_changes')
     return `字段「${path}」所在的改动没有实际变化，未保存。请移除无变化的改动后重新提交。`;
+  if (reason === 'custom_style')
+    return `字段「${path}」不再支持自定义样式，请改用 **加粗** 或 ==高亮==。`;
   if (reason === 'unsupported_field') return `不支持字段「${path}」，请修正后重新提交。`;
   if (reason === 'duplicate_tag')
     return `字段「${path}」存在重复标签，请移除同一武器的重复项后重新提交。定位标签可分别用于不同武器。`;
