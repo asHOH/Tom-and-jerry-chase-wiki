@@ -12,7 +12,6 @@ type HoverTooltipPlanPart = {
   type: 'hoverTooltip';
   visibleText: string;
   tooltipContent: string;
-  isQuoted: boolean;
   sourceIndex: number;
   matchIndex: number;
   isHighlighted: boolean;
@@ -81,17 +80,10 @@ const splitHoverTooltips = (part: MarkdownSplitPart): TextWithHoverTooltipToken[
       });
     }
 
-    const prevChar = match.index > 0 ? part.text[match.index - 1] : '';
-    const nextChar =
-      hoverTooltipPattern.lastIndex < part.text.length
-        ? part.text[hoverTooltipPattern.lastIndex]
-        : '';
-
     tokens.push({
       type: 'hoverTooltip',
       visibleText: match[1] || '',
       tooltipContent: match[2] || '',
-      isQuoted: prevChar === '“' && nextChar === '”',
       sourceIndex: part.sourceIndex,
       matchIndex: match.index,
       isHighlighted: part.isHighlighted,

@@ -62,35 +62,7 @@ export const renderInlineClassTokens = (
     )
   );
 
-const applyDoubleQuotesOrange = (text: string): RenderTextPart[] => {
-  const parts: RenderTextPart[] = [];
-  const regex = /(“)([^”]*?)(”)/gs;
-  let lastIndex = 0;
-  let match: RegExpExecArray | null;
-
-  while ((match = regex.exec(text)) !== null) {
-    if (match.index > lastIndex) {
-      parts.push(text.slice(lastIndex, match.index));
-    }
-
-    parts.push(match[1] || '');
-    parts.push(
-      <span key={`quote-${lastIndex}-${match.index}-${match[2]}`} className='text-orange-500'>
-        {match[2]}
-      </span>
-    );
-    parts.push(match[3] || '');
-    lastIndex = regex.lastIndex;
-  }
-
-  if (lastIndex < text.length) {
-    parts.push(text.slice(lastIndex));
-  }
-
-  return parts;
-};
-
-const applyNumbersAndOperatorsOrange = (text: string, index: number): RenderTextPart[] => {
+export const renderColorfulHighlight = (text: string): RenderTextPart[] => {
   const parts: RenderTextPart[] = [];
   const regex = /(\d+(?:\.\d+)?)|([+\-×÷±%])/g;
   let lastIndex = 0;
@@ -103,7 +75,7 @@ const applyNumbersAndOperatorsOrange = (text: string, index: number): RenderText
 
     parts.push(
       <span
-        key={`numop-${lastIndex}-${match.index}-${match[0]}-${index}`}
+        key={`numop-${lastIndex}-${match.index}-${match[0]}`}
         className='text-blue-500 dark:text-sky-300'
       >
         {match[0]}
@@ -117,19 +89,4 @@ const applyNumbersAndOperatorsOrange = (text: string, index: number): RenderText
   }
 
   return parts;
-};
-
-export const renderColorfulHighlight = (text: string): RenderTextPart[] => {
-  const quotedParts = applyDoubleQuotesOrange(text);
-  const result: RenderTextPart[] = [];
-
-  for (const [index, part] of quotedParts.entries()) {
-    if (typeof part === 'string') {
-      result.push(...applyNumbersAndOperatorsOrange(part, index));
-    } else {
-      result.push(part);
-    }
-  }
-
-  return result;
 };

@@ -19,6 +19,14 @@ type TagDefinition = {
 // Tag definitions table
 const TAG_DEFINITIONS: TagDefinition[] = [
   {
+    category: 'display',
+    names: ['仅基础值'],
+    processDisplay: () => ({
+      suffixNote: '；仅显示基础值，未计入当前角色的增伤',
+      preventBoost: true,
+    }),
+  },
+  {
     category: 'source',
     names: ['有来源', '有来源伤害'],
     // Default tag, no special effect

@@ -383,9 +383,9 @@ describe('TextWithHoverTooltips', () => {
   });
 
   it('replaces buff id placeholders before rendering', () => {
-    render(<TextWithHoverTooltips text='状态：!{2}' />);
+    const { container } = render(<TextWithHoverTooltips text='状态：!{2}' />);
 
-    expect(screen.getByText('冰冻-1')).toHaveClass('text-orange-500');
+    expect(container).toHaveTextContent('“冰冻-1”');
     expect(screen.getByText('眩晕')).toHaveAttribute('data-name', '眩晕');
   });
 
@@ -400,6 +400,20 @@ describe('TextWithHoverTooltips', () => {
       'data-tooltip',
       expect.stringContaining('基础伤害5+角色增伤12')
     );
+  });
+
+  it('omits the page character boost without changing regular damage mechanics', () => {
+    jest.mocked(actorProfilesByName.get).mockReturnValue(createActorProfileFixture({ attack: 20 }));
+    const { container } = render(
+      <TextWithHoverTooltips text='造成{50*,仅基础值}伤害，另造成{50*}伤害' />
+    );
+
+    expect(container.textContent).toBe('造成50伤害，另造成70伤害');
+    const tooltip = screen.getByText('50').closest('[data-tooltip]')?.getAttribute('data-tooltip');
+    expect(tooltip).toContain('基础伤害50');
+    expect(tooltip).toContain('仅显示基础值');
+    expect(tooltip).toContain('攻击增伤/减伤，受击增伤/减伤');
+    expect(tooltip).not.toContain('+角色增伤');
   });
 
   it('uses zero attack boost for damage on non-character pages', () => {
@@ -471,10 +485,14 @@ describe('TextWithHoverTooltips', () => {
     );
   });
 
-  it('highlights quoted text and standalone numbers/operators', () => {
-    render(<TextWithHoverTooltips text='“速度+10%”外加5' />);
+  it('keeps quoted text and tooltip labels neutral while coloring numbers and operators', () => {
+    const { container } = render(<TextWithHoverTooltips text='“速度+10%”外加5，“[说明](提示)”' />);
 
-    expect(screen.getByText('速度+10%')).toHaveClass('text-orange-500');
+    expect(container.textContent).toBe('“速度+10%”外加5，“说明”');
+    expect(container.querySelector('.text-orange-500')).toBeNull();
+    expect(screen.getByText('说明')).toHaveAttribute('data-tooltip', '提示');
+    expect(screen.getByText('10')).toHaveClass('text-blue-500', 'dark:text-sky-300');
+    expect(screen.getByText('%')).toHaveClass('text-blue-500', 'dark:text-sky-300');
     expect(screen.getByText('5')).toHaveClass('text-blue-500', 'dark:text-sky-300');
   });
 

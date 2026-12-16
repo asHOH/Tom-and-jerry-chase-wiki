@@ -121,11 +121,7 @@ export default function TextWithHoverTooltips({ text: rawText }: TextWithHoverTo
 
         tokenParts = [
           <Tooltip key={`hover-${token.sourceIndex}-${token.matchIndex}`} content={tooltipRendered}>
-            {token.isQuoted ? (
-              <span className='text-orange-500'>{visibleRendered}</span>
-            ) : (
-              visibleRendered
-            )}
+            {visibleRendered}
           </Tooltip>,
         ];
       }
