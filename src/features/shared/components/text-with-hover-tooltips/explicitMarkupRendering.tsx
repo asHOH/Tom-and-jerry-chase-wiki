@@ -45,7 +45,6 @@ type DamageKindDefinition = {
   damageLabel: string;
   boostLabel: string;
   round: boolean;
-  highlightTaggedTotal: boolean;
 };
 
 const LEVELED_SKILL_PATTERNS: ReadonlyArray<{ regex: RegExp; type: SkillType }> = [
@@ -67,13 +66,11 @@ const DAMAGE_KIND_DEFINITIONS = {
     damageLabel: '基础伤害',
     boostLabel: '角色增伤',
     round: true,
-    highlightTaggedTotal: true,
   },
   wallCrack: {
     damageLabel: '基础墙缝伤害',
     boostLabel: '角色墙缝增伤',
     round: false,
-    highlightTaggedTotal: false,
   },
 } as const satisfies Record<DamageKind, DamageKindDefinition>;
 
@@ -90,20 +87,15 @@ const renderDisplayElements = (elements: React.ReactNode[]): React.ReactElement[
     <React.Fragment key={`display-element-${elementIndex}`}>{element}</React.Fragment>
   ));
 
+export const renderDamageTotal = (totalValue: number): React.ReactElement => (
+  <span className='text-red-500'>{totalValue}</span>
+);
+
 const buildDamageDisplayElements = (
   totalValue: number,
-  tagEffects: DamageTagEffects,
-  highlightTotal: boolean
+  tagEffects: DamageTagEffects
 ): React.ReactNode[] => {
-  const displayElements: React.ReactNode[] = [
-    highlightTotal ? (
-      <span key='damage-total' className='text-red-500'>
-        {totalValue}
-      </span>
-    ) : (
-      String(totalValue)
-    ),
-  ];
+  const displayElements: React.ReactNode[] = [renderDamageTotal(totalValue)];
   const sourceElements: React.ReactElement[] = [];
   const calculationElements: React.ReactElement[] = [];
   const electricElements: React.ReactElement[] = [];
@@ -253,8 +245,7 @@ export const renderDamageTooltip = ({
   const tooltipContent = `${definition.damageLabel}${baseValue}${
     effectiveBoost !== 0 ? `+${definition.boostLabel}${effectiveBoost}` : ''
   }${tagEffects.tooltipAppends.join('')}`;
-  const highlightTotal = definition.highlightTaggedTotal || tagParts === null;
-  const displayElements = buildDamageDisplayElements(totalValue, tagEffects, highlightTotal);
+  const displayElements = buildDamageDisplayElements(totalValue, tagEffects);
 
   return (
     <Tooltip key={elementKey} content={tooltipContent}>

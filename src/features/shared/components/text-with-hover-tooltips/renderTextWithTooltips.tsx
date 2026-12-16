@@ -5,6 +5,7 @@ import { resolveCharacterExpression } from './characterText';
 import {
   parseDamageContent,
   renderDamageTooltip,
+  renderDamageTotal,
   renderExplicitLink,
   resolveSkillLinkName,
 } from './explicitMarkupRendering';
@@ -80,7 +81,7 @@ export const renderTextWithTooltips = (
     if (contentText.includes('+')) {
       const additionExpression = parseAdditionExpression(contentText);
       const additionVisibleText = additionExpression
-        ? String(additionExpression.base + additionExpression.boost)
+        ? renderDamageTotal(additionExpression.base + additionExpression.boost)
         : contentText;
       const tooltipContent = additionExpression
         ? additionExpression.boost === 0

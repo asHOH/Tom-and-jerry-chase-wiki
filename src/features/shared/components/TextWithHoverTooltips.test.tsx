@@ -246,10 +246,12 @@ describe('TextWithHoverTooltips', () => {
     expect(screen.getByText(/伤害/)).toBeInTheDocument();
   });
 
-  it('keeps addition expressions distinct from calculated damage suffix ownership', () => {
+  it('colors addition totals red without adding a damage suffix', () => {
     const { container } = render(<TextWithHoverTooltips text='{5+2}伤害' />);
 
-    expect(screen.getByText('7')).toHaveAttribute('data-tooltip', '基础伤害5+角色增伤2');
+    const total = screen.getByText('7');
+    expect(total).toHaveClass('text-red-500');
+    expect(total.closest('[data-tooltip]')).toHaveAttribute('data-tooltip', '基础伤害5+角色增伤2');
     expect(container.textContent).toBe('7伤害');
   });
 
@@ -475,11 +477,12 @@ describe('TextWithHoverTooltips', () => {
     );
   });
 
-  it('preserves the uncolored total for tagged wall crack damage', () => {
+  it('colors tagged wall crack totals red without coloring the tag', () => {
     const { container } = render(<TextWithHoverTooltips text='{_20*,无来源}伤害' />);
 
-    expect(container).toHaveTextContent('20无来源伤害');
-    expect(container.querySelector('.text-red-500')).not.toBeInTheDocument();
+    expect(container.textContent).toBe('20无来源伤害');
+    expect(screen.getByText('20')).toHaveClass('text-red-500');
+    expect(screen.getByText('无来源').closest('.text-red-500')).toBeNull();
     expect(screen.getByText('无来源').closest('[data-tooltip]')).toHaveAttribute(
       'data-tooltip',
       expect.stringContaining('基础墙缝伤害20')
