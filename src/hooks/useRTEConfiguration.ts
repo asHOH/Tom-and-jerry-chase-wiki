@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { createDocument } from '@tiptap/core';
+import { createDocument, Mark } from '@tiptap/core';
 import Image from '@tiptap/extension-image';
 import Link from '@tiptap/extension-link';
 import { Table } from '@tiptap/extension-table';
@@ -12,6 +12,13 @@ import StarterKit from '@tiptap/starter-kit';
 import { cn } from '@/lib/design';
 import { normalizeEditorHtml } from '@/lib/richtext/htmlTransforms';
 import { TextAlignClasses } from '@/lib/richtext/textAlignClasses';
+
+// Article highlights have a single theme-defined appearance and no color attributes.
+const ArticleHighlight = Mark.create({
+  name: 'highlight',
+  parseHTML: () => [{ tag: 'mark' }],
+  renderHTML: () => ['mark', 0],
+});
 
 interface UseRTEConfigurationProps {
   initialHtml: string;
@@ -33,6 +40,7 @@ export function useRTEConfiguration({
       StarterKit.configure({
         link: false,
       }),
+      ...(preset === 'full' ? [ArticleHighlight] : []),
       TextAlignClasses,
       Link.configure({
         openOnClick: false,

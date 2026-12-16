@@ -8,6 +8,13 @@
  * This approach is taken to avoid heavy third-party HTML parser libraries.
  */
 
+// WikiText already uses == for headings. Keep bare mark tags and inline breaks.
+const stripOtherTags = (tag: string) => {
+  if (/^<mark(?:\s[^>]*)?>$/i.test(tag)) return '<mark>';
+  if (/^<br\s*\/?>$/i.test(tag)) return '<br>';
+  return /^<\/mark>$/i.test(tag) ? '</mark>' : '';
+};
+
 const processInlines = (text: string): string => {
   return text
     .replace(/'''(.*?)'''/g, '<strong>$1</strong>')
@@ -118,7 +125,7 @@ const parseWikiTable = (tableContent: string): string => {
         }
         // Only make it a header if there are 3+ cells in the row (indicating a complex data table)
         // and the first cell looks like it could be a label/header
-        isRowHeader = dataCellCount >= 3 && cellContent.length > 1;
+        isRowHeader = dataCellCount >= 3 && cellContent.replace(/<\/?mark>/gi, '').length > 1;
       }
 
       const tag = isRowHeader ? 'th' : 'td';
@@ -189,7 +196,7 @@ const parseHTMLTable = (tableHTML: string): string => {
         .replace(/<code[^>]*>(.*?)<\/code>/gi, '`$1`')
         .replace(/<a[^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gi, ' [$1 $2]')
         .replace(/<img src="([^"]+)" alt="([^"]*)"[^>]*>/gi, '[[File:$1 $2]]')
-        .replace(/<[^>]+>/g, ''); // Remove any remaining HTML tags
+        .replace(/<[^>]+>/g, stripOtherTags);
 
       const prefix = isHeader ? '!' : '|';
       wikiLines.push(`${prefix} ${cleanContent}`);
@@ -320,9 +327,14 @@ export function htmlToWikiText(html: string): string {
 
   let text = `\n${html}\n`;
 
-  // Convert HTML tables to WikiText
-  text = text.replace(/<table[^>]*>[\s\S]*?<\/table>/gi, (tableHTML) => {
-    return `\n${parseHTMLTable(tableHTML)}\n`;
+  // WikiText newlines start paragraphs or table rows. Keep soft breaks inline
+  // inside highlights and convert tables as a unit so their cells stay intact.
+  let highlighted = false;
+  text = text.replace(/<table\b[^>]*>[\s\S]*?<\/table>|<\/?mark\b[^>]*>|<br\s*\/?>/gi, (tag) => {
+    if (/^<table/i.test(tag)) return `\n${parseHTMLTable(tag)}\n`;
+    if (/^<br/i.test(tag)) return highlighted ? '<br>' : '\n';
+    highlighted = !tag.startsWith('</');
+    return tag;
   });
 
   // Handle <p> tags inside <li> by converting them to newlines
@@ -332,7 +344,7 @@ export function htmlToWikiText(html: string): string {
     return `<li>${newContent.trim()}</li>`;
   });
 
-  text = text.replace(/<br\s*\/?>/gi, '\n').replace(/&nbsp;/gi, ' ');
+  text = text.replace(/&nbsp;/gi, ' ');
 
   text = text.replace(/<pre><code[^>]*>([\s\S]*?)<\/code><\/pre>/gi, '\n```\n$1\n```\n');
   text = text.replace(/<iframe src="([^"]+)"[^>]*><\/iframe>/gi, '[[Video:$1]]');
@@ -390,7 +402,7 @@ export function htmlToWikiText(html: string): string {
 
   text = text.replace(/<p[^>]*>([\s\S]*?)<\/p>/gi, '\n$1\n');
 
-  text = text.replace(/<[^>]+>/g, '').replace(/(\n\s*){3,}/g, '\n\n');
+  text = text.replace(/<[^>]+>/g, stripOtherTags).replace(/(\n\s*){3,}/g, '\n\n');
 
   return text.trim();
 }
