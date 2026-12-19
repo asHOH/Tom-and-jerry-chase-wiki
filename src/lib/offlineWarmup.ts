@@ -2,6 +2,7 @@ import { NAV_ITEMS } from '@/constants/navigation';
 import { catCharacterIds, mouseCharacterIds } from '@/features/characters/data/characterMetadata';
 
 import { isOfflinePublicPage } from './offlineRoutes';
+import { optimizedImageBase } from './optimizedImageBase';
 
 const OFFLINE_IMAGE_CACHE_NAME = 'images';
 const IMAGE_PRELOAD_BATCH_SIZE = 6;
@@ -21,16 +22,11 @@ const characterImageUrls = [
   ...mouseCharacterIds.map((characterId) => `/images/mice/${characterId}.png`),
 ];
 
-const preferAvif = (imageUrl: string) => {
-  const extensionIndex = imageUrl.lastIndexOf('.');
-  return extensionIndex === -1 ? imageUrl : `${imageUrl.slice(0, extensionIndex)}.avif`;
-};
-
 export const getOfflineWarmupImageUrls = (useOptimizedImages: boolean) =>
   Array.from(
     new Set(
       [...navImageUrls, ...characterImageUrls].map((imageUrl) =>
-        useOptimizedImages ? preferAvif(imageUrl) : imageUrl
+        useOptimizedImages ? optimizedImageBase(imageUrl, true) + '.avif' : imageUrl
       )
     )
   );
@@ -56,6 +52,15 @@ export const warmOfflineImages = async (useOptimizedImages: boolean): Promise<vo
 
   const imageCache = await caches.open(OFFLINE_IMAGE_CACHE_NAME);
   const imageUrls = getOfflineWarmupImageUrls(useOptimizedImages);
+  // A direct visit can load a detail portrait before the worker takes control.
+  // Keep the displayed original available offline without warming every full-size image.
+  if (useOptimizedImages && isOfflinePublicPage(window.location.pathname)) {
+    const displayed = new Set(Array.from(document.images, (image) => image.currentSrc));
+    for (const portrait of characterImageUrls) {
+      const fullSize = optimizedImageBase(portrait) + '.avif';
+      if (displayed.has(new URL(fullSize, window.location.origin).href)) imageUrls.push(fullSize);
+    }
+  }
   const missingImageUrls = (
     await Promise.all(
       imageUrls.map(async (imageUrl) => ((await imageCache.match(imageUrl)) ? null : imageUrl))

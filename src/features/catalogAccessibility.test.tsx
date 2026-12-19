@@ -63,8 +63,10 @@ jest.mock('@/components/Image', () => ({
   __esModule: true,
   default: ({
     preload: _preload,
+    portraitThumbnail: _thumbnail,
     ...props
-  }: ImgHTMLAttributes<HTMLImageElement> & { preload?: boolean }) => createElement('img', props),
+  }: ImgHTMLAttributes<HTMLImageElement> & { preload?: boolean; portraitThumbnail?: boolean }) =>
+    createElement('img', props),
 }));
 
 const map = Object.values(maps)[0]!;

@@ -71,6 +71,7 @@ export default function GameImage({
       <div className='flex h-full items-center justify-center p-2'>
         <Image
           src={src}
+          {...(size === 'CHARACTER_CARD' ? { portraitThumbnail: true } : {})}
           alt={alt}
           width={width}
           height={height}
