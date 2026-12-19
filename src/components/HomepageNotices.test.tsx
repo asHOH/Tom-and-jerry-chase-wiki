@@ -1,10 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import useSWR from 'swr';
 
 import HomepageNotices from './HomepageNotices';
 
 jest.mock('swr', () => ({
   __esModule: true,
-  default: () => ({
+  default: jest.fn(() => ({
     data: {
       notices: [
         {
@@ -23,7 +24,7 @@ jest.mock('swr', () => ({
         },
       ],
     },
-  }),
+  })),
 }));
 
 jest.mock('@/lib/localStorage', () => ({
@@ -37,6 +38,7 @@ jest.mock('@/lib/localStorage', () => ({
 describe('HomepageNotices', () => {
   it('collapses notice content until expanded', () => {
     render(<HomepageNotices />);
+    expect(useSWR).toHaveBeenCalledWith('/api/notices/', expect.any(Function), expect.any(Object));
 
     expect(screen.getByText('2026.11.14网站更新')).toBeInTheDocument();
     expect(screen.queryByText('更新内容。')).not.toBeInTheDocument();

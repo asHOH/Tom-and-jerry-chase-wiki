@@ -26,7 +26,7 @@ const RichNoticeContent = ({ html }: { html: string }) => (
 );
 
 export default function HomepageNotices() {
-  const { data } = useSWR<{ notices: PublicNotice[] }>('/api/notices', fetcher, {
+  const { data } = useSWR<{ notices: PublicNotice[] }>('/api/notices/', fetcher, {
     refreshInterval: HOMEPAGE_NOTICES_REFRESH_INTERVAL_MS,
     revalidateOnFocus: true,
   });

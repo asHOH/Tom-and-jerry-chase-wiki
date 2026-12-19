@@ -2,20 +2,10 @@
 
 import useSWR from 'swr';
 
-interface VersionInfo {
-  version: string;
-  commitSha: string;
-  buildTime: string;
-  environment: string;
-  packageVersion: string;
-}
-
-async function fetcher(url: string): Promise<VersionInfo> {
-  return await (await fetch(url, { cache: 'no-cache' })).json();
-}
+import { fetchVersionInfo } from '@/lib/fetchVersionInfo';
 
 export const VersionDisplay: React.FC = () => {
-  const { data: versionInfo } = useSWR('/api/version', fetcher);
+  const { data: versionInfo } = useSWR('/api/version/', fetchVersionInfo);
 
   if (!versionInfo) return null;
 

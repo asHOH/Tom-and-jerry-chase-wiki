@@ -2,38 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { fetchVersionInfo, type VersionInfo } from '@/lib/fetchVersionInfo';
 import { storage, StorageKey } from '@/lib/localStorage';
 import { useToast } from '@/context/ToastContext';
 import Button from '@/components/ui/Button';
 
-interface VersionInfo {
-  version: string;
-  commitSha: string;
-  buildTime: string;
-  environment: string;
-  packageVersion: string;
-}
-
 export const VERSION_CHECK_INTERVAL_MS = 5 * 60 * 1000;
-
-const VERSION_REQUEST_OPTIONS: RequestInit = {
-  cache: 'no-store',
-  headers: {
-    'Cache-Control': 'no-cache',
-  },
-};
-
-const buildVersionUrl = () => `/api/version?_t=${Date.now()}`;
-
-const fetchVersionInfo = async (): Promise<VersionInfo> => {
-  const response = await fetch(buildVersionUrl(), VERSION_REQUEST_OPTIONS);
-
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-  }
-
-  return response.json();
-};
 
 export const VersionChecker: React.FC = () => {
   const [hasMounted, setHasMounted] = useState(false);
