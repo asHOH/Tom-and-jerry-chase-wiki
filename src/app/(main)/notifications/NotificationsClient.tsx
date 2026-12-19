@@ -1,11 +1,13 @@
 'use client';
 
 import { useState } from 'react';
+import { useSWRConfig } from 'swr';
 import useSWRInfinite from 'swr/infinite';
 
 import { formatCompactDateTime } from '@/lib/dateUtils';
 import { cn } from '@/lib/design';
 import { getNotificationKindMeta } from '@/lib/notifications/kinds';
+import { NOTIFICATION_COUNT_KEY } from '@/hooks/useNotificationCount';
 import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
 import LoadingState from '@/components/ui/LoadingState';
@@ -40,13 +42,14 @@ const jsonFetcher = async <T,>(url: string): Promise<T> => {
 };
 
 export default function NotificationsClient() {
+  const { mutate: revalidate } = useSWRConfig();
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
   const { data, error, size, setSize, mutate, isLoading } = useSWRInfinite<NotificationPage>(
     (pageIndex, previousPage) => {
       if (pageIndex > 0 && !previousPage?.nextCursor) return null;
       const params = new URLSearchParams({ filter });
       if (previousPage?.nextCursor) params.set('cursor', previousPage.nextCursor);
-      return `/api/notifications?${params.toString()}`;
+      return `/api/notifications/?${params.toString()}`;
     },
     jsonFetcher
   );
@@ -56,12 +59,12 @@ export default function NotificationsClient() {
   const hasMore = !!data?.at(-1)?.nextCursor;
 
   const markRead = async (notificationId?: string) => {
-    const response = await fetch('/api/notifications', {
+    const response = await fetch('/api/notifications/', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(notificationId ? { notificationId } : { markAll: true }),
     });
-    if (response.ok) await mutate();
+    if (response.ok) await Promise.all([mutate(), revalidate(NOTIFICATION_COUNT_KEY)]);
   };
 
   return (

@@ -12,10 +12,10 @@ const fetcher = async (url: string): Promise<NotificationSummary> => {
   return (await response.json()) as NotificationSummary;
 };
 
-const NOTIFICATIONS_API_KEY = '/api/notifications?filter=all';
+export const NOTIFICATION_COUNT_KEY = '/api/notifications/?countOnly=1';
 
 export const useNotificationCount = (enabled: boolean) => {
-  const { data } = useSWR(enabled ? NOTIFICATIONS_API_KEY : null, fetcher, {
+  const { data } = useSWR(enabled ? NOTIFICATION_COUNT_KEY : null, fetcher, {
     revalidateOnFocus: true,
     refreshInterval: NOTIFICATION_REFRESH_INTERVAL_MS,
   });
