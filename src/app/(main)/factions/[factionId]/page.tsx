@@ -3,11 +3,12 @@ import { notFound } from 'next/navigation';
 import { CollectionPage, WithContext } from 'schema-dts';
 
 import { GameDataManager } from '@/lib/dataManager';
+import { projectFactionCharacters } from '@/lib/gameData/published/clientProjections';
 import { getPublishedDomainReadModel } from '@/lib/gameData/published/publishedSnapshot';
 import { generatePageMetadata } from '@/lib/metadataUtils';
 import { SITE_SHORT_NAME, SITE_URL } from '@/constants/seo';
 import { factionData } from '@/data/static';
-import type { FactionId } from '@/data/types';
+import PublishedRevisionBoundary from '@/components/PublishedRevisionBoundary';
 import StructuredData from '@/components/StructuredData';
 
 import CharacterGridClient from './CharacterGridClient';
@@ -79,11 +80,12 @@ export default async function FactionPage({ params }: { params: Promise<{ factio
   return (
     <>
       <StructuredData data={generateStructuredData(resolvedParams.factionId, faction)} />
-      <CharacterGridClient
-        factionId={resolvedParams.factionId as FactionId}
-        characters={characters}
-        publishedRevision={readModel.revision}
-      />
+      <PublishedRevisionBoundary revisions={{ characters: readModel.revision }}>
+        <CharacterGridClient
+          factionId={faction.id}
+          characters={projectFactionCharacters(characters, faction.id)}
+        />
+      </PublishedRevisionBoundary>
     </>
   );
 }

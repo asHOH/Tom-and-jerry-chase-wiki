@@ -2,10 +2,10 @@
 
 import { useMemo } from 'react';
 
-import { GameDataManager } from '@/lib/dataManager';
 import { getAvatarFilterColors, getPositioningTagColors } from '@/lib/design';
 import { getOriginalCharacterIds } from '@/lib/editUtils';
 import { useFilterState } from '@/lib/filterUtils';
+import { projectFactionCharacters } from '@/lib/gameData/published/clientProjections';
 import { getPositioningTagTooltipContent } from '@/lib/tooltipUtils';
 import { FactionCharactersProps } from '@/lib/types';
 import { useEditableDomain } from '@/hooks/useEditableGameData';
@@ -16,7 +16,7 @@ import {
   isPositioningTagVisible,
   sortPositioningTagNames,
 } from '@/constants/positioningTagSequences';
-import { characters as staticCharacters } from '@/data/static';
+import { factionData } from '@/data/static';
 import type { FactionId, PositioningTagName } from '@/data/types';
 import { CatalogGrid, CatalogGridItem } from '@/components/ui/CatalogGrid';
 import CatalogPageShell from '@/components/ui/CatalogPageShell';
@@ -29,20 +29,22 @@ import CharacterImport from './CharacterImport';
 
 export default function CharacterGrid({ factionId, characters }: FactionCharactersProps) {
   const { isEditMode } = useEditMode();
-  const [localCharacters] = useEditableDomain('characters', characters ?? staticCharacters);
-  const effectiveCharacters = isEditMode || characters === undefined ? localCharacters : characters;
-  const faction = useMemo(() => {
-    return GameDataManager.getFactionsWithCharacters(effectiveCharacters)[factionId];
-  }, [effectiveCharacters, factionId])!;
+  const [draftCharacters] = useEditableDomain('characters', characters, (draft) =>
+    projectFactionCharacters(draft, factionId)
+  );
+  const effectiveCharacters = isEditMode ? draftCharacters : characters;
+  const faction = factionData[factionId];
   const { isDetailedView: isDetailed } = useAppContext();
-  const originalCharacterIds = getOriginalCharacterIds();
+  const originalCharacterIds = useMemo(
+    () => (isEditMode ? getOriginalCharacterIds() : []),
+    [isEditMode]
+  );
 
   const originalCharacters = useMemo(() => {
     return originalCharacterIds
       .map((id) => effectiveCharacters[id])
-      .filter((char): char is NonNullable<typeof char> => Boolean(char))
-      .filter((char) => char.factionId === faction.id);
-  }, [effectiveCharacters, originalCharacterIds, faction.id]);
+      .filter((char): char is NonNullable<typeof char> => Boolean(char));
+  }, [effectiveCharacters, originalCharacterIds]);
 
   const {
     selectedFilters: selectedPositioningTags,
@@ -66,25 +68,17 @@ export default function CharacterGrid({ factionId, characters }: FactionCharacte
   const uniquePositioningTags = useMemo(() => {
     const tags = new Set<PositioningTagName>();
     Object.values(effectiveCharacters).forEach((character) => {
-      if (character.factionId === faction.id) {
-        const tagsToAdd =
-          (character.factionId === 'cat'
-            ? character.catPositioningTags
-            : character.mousePositioningTags) || [];
-        tagsToAdd.forEach((tag) => {
-          if (isPositioningTagVisible(getPositioningTagLevel(tag))) {
-            tags.add(tag.tagName);
-          }
-        });
-      }
+      character.positioningTags.forEach((tag) => {
+        if (isPositioningTagVisible(getPositioningTagLevel(tag))) {
+          tags.add(tag.tagName);
+        }
+      });
     });
     return sortPositioningTagNames(Array.from(tags), faction.id as FactionId);
   }, [effectiveCharacters, faction.id]);
 
   const filteredCharacters = useMemo(() => {
-    let charactersToFilter = Object.values(effectiveCharacters).filter(
-      (char) => char.factionId === faction.id
-    );
+    let charactersToFilter = Object.values(effectiveCharacters);
 
     // In edit mode, exclude original characters from the main list
     if (isEditMode) {
@@ -118,10 +112,7 @@ export default function CharacterGrid({ factionId, characters }: FactionCharacte
     // Filter by selected tags
     const filtered = charactersToFilter.filter((character) =>
       Array.from(selectedPositioningTags).every((selectedTag) => {
-        const tags =
-          (character.factionId === 'cat'
-            ? character.catPositioningTags
-            : character.mousePositioningTags) || [];
+        const tags = character.positioningTags;
         return tags.some(
           (charTag) =>
             charTag.tagName === selectedTag &&
@@ -134,8 +125,7 @@ export default function CharacterGrid({ factionId, characters }: FactionCharacte
       const getHighestSelectedLevel = (
         char: (typeof effectiveCharacters)[keyof typeof effectiveCharacters]
       ) => {
-        const tags =
-          (char.factionId === 'cat' ? char.catPositioningTags : char.mousePositioningTags) || [];
+        const tags = char.positioningTags;
         return Math.max(
           ...Array.from(selectedPositioningTags).map((selectedTag) =>
             getPositioningTagLevel(tags.find((tag) => tag.tagName === selectedTag) ?? {})
@@ -176,7 +166,7 @@ export default function CharacterGrid({ factionId, characters }: FactionCharacte
               id={character.id}
               name={character.id}
               imageUrl={character.imageUrl}
-              positioningTags={character.catPositioningTags || character.mousePositioningTags || []}
+              positioningTags={character.positioningTags}
               factionId={faction.id}
               isEntryCard
             />
@@ -192,11 +182,7 @@ export default function CharacterGrid({ factionId, characters }: FactionCharacte
             id={character.id}
             name={character.id}
             imageUrl={character.imageUrl}
-            positioningTags={
-              (character.factionId === 'cat'
-                ? character.catPositioningTags
-                : character.mousePositioningTags) || []
-            }
+            positioningTags={character.positioningTags}
             factionId={faction.id}
             preload={index < 4}
           />
