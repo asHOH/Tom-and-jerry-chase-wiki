@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { SWRConfig } from 'swr';
 
 import { VersionChecker } from './VersionChecker';
@@ -21,7 +21,35 @@ const response = {
   }),
 } as Response;
 afterEach(() => {
+  jest.useRealTimers();
   global.fetch = original;
+});
+
+it('runs the 30-second follow-up only once, then polls every five minutes', async () => {
+  jest.useFakeTimers();
+  global.fetch = jest.fn().mockResolvedValue(response);
+  await act(async () => {
+    render(<VersionChecker />);
+  });
+  const advance = async (ms: number) => {
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(ms);
+    });
+  };
+  expect(global.fetch).toHaveBeenCalledTimes(1);
+  await advance(30_000);
+  expect(global.fetch).toHaveBeenCalledTimes(2);
+  await advance(30_000);
+  expect(global.fetch).toHaveBeenCalledTimes(2);
+  await advance(240_000);
+  expect(global.fetch).toHaveBeenCalledTimes(3);
+  await advance(300_000);
+  expect(global.fetch).toHaveBeenCalledTimes(4);
+  await act(async () => {
+    window.dispatchEvent(new Event('offline'));
+  });
+  await advance(300_000);
+  expect(global.fetch).toHaveBeenCalledTimes(4);
 });
 
 it('shares the initial version request between the checker and footer', async () => {
