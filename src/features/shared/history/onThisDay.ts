@@ -71,10 +71,11 @@ function matchesDay(range: DateRange, month: number, day: number): boolean {
   return range.wrapsYear ? today >= start || today <= end : today >= start && today <= end;
 }
 
-// Point-in-time milestones read best, then other one-off events; span events
-// (tests, seasons) are lower tiers because they overlap many calendar days.
+// Events dated exactly today are the headline, so they outrank spans even when
+// the span is a milestone; within each group, milestone entries come first.
+// Span events (tests, seasons) trail because they overlap many calendar days.
 function rankCandidate({ event, range }: Candidate): number {
-  return (event.milestone ? 0 : 2) + (range.end ? 1 : 0);
+  return (range.end ? 2 : 0) + (event.milestone ? 0 : 1);
 }
 
 function compareText(a: string, b: string): number {
@@ -92,9 +93,10 @@ function compareCandidates(a: Candidate, b: Candidate): number {
 
 /**
  * Returns every history entry matching the given Asia/Shanghai calendar date,
- * split into the highest-ranked tier and the rest. Each group is ordered
- * chronologically. Span events (tests, seasons) match every day they cover,
- * so most dates have several entries.
+ * split into the highest-ranked tier and the rest. Events dated exactly that
+ * day lead the top tier; each group is otherwise ordered chronologically.
+ * Span events (tests, seasons) match every day they cover, so most dates have
+ * several entries.
  */
 export function getOnThisDayEvents(
   events: readonly OnThisDayEvent[],
