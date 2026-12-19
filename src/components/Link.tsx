@@ -41,6 +41,8 @@ const Link = forwardRef<HTMLAnchorElement, LinkProps>(
 
     const targetPath = resolveHref(href);
     const isNavigating = isNavigatingTo(targetPath);
+    // Avoid speculative matrix downloads and duplicate faction traffic during offline warmup.
+    const deferPrefetch = /^\/(?:factions\/(?:cat|mouse)|relations)\/?$/.test(targetPath);
 
     const handleClick = async (e: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => {
       if (onClick) {
@@ -78,6 +80,7 @@ const Link = forwardRef<HTMLAnchorElement, LinkProps>(
           props.className,
           isNavigating && 'pointer-events-none cursor-progress opacity-60'
         )}
+        {...(deferPrefetch ? { prefetch: false } : {})}
         {...props}
       />
     );
