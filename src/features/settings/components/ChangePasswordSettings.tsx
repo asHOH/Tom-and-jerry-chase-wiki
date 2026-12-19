@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { checkPasswordStrength, type PasswordStrength } from '@/lib/passwordUtils';
+import { checkLocalPasswordStrength, type PasswordStrength } from '@/lib/passwordStrength';
 import { useToast } from '@/context/ToastContext';
 import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
@@ -25,7 +25,7 @@ export default function ChangePasswordSettings() {
       setPasswordStrength(null);
       return;
     }
-    void checkPasswordStrength(newPassword).then(setPasswordStrength);
+    void checkLocalPasswordStrength(newPassword).then(setPasswordStrength);
   }, [newPassword]);
 
   const strengthText = useMemo(() => {

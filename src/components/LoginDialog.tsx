@@ -6,7 +6,7 @@ import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import { useSWRConfig } from 'swr';
 
 import { cn } from '@/lib/design';
-import { checkPasswordStrength, PasswordStrength } from '@/lib/passwordUtils';
+import { checkLocalPasswordStrength, PasswordStrength } from '@/lib/passwordStrength';
 import { convertToPinyin } from '@/lib/pinyinUtils';
 import { USER_API_KEY } from '@/hooks/useUser';
 import { BaseDialog } from '@/components/ui/BaseDialog';
@@ -128,7 +128,7 @@ const LoginDialog: React.FC<LoginDialogProps> = ({ open, onClose, isMobile }) =>
     const session = dialogSessionRef.current;
     let cancelled = false;
 
-    checkPasswordStrength(password).then((strength) => {
+    checkLocalPasswordStrength(password).then((strength) => {
       if (!cancelled && session === dialogSessionRef.current) {
         setPasswordStrength(strength);
       }
