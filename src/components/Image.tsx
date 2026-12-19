@@ -16,6 +16,8 @@ const Image =
 
         // For local images, use picture tag with AVIF/WebP sources
         // We assume the build script has generated .avif and .webp versions
+        // Next would preload the fallback URL as well as the browser's selected source.
+        const { preload, priority, ...fallback } = rest;
         const lastDotIndex = src.lastIndexOf('.');
         const srcWithoutExt = lastDotIndex !== -1 ? src.substring(0, lastDotIndex) : src;
 
@@ -23,7 +25,13 @@ const Image =
           <picture>
             <source srcSet={`${srcWithoutExt}.avif`} type='image/avif' />
             <source srcSet={`${srcWithoutExt}.webp`} type='image/webp' />
-            <NextImage ref={ref} src={src} unoptimized {...rest} />
+            <NextImage
+              ref={ref}
+              src={src}
+              unoptimized
+              {...fallback}
+              {...(preload || priority ? { loading: 'eager' as const } : {})}
+            />
           </picture>
         );
       })
