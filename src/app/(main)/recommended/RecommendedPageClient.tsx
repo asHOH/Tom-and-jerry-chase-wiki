@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 
 import { AssetManager } from '@/lib/assetManager';
+import { projectGridTags } from '@/lib/gameData/published/clientProjections';
 import type { PublishedGameDataByType } from '@/lib/gameData/published/types';
 import CharacterDisplay from '@/features/characters/components/character-grid/CharacterDisplay';
 import { getCharacterRelation } from '@/features/characters/utils/relationReadModel';
@@ -140,7 +141,7 @@ export default function RecommendedPageClient({ characters, maps }: Props) {
                     id={cat.id}
                     name={cat.id}
                     imageUrl={cat.imageUrl}
-                    positioningTags={cat.catPositioningTags || []}
+                    positioningTags={projectGridTags(charactersSnap, cat)}
                     factionId='cat'
                     preload={index < 3}
                   />

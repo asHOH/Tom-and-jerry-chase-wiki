@@ -22,6 +22,7 @@ import type { Buff } from '@/data/types';
 import AchievementGrid from '@/features/achievements/achievement-grid/AchievementGrid';
 import BuffGrid from '@/features/buffs/components/buff-grid/BuffGrid';
 import CharacterDisplay from '@/features/characters/components/character-grid/CharacterDisplay';
+import CharacterGrid from '@/features/characters/components/character-grid/CharacterGrid';
 import CharacterRankingCard from '@/features/characters/components/character-ranking/CharacterRankingCard';
 import EntityGrid from '@/features/entities/entity-grid/EntityGrid';
 import FixtureGrid from '@/features/fixtures/components/fixture-grid/FixtureGrid';
@@ -33,9 +34,19 @@ import MapGrid from '@/features/maps/map-grid/MapGrid';
 import ModeGrid from '@/features/modes/components/mode-grid/ModeGrid';
 import SpecialSkillGrid from '@/features/special-skills/components/special-skill-grid/SpecialSkillGrid';
 import SingleItemButton from '@/components/ui/SingleItemButton';
+import { clearTestEditSession, installTestEditSession } from '@/testUtils/editRuntime';
 
 jest.mock('@/context/DarkModeContext', () => ({ useDarkMode: () => [false] }));
-jest.mock('@/context/EditModeContext', () => ({ useEditMode: () => ({ isEditMode: false }) }));
+jest.mock('@/features/characters/components/character-grid/CharacterImport', () => () => null);
+jest.mock('@/features/characters/components/character-grid/CharacterCreate', () => () => null);
+let mockEditing = false;
+jest.mock('@/context/EditModeContext', () => ({
+  useEditMode: () => ({
+    isEditMode: mockEditing,
+    isEditModeRequested: mockEditing,
+    runtimeStatus: 'ready',
+  }),
+}));
 jest.mock('@/hooks/useMediaQuery', () => ({ useMobile: () => false }));
 jest.mock('@/components/ui/VirtualGrid', () => ({
   VirtualGrid: ({ items }: { items: ReactNode[] }) => <>{items}</>,
@@ -52,8 +63,10 @@ jest.mock('@/components/Image', () => ({
   __esModule: true,
   default: ({
     preload: _preload,
+    portraitThumbnail: _thumbnail,
     ...props
-  }: ImgHTMLAttributes<HTMLImageElement> & { preload?: boolean }) => createElement('img', props),
+  }: ImgHTMLAttributes<HTMLImageElement> & { preload?: boolean; portraitThumbnail?: boolean }) =>
+    createElement('img', props),
 }));
 
 const map = Object.values(maps)[0]!;
@@ -243,4 +256,86 @@ it('keeps buff groups and cards in first-seen order before ungrouped cards when 
   rerender(<BuffGrid data={{}} />);
   expect(sectionNames()).toEqual([]);
   expect(cardNames()).toEqual([]);
+});
+
+it('projects only this faction from a ready draft and restores the published grid on exit', () => {
+  const session = installTestEditSession({ characters: { 汤姆: character } });
+  const published = {
+    汤姆: {
+      id: '汤姆',
+      imageUrl: character.imageUrl,
+      positioningTags: [
+        {
+          tagName: '进攻' as const,
+          level: 4 as const,
+          weapon: 1 as const,
+          weaponImageUrl: '/images/published.png',
+        },
+      ],
+    },
+  };
+  try {
+    session.updateDomain('characters', (draft) => {
+      const tom = draft['汤姆']!;
+      tom.catPositioningTags = [
+        { tagName: '进攻', level: 4, weapon: 1, description: '', additionalDescription: '' },
+      ];
+      tom.skills.find((skill) => skill.type === 'weapon1')!.name = '草稿武器';
+      draft['自定义'] = { ...tom, id: '自定义', catPositioningTags: [] };
+      draft['自定义鼠'] = { ...characters['杰瑞']!, id: '自定义鼠' };
+    });
+    mockEditing = true;
+    const { rerender } = render(<CharacterGrid factionId='cat' characters={published} />);
+    expect(screen.getByRole('link', { name: '查看汤姆角色详情' })).toHaveAttribute(
+      'href',
+      '/characters/汤姆'
+    );
+    expect(screen.getByAltText('武器1')).toHaveAttribute(
+      'src',
+      '/images/catSkills/汤姆2-草稿武器.png'
+    );
+    expect(screen.getByRole('link', { name: '查看自定义角色详情' })).toHaveAttribute(
+      'href',
+      '/characters/user/' + encodeURIComponent('自定义') + '?edit=1'
+    );
+    expect(screen.queryByText('自定义鼠')).not.toBeInTheDocument();
+    mockEditing = false;
+    rerender(<CharacterGrid factionId='cat' characters={published} />);
+    expect(screen.getByAltText('武器1')).toHaveAttribute('src', '/images/published.png');
+    expect(screen.queryByText('自定义')).not.toBeInTheDocument();
+  } finally {
+    mockEditing = false;
+    clearTestEditSession(session);
+  }
+});
+
+it('filters projected faction cards by visible tags, sorting matches by descending level', () => {
+  const original = global.ResizeObserver;
+  global.ResizeObserver = jest.fn(() => ({
+    observe: jest.fn(),
+    unobserve: jest.fn(),
+    disconnect: jest.fn(),
+  }));
+  try {
+    const row = (id: string, level: 1 | 2 | 4) => ({
+      id,
+      imageUrl: character.imageUrl,
+      positioningTags: [{ tagName: '进攻' as const, level }],
+    });
+    render(
+      <CharacterGrid
+        factionId='cat'
+        characters={{ 汤姆: row('汤姆', 2), 布奇: row('布奇', 4), 托普斯: row('托普斯', 1) }}
+      />
+    );
+    const names = () =>
+      screen.getAllByRole('link', { name: /角色详情/ }).map((el) => el.getAttribute('aria-label'));
+    expect(names()).toEqual(['查看汤姆角色详情', '查看布奇角色详情', '查看托普斯角色详情']);
+    fireEvent.click(screen.getByRole('button', { name: '进攻' }));
+    expect(names()).toEqual(['查看布奇角色详情', '查看汤姆角色详情']);
+    fireEvent.click(screen.getByRole('button', { name: '汤姆' }));
+    expect(names()).toEqual(['查看汤姆角色详情']);
+  } finally {
+    global.ResizeObserver = original;
+  }
 });

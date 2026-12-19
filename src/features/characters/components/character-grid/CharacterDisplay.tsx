@@ -4,7 +4,6 @@ import { useMemo } from 'react';
 
 import { cn, getPositioningTagColors } from '@/lib/design';
 import { CharacterDisplayProps } from '@/lib/types';
-import { useEditableDomain } from '@/hooks/useEditableGameData';
 import { useMobile } from '@/hooks/useMediaQuery';
 import { useEditMode } from '@/context/EditModeContext';
 import {
@@ -12,9 +11,8 @@ import {
   isPositioningTagVisible,
   sortPositioningTags,
 } from '@/constants/positioningTagSequences';
-import { characters } from '@/data/static';
 import type { FactionId } from '@/data/types';
-import { getWeaponSkillImageUrl } from '@/features/characters/utils/weapons';
+import { characterFactionById } from '@/features/characters/data/characterMetadata';
 import EntityCardFrame from '@/components/ui/EntityCardFrame';
 import GameImage from '@/components/ui/GameImage';
 import Tag from '@/components/ui/Tag';
@@ -31,7 +29,6 @@ export default function CharacterDisplay({
 }: CharacterDisplayProps & { preload?: boolean; isEntryCard?: boolean }) {
   const { isEditMode } = useEditMode();
   const isMobile = useMobile();
-  const [charactersSnap] = useEditableDomain('characters', characters);
 
   const sortedPositioningTags = useMemo(() => {
     if (!positioningTags || positioningTags.length === 0) return [];
@@ -43,9 +40,10 @@ export default function CharacterDisplay({
     );
   }, [positioningTags, factionId, isEditMode]);
 
-  const computedId = id in charactersSnap ? id : `user/${id}`;
-  const isUserCharacter = computedId.startsWith('user/');
-  const href = isUserCharacter ? `/characters/${computedId}?edit=1` : `/characters/${computedId}`;
+  const isUserCharacter = !Object.hasOwn(characterFactionById, id);
+  const href = isUserCharacter
+    ? '/characters/user/' + encodeURIComponent(id) + '?edit=1'
+    : '/characters/' + id;
 
   return (
     <EntityCardFrame
@@ -82,9 +80,7 @@ export default function CharacterDisplay({
             aria-label='角色定位标签'
           >
             {sortedPositioningTags.map((tag, index) => {
-              const weaponImageUrl = tag.weapon
-                ? getWeaponSkillImageUrl(charactersSnap, id, tag.weapon, factionId as FactionId)
-                : null;
+              const weaponImageUrl = tag.weaponImageUrl;
 
               return (
                 <div key={index} role='listitem' className='relative'>

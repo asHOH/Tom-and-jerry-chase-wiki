@@ -15,14 +15,11 @@ const outputDefinitions = [
     format: 'WebP',
     extension: '.webp',
     options: { quality: 80 },
-    convert: (input, outputPath) => sharp(input).webp({ quality: 80 }).toFile(outputPath),
   },
   {
     format: 'AVIF',
     extension: '.avif',
     options: { quality: 70, effort: 4 },
-    convert: (input, outputPath) =>
-      sharp(input).avif({ quality: 70, effort: 4 }).toFile(outputPath),
   },
 ];
 const encoderSignature = crypto
@@ -42,6 +39,23 @@ const encoderSignature = crypto
   .slice(0, 24);
 const cacheDir = path.join(cacheBaseDir, encoderSignature);
 const cacheWrites = new Map();
+
+// A mobile card can display a 202px-tall portrait. Preserve fine outlines at 2x and 3x.
+const portraitResize = { width: 480, height: 480, fit: 'inside', withoutEnlargement: true };
+const thumbnails = outputDefinitions.map((definition) => ({
+  ...definition,
+  thumbnail: true,
+  extension: '.grid' + definition.extension,
+  options:
+    definition.format === 'AVIF' ? { ...definition.options, quality: 55 } : definition.options,
+}));
+const portraitOutputs = [...outputDefinitions, ...thumbnails];
+// Changing the thumbnail policy must not invalidate full-size variants.
+const thumbnailSignature = crypto
+  .createHash('sha256')
+  .update(JSON.stringify({ portraitResize, thumbnails }))
+  .digest('hex')
+  .slice(0, 16);
 
 /**
  * Recursively finds all files with supported extensions in a directory.
@@ -71,6 +85,9 @@ async function findImageFiles(dir) {
 async function convertImage(filePath, allowLegacyMigration) {
   const baseName = path.basename(filePath, path.extname(filePath));
   const dirName = path.dirname(filePath);
+  const outputs = ['cats', 'mice'].includes(path.relative(imagesBaseDir, dirName))
+    ? portraitOutputs
+    : outputDefinitions;
   let input;
   let sourceHash;
   let sourceStats;
@@ -78,7 +95,7 @@ async function convertImage(filePath, allowLegacyMigration) {
     [input, sourceStats] = await Promise.all([fs.readFile(filePath), fs.stat(filePath)]);
     sourceHash = crypto.createHash('sha256').update(input).digest('hex');
   } catch (error) {
-    return outputDefinitions.map(({ format }) => ({
+    return outputs.map(({ format }) => ({
       filePath,
       format,
       status: 'failed',
@@ -87,9 +104,12 @@ async function convertImage(filePath, allowLegacyMigration) {
   }
 
   return Promise.all(
-    outputDefinitions.map(async ({ format, extension, convert }) => {
+    outputs.map(async ({ format, extension, options, thumbnail }) => {
       const outputPath = path.join(dirName, `${baseName}${extension}`);
-      const cachePath = path.join(cacheDir, `${sourceHash}${extension}`);
+      const cachePath = path.join(
+        cacheDir,
+        `${sourceHash}${thumbnail ? thumbnailSignature : ''}${extension}`
+      );
 
       try {
         let cacheWrite = cacheWrites.get(cachePath);
@@ -106,7 +126,7 @@ async function convertImage(filePath, allowLegacyMigration) {
               }
             }
 
-            if (allowLegacyMigration) {
+            if (allowLegacyMigration && !thumbnail) {
               try {
                 const outputStats = await fs.stat(outputPath);
                 if (outputStats.size > 0 && outputStats.mtime > sourceStats.mtime) {
@@ -122,7 +142,10 @@ async function convertImage(filePath, allowLegacyMigration) {
 
             const temporaryCachePath = `${cachePath}.${process.pid}.${crypto.randomUUID()}.tmp`;
             try {
-              await convert(input, temporaryCachePath);
+              const image = sharp(input);
+              if (thumbnail) image.resize(portraitResize);
+              const encoded = format === 'WebP' ? image.webp(options) : image.avif(options);
+              await encoded.toFile(temporaryCachePath);
               await fs.rename(temporaryCachePath, cachePath);
             } catch (error) {
               await fs.rm(temporaryCachePath, { force: true });

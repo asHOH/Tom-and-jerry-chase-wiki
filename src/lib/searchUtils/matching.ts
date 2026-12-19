@@ -55,8 +55,11 @@ export function commonSearchFields(item: {
   ];
 }
 
-export function createSearchQuery(query: string) {
+export const isHanQuery = (text: string) => /^\p{Script=Han}+$/u.test(text);
+
+export function createSearchQuery(query: string, index?: ReadonlyMap<string, string>) {
   const lowerCaseQuery = query.toLowerCase().trim();
+  const onlyHan = isHanQuery(lowerCaseQuery);
   const pinyinQuery = lowerCaseQuery.replace(/'/g, '').replace(/ /g, '');
 
   // Names outrank aliases and prose across domains; equal matches retain field order.
@@ -68,7 +71,10 @@ export function createSearchQuery(query: string) {
       const lowerCaseText = text.toLowerCase();
       const matchIndex = lowerCaseText.indexOf(lowerCaseQuery);
       const isDirectMatch = matchIndex !== -1;
-      const matchedText = isDirectMatch ? lowerCaseText : await searchPinyin(text);
+      if (!isDirectMatch && onlyHan) continue;
+      const matchedText = isDirectMatch
+        ? lowerCaseText
+        : (index?.get(text) ?? (await searchPinyin(text)));
       const matchedQuery = isDirectMatch ? lowerCaseQuery : pinyinQuery;
       if (!matchedQuery || !matchedText.includes(matchedQuery)) continue;
       const priority =

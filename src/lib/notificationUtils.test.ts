@@ -175,6 +175,30 @@ describe('publishNotification', () => {
     );
   });
 
+  it('uses only recipient lookup and insertion for discussion subscribers', async () => {
+    configureSupabase();
+    await expect(
+      publishNotification({
+        ...commentInput,
+        kind: 'discussion_comment_created',
+        skipEmailDelivery: true,
+      })
+    ).resolves.toMatchObject({ created: true, emailStatus: 'skipped' });
+    expect(jest.mocked(supabaseAdmin!.from).mock.calls).toEqual([['users'], ['notifications']]);
+    expect(supabaseAdmin!.rpc).not.toHaveBeenCalled();
+  });
+
+  it('does not publish an automatic moderation outcome if permission lookup fails', async () => {
+    const { notificationQuery } = configureSupabase();
+    jest
+      .mocked(supabaseAdmin!.rpc)
+      .mockResolvedValueOnce({ data: null, error: { message: 'unavailable' } } as never);
+    await expect(publishNotification({ ...input, decisionOrigin: 'automatic' })).rejects.toThrow(
+      'unavailable'
+    );
+    expect(notificationQuery.upsert).not.toHaveBeenCalled();
+  });
+
   it('does not email a duplicate notification', async () => {
     configureSupabase({ notification: null });
 
@@ -194,6 +218,7 @@ describe('publishNotification', () => {
       suppressed: false,
       emailStatus: 'skipped',
     });
+    expect(supabaseAdmin!.rpc).not.toHaveBeenCalled();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

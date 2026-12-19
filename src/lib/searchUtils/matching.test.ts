@@ -50,6 +50,19 @@ it('does not convert literal matches', async () => {
   expect(convert).not.toHaveBeenCalled();
 });
 
+it('skips transliteration on Han misses and still finds a later literal field', async () => {
+  await expect(
+    query(' 汤姆 ').matchFields([
+      ['杰瑞', 'name'],
+      ['汤姆的朋友', 'description'],
+    ])
+  ).resolves.toMatchObject({ priority: 22, highlightRanges: [[0, 2]] });
+  expect(convert).not.toHaveBeenCalled();
+
+  await query('猫a').matchFields([['杰瑞', 'name']]);
+  expect(convert).toHaveBeenCalledWith('杰瑞');
+});
+
 it('retries a rejected conversion', async () => {
   convert.mockRejectedValueOnce(new Error('Loading failed'));
   await expect(query('tangmu').matchFields([['汤姆', 'name']])).rejects.toThrow('Loading failed');

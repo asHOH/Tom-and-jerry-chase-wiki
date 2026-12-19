@@ -1,5 +1,7 @@
 import type { DeepReadonly } from '@/types/deep-readonly';
-import type { CharacterRelationItem } from '@/data/types';
+import { getPositioningTagLevel } from '@/constants/positioningTagSequences';
+import type { CharacterRelationItem, FactionId } from '@/data/types';
+import { getWeaponSkillImageUrl } from '@/features/characters/utils/weapons';
 
 import type { PublishedGameDataByType } from './types';
 
@@ -98,3 +100,43 @@ export function projectMapModeRelationCharacters(
     })
   );
 }
+
+export function projectGridTags(
+  characters: PublishedGameDataByType['characters'],
+  character: PublishedCharacter
+) {
+  const { id, factionId } = character;
+  const tags = factionId === 'cat' ? character.catPositioningTags : character.mousePositioningTags;
+  return (tags ?? []).map((tag) => ({
+    tagName: tag.tagName,
+    level: getPositioningTagLevel(tag),
+    ...(tag.weapon
+      ? {
+          weapon: tag.weapon,
+          weaponImageUrl: getWeaponSkillImageUrl(characters, id, tag.weapon, factionId),
+        }
+      : {}),
+  }));
+}
+
+export function projectFactionCharacters(
+  characters: PublishedGameDataByType['characters'],
+  factionId: FactionId
+) {
+  return Object.fromEntries(
+    Object.entries(characters)
+      .filter(([, character]) => character.factionId === factionId)
+      .map(
+        ([key, character]) =>
+          [
+            key,
+            {
+              id: character.id,
+              imageUrl: character.imageUrl,
+              positioningTags: projectGridTags(characters, character),
+            },
+          ] as const
+      )
+  );
+}
+export type FactionGridCharacters = DeepReadonly<ReturnType<typeof projectFactionCharacters>>;

@@ -11,6 +11,21 @@ export async function GET(request: NextRequest) {
 
   if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
+  const unread = supabase
+    .from('notifications')
+    .select('id', { count: 'exact', head: true })
+    .eq('user_id', userId)
+    .is('read_at', null);
+
+  if (request.nextUrl.searchParams.get('countOnly') === '1') {
+    const { count, error } = await unread;
+    if (error) {
+      console.error('Failed to count notifications:', error);
+      return NextResponse.json({ error: 'Failed to load notifications' }, { status: 500 });
+    }
+    return NextResponse.json({ unreadCount: count ?? 0 });
+  }
+
   const filter = request.nextUrl.searchParams.get('filter') === 'unread' ? 'unread' : 'all';
   const cursor = request.nextUrl.searchParams.get('cursor');
 
@@ -24,14 +39,7 @@ export async function GET(request: NextRequest) {
   if (filter === 'unread') query = query.is('read_at', null);
   if (cursor) query = query.lt('created_at', cursor);
 
-  const [{ data, error }, { count, error: countError }] = await Promise.all([
-    query,
-    supabase
-      .from('notifications')
-      .select('id', { count: 'exact', head: true })
-      .eq('user_id', userId)
-      .is('read_at', null),
-  ]);
+  const [{ data, error }, { count, error: countError }] = await Promise.all([query, unread]);
 
   if (error || countError) {
     console.error('Failed to load notifications:', error ?? countError);

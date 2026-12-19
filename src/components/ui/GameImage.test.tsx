@@ -7,6 +7,7 @@ import type { GameImageSize } from './gameImageDimensions';
 type MockImageProps = React.ImgHTMLAttributes<HTMLImageElement> & {
   placeholder?: string;
   preload?: boolean;
+  portraitThumbnail?: boolean;
 };
 
 const mockImage = jest.fn();
@@ -16,6 +17,7 @@ jest.mock('@/components/Image', () => ({
   default: function MockImage({
     placeholder: _placeholder,
     preload: _preload,
+    portraitThumbnail: _portraitThumbnail,
     ...props
   }: MockImageProps) {
     mockImage(props);

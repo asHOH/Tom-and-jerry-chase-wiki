@@ -2,7 +2,7 @@ import React, { type JSX } from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useReducedMotion } from 'motion/react';
 
-import { performSearch } from '@/lib/searchUtils';
+import { performSearch, preparePinyinIndex } from '@/lib/searchUtils';
 import type { SearchResult } from '@/lib/searchUtils/types';
 import { useSearchGameData } from '@/hooks/useSearchGameData';
 
@@ -15,7 +15,7 @@ const mockGameData = {} as ReturnType<typeof useSearchGameData>;
 jest.mock('@/hooks/useSearchGameData', () => ({
   useSearchGameData: jest.fn(() => mockGameData),
 }));
-jest.mock('@/lib/searchUtils', () => ({ performSearch: jest.fn() }));
+jest.mock('@/lib/searchUtils', () => ({ performSearch: jest.fn(), preparePinyinIndex: jest.fn() }));
 
 jest.mock('@/hooks/useNavigation', () => ({
   useNavigation: () => ({
@@ -106,6 +106,60 @@ describe('SearchDialog', () => {
     } else {
       Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
     }
+  });
+
+  it.each([true, false])(
+    'waits for the committed query when the IME input flag is %s',
+    async (isComposing) => {
+      render(<SearchDialog open onClose={jest.fn()} isMobile />);
+      const input = screen.getByRole('textbox');
+      // The first input can arrive before React renders the composition start.
+      act(() => {
+        if (!isComposing) fireEvent.compositionStart(input);
+        fireEvent.input(input, { target: { value: 'tangmu' }, isComposing });
+      });
+      await act(() => new Promise<void>((resolve) => setTimeout(resolve, 350)));
+      expect(input).toHaveValue('tangmu');
+      expect(performSearch).not.toHaveBeenCalled();
+      expect(preparePinyinIndex).not.toHaveBeenCalled();
+
+      fireEvent.compositionEnd(input, { target: { value: '汤姆' }, data: '汤姆' });
+      fireEvent.input(input, { target: { value: '汤姆' } });
+      await screen.findByRole('button', { name: '汤姆 角色' });
+      expect(performSearch).toHaveBeenCalledTimes(1);
+      expect(performSearch).toHaveBeenCalledWith('汤姆', mockGameData);
+      expect(preparePinyinIndex).not.toHaveBeenCalled();
+      fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+      fireEvent.keyDown(input, { key: 'Enter', keyCode: 229 });
+      expect(mockNavigate).not.toHaveBeenCalled();
+      fireEvent.keyDown(input, { key: 'Enter' });
+      expect(mockNavigate).toHaveBeenCalledWith('/characters/tom-key');
+    }
+  );
+
+  it('leaves candidate keys to the IME and discards interrupted composition on close', async () => {
+    const onClose = jest.fn();
+    const { rerender } = render(<SearchDialog open onClose={onClose} isMobile />);
+    const input = screen.getByRole('textbox');
+    fireEvent.change(input, { target: { value: '汤姆' } });
+    await screen.findByRole('button', { name: '汤姆 角色' });
+    fireEvent.compositionStart(input);
+    fireEvent.change(input, { target: { value: 'jie' } });
+    for (const key of ['ArrowDown', 'ArrowUp', 'Enter', 'Escape']) {
+      expect(fireEvent.keyDown(input, { key })).toBe(true);
+    }
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+
+    rerender(<SearchDialog open={false} onClose={onClose} isMobile />);
+    rerender(<SearchDialog open onClose={onClose} isMobile />);
+    expect(screen.getByRole('textbox')).toHaveValue('汤姆');
+    expect(screen.getByRole('button', { name: '汤姆 角色' })).toHaveClass('bg-control');
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'jierui' } });
+    expect(preparePinyinIndex).toHaveBeenCalledTimes(1);
+    expect(performSearch).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(performSearch).toHaveBeenLastCalledWith('jierui', mockGameData));
+    await screen.findByRole('button', { name: '杰瑞 角色' });
   });
 
   it.each([false, true])('labels the search input when isMobile=%s', (isMobile) => {

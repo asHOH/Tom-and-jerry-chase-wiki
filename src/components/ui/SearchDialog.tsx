@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { m, useReducedMotion } from 'motion/react';
 
 import { cn, getTypeLabelColors } from '@/lib/design';
-import { performSearch } from '@/lib/searchUtils';
+import { performSearch, preparePinyinIndex } from '@/lib/searchUtils';
 import type { SearchResult } from '@/lib/searchUtils/types';
 import { useNavigation } from '@/hooks/useNavigation';
 import { useSearchGameData } from '@/hooks/useSearchGameData';
@@ -47,6 +47,8 @@ const renderMatchContext = ({ matchContext, highlightRanges }: SearchResult) => 
 const SearchDialog: React.FC<SearchDialogProps> = ({ open, onClose, isMobile }) => {
   const reduceMotion = useReducedMotion();
   const [searchQuery, setSearchQuery] = useState('');
+  const [composition, setComposition] = useState<string | null>(null);
+  const composing = useRef(false);
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
   const [visibleCount, setVisibleCount] = useState(RESULTS_PER_PAGE);
   const [searchError, setSearchError] = useState<string | null>(null);
@@ -62,7 +64,12 @@ const SearchDialog: React.FC<SearchDialogProps> = ({ open, onClose, isMobile }) 
   const shownCount = Math.min(visibleCount, searchResults.length);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      // The dialog stays mounted even if the input disappears before compositionend.
+      composing.current = false;
+      setComposition(null);
+      return;
+    }
     // A loading dialog may restore trigger focus during this dialog's mount.
     // Focus after that handoff, once BaseDialog has completed its own focus setup.
     const frame = window.requestAnimationFrame(() => {
@@ -194,6 +201,7 @@ const SearchDialog: React.FC<SearchDialogProps> = ({ open, onClose, isMobile }) 
     setSearchError(null);
     setIsSearching(Boolean(searchQuery.trim()));
 
+    if (/[a-z]/i.test(searchQuery)) void preparePinyinIndex();
     const handler = setTimeout(async () => {
       if (!searchQuery.trim()) return;
       try {
@@ -259,8 +267,34 @@ const SearchDialog: React.FC<SearchDialogProps> = ({ open, onClose, isMobile }) 
           placeholder='搜索角色、知识卡、道具、状态、地图、文档...'
           size='sm'
           className='rounded-md p-2 pl-10 text-base'
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
+          value={composition ?? searchQuery}
+          onCompositionStart={(event) => {
+            composing.current = true;
+            setComposition(event.currentTarget.value);
+          }}
+          onCompositionEnd={(event) => {
+            composing.current = false;
+            setComposition(null);
+            setSearchQuery(event.currentTarget.value);
+          }}
+          onChange={(event) => {
+            const value = event.currentTarget.value;
+            if (composing.current || (event.nativeEvent as InputEvent).isComposing) {
+              setComposition(value);
+            } else {
+              setComposition(null);
+              setSearchQuery(value);
+            }
+          }}
+          onKeyDown={(event) => {
+            // Keep IME selection and dismissal out of both document-level dialog handlers.
+            if (
+              event.key !== 'Tab' &&
+              (composing.current || event.nativeEvent.isComposing || event.keyCode === 229)
+            ) {
+              event.stopPropagation();
+            }
+          }}
           autoFocus
           ref={searchInputRef}
           id='search-input'

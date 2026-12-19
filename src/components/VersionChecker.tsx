@@ -1,39 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 
+import { fetchVersionInfo, type VersionInfo } from '@/lib/fetchVersionInfo';
 import { storage, StorageKey } from '@/lib/localStorage';
 import { useToast } from '@/context/ToastContext';
 import Button from '@/components/ui/Button';
 
-interface VersionInfo {
-  version: string;
-  commitSha: string;
-  buildTime: string;
-  environment: string;
-  packageVersion: string;
-}
-
 export const VERSION_CHECK_INTERVAL_MS = 5 * 60 * 1000;
-
-const VERSION_REQUEST_OPTIONS: RequestInit = {
-  cache: 'no-store',
-  headers: {
-    'Cache-Control': 'no-cache',
-  },
-};
-
-const buildVersionUrl = () => `/api/version?_t=${Date.now()}`;
-
-const fetchVersionInfo = async (): Promise<VersionInfo> => {
-  const response = await fetch(buildVersionUrl(), VERSION_REQUEST_OPTIONS);
-
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-  }
-
-  return response.json();
-};
 
 export const VersionChecker: React.FC = () => {
   const [hasMounted, setHasMounted] = useState(false);
@@ -231,127 +205,113 @@ export const VersionChecker: React.FC = () => {
     };
   }, []);
 
-  useEffect(() => {
-    if (!currentVersion) return;
+  const checkForUpdates = useEffectEvent(async () => {
+    // Skip if hidden
+    if (document.hidden) {
+      setDebugInfo((prev) => ({
+        ...prev,
+        lastCheck: new Date().toLocaleTimeString(),
+        error: '页面不可见，跳过检查',
+      }));
+      return;
+    }
 
-    // Check for updates every 5 minutes to limit background requests while keeping
-    // deployment notifications reasonably prompt.
-    const checkForUpdates = async () => {
-      // Skip if hidden
-      if (document.hidden) {
-        setDebugInfo((prev) => ({
-          ...prev,
-          lastCheck: new Date().toLocaleTimeString(),
-          error: '页面不可见，跳过检查',
-        }));
-        return;
-      }
+    // Skip if offline
+    if (!isOnline) {
+      setDebugInfo((prev) => ({
+        ...prev,
+        lastCheck: new Date().toLocaleTimeString(),
+        error: '离线状态，跳过检查',
+      }));
+      return;
+    }
 
-      // Skip if offline
-      if (!isOnline) {
-        setDebugInfo((prev) => ({
-          ...prev,
-          lastCheck: new Date().toLocaleTimeString(),
-          error: '离线状态，跳过检查',
-        }));
-        return;
-      }
+    // Request deduplication: Skip if already checking
+    if (isCheckingVersion) {
+      setDebugInfo((prev) => ({
+        ...prev,
+        lastCheck: new Date().toLocaleTimeString(),
+        error: '检查进行中，跳过重复请求',
+      }));
+      return;
+    }
 
-      // Request deduplication: Skip if already checking
-      if (isCheckingVersion) {
-        setDebugInfo((prev) => ({
-          ...prev,
-          lastCheck: new Date().toLocaleTimeString(),
-          error: '检查进行中，跳过重复请求',
-        }));
-        return;
-      }
+    // Helper function to handle version updates
+    const handleVersionUpdate = async (versionInfo: VersionInfo, source: string) => {
+      console.log(
+        `Version update detected (${source}): ${currentVersion} → ${versionInfo.version}`
+      );
+      info(`正在更新到最新版本 ${versionInfo.version}...`);
+      hasPendingUpdateRef.current = true;
 
-      // Helper function to handle version updates
-      const handleVersionUpdate = async (versionInfo: VersionInfo, source: string) => {
-        console.log(
-          `Version update detected (${source}): ${currentVersion} → ${versionInfo.version}`
-        );
-        info(`正在更新到最新版本 ${versionInfo.version}...`);
-        hasPendingUpdateRef.current = true;
-
-        // Update service worker if available
-        const activated = await requestServiceWorkerActivation();
-        if (!activated) {
-          scheduleReload(3000);
-        }
-      };
-
-      // Use cached response if it's fresh (less than 30 seconds old)
-      const now = Date.now();
-      const cacheAge = now - lastVersionResponse.timestamp;
-      if (lastVersionResponse.data && cacheAge < 30000) {
-        const versionInfo = lastVersionResponse.data;
-        // Only treat as update if it's different from both the current in-memory version
-        // and the latest seen version persisted locally (guards against stale initial fetch)
-        if (shouldAnnounceVersion(versionInfo.version)) {
-          await handleVersionUpdate(versionInfo, 'cached');
-        }
-        return;
-      }
-
-      try {
-        setIsCheckingVersion(true);
-        setDebugInfo((prev) => ({ ...prev, lastCheck: new Date().toLocaleTimeString() }));
-
-        // Check version.json for updates
-        const versionInfo = await fetchVersionInfo();
-
-        // Cache the response
-        setLastVersionResponse({
-          data: versionInfo,
-          timestamp: now,
-        });
-
-        if (shouldAnnounceVersion(versionInfo.version)) {
-          await handleVersionUpdate(versionInfo, 'fresh');
-          return;
-        }
-
-        // Keep local latestSeenVersion in sync when versions match
-        persistLatestSeenVersion(versionInfo.version);
-
-        // Reset retry count on successful check
-        setDebugInfo((prev) => ({ ...prev, retryCount: 0, error: null }));
-      } catch (error) {
-        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-        setDebugInfo((prev) => ({
-          ...prev,
-          error: errorMessage,
-          lastCheck: new Date().toLocaleTimeString(),
-          retryCount: prev.retryCount + 1,
-        }));
-        console.log('Update check failed:', error);
-      } finally {
-        setIsCheckingVersion(false);
+      // Update service worker if available
+      const activated = await requestServiceWorkerActivation();
+      if (!activated) {
+        scheduleReload(3000);
       }
     };
 
-    const initialTimer = setTimeout(checkForUpdates, 30000);
-    const interval = setInterval(checkForUpdates, VERSION_CHECK_INTERVAL_MS);
+    // Use cached response if it's fresh (less than 30 seconds old)
+    const now = Date.now();
+    const cacheAge = now - lastVersionResponse.timestamp;
+    if (lastVersionResponse.data && cacheAge < 30000) {
+      const versionInfo = lastVersionResponse.data;
+      // Only treat as update if it's different from both the current in-memory version
+      // and the latest seen version persisted locally (guards against stale initial fetch)
+      if (shouldAnnounceVersion(versionInfo.version)) {
+        await handleVersionUpdate(versionInfo, 'cached');
+      }
+      return;
+    }
 
+    try {
+      setIsCheckingVersion(true);
+      setDebugInfo((prev) => ({ ...prev, lastCheck: new Date().toLocaleTimeString() }));
+
+      // Check version.json for updates
+      const versionInfo = await fetchVersionInfo();
+
+      // Cache the response
+      setLastVersionResponse({
+        data: versionInfo,
+        timestamp: now,
+      });
+
+      if (shouldAnnounceVersion(versionInfo.version)) {
+        await handleVersionUpdate(versionInfo, 'fresh');
+        return;
+      }
+
+      // Keep local latestSeenVersion in sync when versions match
+      persistLatestSeenVersion(versionInfo.version);
+
+      // Reset retry count on successful check
+      setDebugInfo((prev) => ({ ...prev, retryCount: 0, error: null }));
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      setDebugInfo((prev) => ({
+        ...prev,
+        error: errorMessage,
+        lastCheck: new Date().toLocaleTimeString(),
+        retryCount: prev.retryCount + 1,
+      }));
+      console.log('Update check failed:', error);
+    } finally {
+      setIsCheckingVersion(false);
+    }
+  });
+
+  // Keep the timer stable when a check changes its own state.
+  useEffect(() => {
+    if (!currentVersion || !isOnline) return;
+    const check = () => void checkForUpdates();
+    const initialTimer = setTimeout(check, 30_000);
+    const interval = setInterval(check, VERSION_CHECK_INTERVAL_MS);
     return () => {
       clearTimeout(initialTimer);
       clearInterval(interval);
     };
-  }, [
-    currentVersion,
-    debugInfo.retryCount,
-    isCheckingVersion,
-    isOnline,
-    latestSeenVersion,
-    hasLoadedSeenVersion,
-    lastVersionResponse.data,
-    lastVersionResponse.timestamp,
-    persistLatestSeenVersion,
-    shouldAnnounceVersion,
-    info,
-  ]);
+  }, [currentVersion, isOnline]);
 
   // Listen for service worker updates (fallback method)
   useEffect(() => {

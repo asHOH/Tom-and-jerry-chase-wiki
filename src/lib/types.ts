@@ -7,13 +7,14 @@ import { ReactNode } from 'react';
 import type { Snapshot } from 'valtio';
 
 import type { DeepReadonly } from '@/types/deep-readonly';
+import type { FactionGridCharacters } from '@/lib/gameData/published/clientProjections';
 import type { HistoryEntry } from '@/lib/historyUtils';
 import type {
   PublishedEntityHistory,
   PublishedRelatedEntityHistory,
 } from '@/context/PublishedEntityHistoryContext';
 import { SkillType } from '@/data/types';
-import { Card, Character, FactionId, PositioningTag } from '@/data';
+import { Card, Character, FactionId } from '@/data';
 
 // Extended types with faction information (used in components)
 export type CharacterWithFaction = Character & {
@@ -40,7 +41,7 @@ export type CharacterDisplayProps = {
   id: string;
   name: string;
   imageUrl: string;
-  positioningTags: readonly DeepReadonly<PositioningTag>[];
+  positioningTags: FactionGridCharacters[string]['positioningTags'];
   factionId: string;
 };
 
@@ -67,8 +68,7 @@ export type ContentEditor = {
 
 export type FactionCharactersProps = {
   factionId: FactionId;
-  characters?: DeepReadonly<Record<string, CharacterWithFaction>>;
-  publishedRevision?: `v1:${string}`;
+  characters: FactionGridCharacters;
 };
 export type GotoResult = {
   url: string;

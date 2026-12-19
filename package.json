@@ -26,18 +26,19 @@
     "react"
   ],
   "scripts": {
-    "dev": "npm run generate:history-dates && node scripts/generate-site-images.mjs && next dev",
+    "dev": "npm run generate:history-dates && npm run generate:search && node scripts/generate-site-images.mjs && next dev",
     "build": "node scripts/run-build-with-game-data.mjs build:output",
     "build:debug": "node scripts/run-build-with-game-data.mjs build:output:debug",
-    "build:output": "npm run generate:history-dates && npm run validate:actor-profiles && node scripts/generate-doc-pages.mjs && node scripts/run-image-optimization.cjs && node scripts/generate-site-images.mjs && next build && serwist build serwist.config.mjs",
-    "build:output:debug": "npm run generate:history-dates && npm run validate:actor-profiles && node scripts/generate-doc-pages.mjs && node scripts/run-image-optimization.cjs && node scripts/generate-site-images.mjs && next build --debug && serwist build serwist.config.mjs",
+    "build:output": "npm run generate:history-dates && npm run validate:actor-profiles && npm run generate:search && node scripts/run-image-optimization.cjs && node scripts/generate-site-images.mjs && next build && serwist build serwist.config.mjs",
+    "build:output:debug": "npm run generate:history-dates && npm run validate:actor-profiles && npm run generate:search && node scripts/run-image-optimization.cjs && node scripts/generate-site-images.mjs && next build --debug && serwist build serwist.config.mjs",
     "generate:database-types": "node scripts/generate-database-types.mjs",
+    "generate:search": "node scripts/generate-doc-pages.mjs && node scripts/generate-search-pinyin.mjs",
     "generate:site-images": "node scripts/generate-site-images.mjs",
     "report:character-relations": "node scripts/report-character-relations.mjs",
     "set-runtime:edge": "node scripts/set-api-runtime.mjs edge",
     "set-runtime:node": "node scripts/set-api-runtime.mjs nodejs",
     "build:skip-images": "node scripts/run-build-with-game-data.mjs build:output:skip-images",
-    "build:output:skip-images": "npm run generate:history-dates && npm run validate:actor-profiles && node scripts/generate-doc-pages.mjs && node scripts/generate-site-images.mjs && next build && serwist build serwist.config.mjs",
+    "build:output:skip-images": "npm run generate:history-dates && npm run validate:actor-profiles && npm run generate:search && node scripts/generate-site-images.mjs && next build && serwist build serwist.config.mjs",
     "normalize:actor-profiles": "jiti scripts/normalize-actor-profiles.ts",
     "validate:actor-profiles": "jiti scripts/validate-actor-profiles.ts",
     "start": "next start",
@@ -210,7 +211,10 @@
     "postcss": "^8.5.15",
     "glob@>=9.0.0 <14.0.2": "^14.0.6",
     "minimatch@>=7.0.0 <11.0.1": "^11.0.8",
-    "postcss-selector-parser@<6.1.5": "^6.1.5"
+    "postcss-selector-parser@<6.1.5": "^6.1.5",
+    "@serwist/next": {
+      "semver@7.8.5": "7.8.6"
+    }
   },
   "lint-staged": {
     "**/*.{js,jsx,ts,tsx,mjs,cjs}": [

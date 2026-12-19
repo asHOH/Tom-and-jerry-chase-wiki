@@ -1,7 +1,7 @@
 import React, { type JSX } from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
-import * as passwordUtils from '@/lib/passwordUtils';
+import * as passwordUtils from '@/lib/passwordStrength';
 import { env } from '@/env';
 
 import type { CaptchaWidgetProps } from './CaptchaComponent/types';
@@ -9,9 +9,10 @@ import LoginDialog from './LoginDialog';
 
 const mockConvertToPinyin = jest.fn(async (value: string) => value);
 
-jest.mock('@/lib/passwordUtils', () => {
-  const actual = jest.requireActual<typeof import('@/lib/passwordUtils')>('@/lib/passwordUtils');
-  return { ...actual, checkPasswordStrength: jest.fn(actual.checkPasswordStrength) };
+jest.mock('@/lib/passwordStrength', () => {
+  const actual =
+    jest.requireActual<typeof import('@/lib/passwordStrength')>('@/lib/passwordStrength');
+  return { ...actual, checkLocalPasswordStrength: jest.fn(actual.checkLocalPasswordStrength) };
 });
 
 jest.mock('next/navigation', () => ({
@@ -387,7 +388,7 @@ describe('LoginDialog', () => {
     render(<LoginDialog open onClose={jest.fn()} isMobile={false} />);
     await enterRegistration();
     let resolveOldStrength!: (strength: passwordUtils.PasswordStrength) => void;
-    jest.mocked(passwordUtils.checkPasswordStrength).mockImplementationOnce(
+    jest.mocked(passwordUtils.checkLocalPasswordStrength).mockImplementationOnce(
       () =>
         new Promise((resolve) => {
           resolveOldStrength = resolve;

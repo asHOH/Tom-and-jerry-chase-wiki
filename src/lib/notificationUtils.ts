@@ -136,23 +136,19 @@ export const publishNotification = async (
     );
   }
 
-  const { data: canApproveArticles, error: permissionError } =
-    await requireSupabaseAdminClient().rpc('user_has_permission', {
-      p_user_id: input.recipientUserId,
-      p_permission_key: 'article_version.approve',
-    });
-  if (permissionError) {
-    throw new Error(
-      `Failed to load notification recipient permissions: ${permissionError.message}`
-    );
-  }
+  if (input.decisionOrigin === 'automatic' && isModerationNotificationKind(input.kind)) {
+    const { data: canApproveArticles, error: permissionError } =
+      await requireSupabaseAdminClient().rpc('user_has_permission', {
+        p_user_id: input.recipientUserId,
+        p_permission_key: 'article_version.approve',
+      });
+    if (permissionError) {
+      throw new Error(
+        `Failed to load notification recipient permissions: ${permissionError.message}`
+      );
+    }
 
-  if (
-    input.decisionOrigin === 'automatic' &&
-    isModerationNotificationKind(input.kind) &&
-    canApproveArticles
-  ) {
-    return { created: false, suppressed: true, emailStatus: 'skipped' };
+    if (canApproveArticles) return { created: false, suppressed: true, emailStatus: 'skipped' };
   }
 
   const { data: createdNotification, error: insertError } = await requireSupabaseAdminClient()

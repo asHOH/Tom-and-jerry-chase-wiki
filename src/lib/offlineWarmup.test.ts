@@ -30,8 +30,12 @@ describe('offlineWarmup', () => {
     const imageUrls = getOfflineWarmupImageUrls(true);
 
     expect(imageUrls).toContain('/images/icons/cat-faction.avif');
-    expect(imageUrls).toContain('/images/cats/汤姆.avif');
-    expect(imageUrls).toContain('/images/mice/杰瑞.avif');
+    expect(imageUrls).toContain('/images/cats/汤姆.grid.avif');
+    expect(imageUrls).toContain('/images/mice/杰瑞.grid.avif');
+    const portraits = imageUrls.filter(
+      (url) => url.startsWith('/images/cats/') || url.startsWith('/images/mice/')
+    );
+    expect(portraits.every((url) => url.endsWith('.grid.avif'))).toBe(true);
     expect(imageUrls.every((imageUrl) => imageUrl.endsWith('.avif'))).toBe(true);
     expect(new Set(imageUrls).size).toBe(imageUrls.length);
   });
@@ -53,8 +57,29 @@ describe('offlineWarmup', () => {
     expect(missingImageUrls).toEqual([]);
   });
 
+  it('warms only the already displayed originals in addition to the grid portraits', async () => {
+    const match = jest.fn(async (_url: string) => ({}) as Response);
+    Object.defineProperty(window, 'caches', {
+      configurable: true,
+      value: { open: async () => ({ match }) },
+    });
+    const portrait = document.createElement('img');
+    Object.defineProperty(portrait, 'currentSrc', {
+      value: new URL('/images/cats/汤姆.avif', location.origin).href,
+    });
+    document.body.append(portrait);
+    try {
+      await warmOfflineImages(true);
+      expect(match.mock.calls.map(([url]) => url)).toEqual([
+        ...getOfflineWarmupImageUrls(true),
+        '/images/cats/汤姆.avif',
+      ]);
+    } finally {
+      portrait.remove();
+    }
+  });
   it('should preload only images missing from the runtime cache', async () => {
-    const missingImageUrl = '/images/cats/汤姆.avif';
+    const missingImageUrl = '/images/cats/汤姆.grid.avif';
     const loadedImageUrls: string[] = [];
     const match = jest.fn(async (imageUrl: string) =>
       imageUrl === missingImageUrl ? undefined : ({} as Response)
