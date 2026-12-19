@@ -13,11 +13,39 @@ import {
   getPublishedDomainsReadModel,
   type PublishedDomainReader,
 } from './publishedSnapshot';
-import { createPublishedDomainRevision, createPublishedRevision } from './revision';
+import {
+  createPublishedDomainRevision,
+  createPublishedRevision,
+  type PublishedRevision,
+} from './revision';
 import { selectPublishedGameData } from './selectPublishedDomain';
 import type { PublishedGameDataByType } from './types';
 
 jest.mock('server-only', () => ({}), { virtual: true });
+jest.mock('./revision', () => {
+  const actual = jest.requireActual('./revision');
+  return {
+    ...actual,
+    createPublishedDomainRevision: jest.fn(actual.createPublishedDomainRevision),
+  };
+});
+// Simulate one render with argument-identity memoization.
+jest.mock('react', () => ({
+  ...jest.requireActual('react'),
+  cache: (fn: (...args: unknown[]) => unknown) => {
+    const entries: { args: unknown[]; value: unknown }[] = [];
+    return (...args: unknown[]) => {
+      const hit = entries.find(
+        (entry) =>
+          entry.args.length === args.length && args.every((arg, i) => Object.is(entry.args[i], arg))
+      );
+      if (hit) return hit.value;
+      const value = fn(...args);
+      entries.push({ args, value });
+      return value;
+    };
+  },
+}));
 jest.mock('next/cache', () => ({
   unstable_cache: (callback: unknown) => callback,
 }));
@@ -35,14 +63,11 @@ function createMapBackedReader(
 ): PublishedDomainReader {
   return async <EntityType extends PublishableEntityType>(
     entityType: EntityType,
-    snapshot: ReturnType<typeof createApprovedActionSnapshotFromRows>,
-    buildIdentity: string
+    _snapshot: ReturnType<typeof createApprovedActionSnapshotFromRows>,
+    buildIdentity: string,
+    revision: PublishedRevision
   ): Promise<PublishedGameDataByType[EntityType]> => {
-    const key = createPublishedDomainCacheKey(
-      buildIdentity,
-      createPublishedDomainRevision(buildIdentity, entityType, snapshot),
-      entityType
-    ).join('\u0000');
+    const key = createPublishedDomainCacheKey(buildIdentity, revision, entityType).join('\u0000');
     const hit = cache.get(key);
     if (hit) return hit as PublishedGameDataByType[EntityType];
 
@@ -54,6 +79,21 @@ function createMapBackedReader(
 }
 
 describe('getPublishedDomainsReadModel', () => {
+  it('shares a domain across an entity read and the catalog without recomputing revisions', async () => {
+    const snapshot = createApprovedActionSnapshotFromRows([]);
+    const [entity, catalog] = await Promise.all([
+      getPublishedDomainReadModel('items', snapshot),
+      composePublishedGameDataSnapshot(snapshot),
+    ]);
+    expect(entity.data).toBe(catalog.data.items);
+    expect(entity.revision).toBe(catalog.domainRevisions.items);
+    expect(createPublishedDomainRevision).toHaveBeenCalledTimes(PUBLISHABLE_ENTITY_TYPES.length);
+    await getPublishedDomainReadModel('items', createApprovedActionSnapshotFromRows([]));
+    expect(createPublishedDomainRevision).toHaveBeenCalledTimes(
+      PUBLISHABLE_ENTITY_TYPES.length + 1
+    );
+  });
+
   it('returns requested data and revisions from one scoped approved snapshot', async () => {
     const snapshot = createApprovedActionSnapshotFromRows([
       {

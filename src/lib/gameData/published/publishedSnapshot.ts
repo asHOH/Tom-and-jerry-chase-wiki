@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
 
 import {
@@ -31,21 +32,19 @@ import type {
 export type PublishedDomainReader = <EntityType extends PublishableEntityType>(
   entityType: EntityType,
   snapshot: ApprovedActionSnapshot,
-  buildIdentity: string
+  buildIdentity: string,
+  revision: PublishedRevision
 ) => Promise<PublishedGameDataByType[EntityType]>;
 
 async function readPersistentPublishedDomain<EntityType extends PublishableEntityType>(
   entityType: EntityType,
   snapshot: ApprovedActionSnapshot,
-  buildIdentity: string
+  buildIdentity: string,
+  revision: PublishedRevision
 ): Promise<PublishedGameDataByType[EntityType]> {
   const read = unstable_cache(
     async () => selectPublishedGameData(entityType, getCanonicalGameData(entityType), snapshot),
-    createPublishedDomainCacheKey(
-      buildIdentity,
-      createPublishedDomainRevision(buildIdentity, entityType, snapshot),
-      entityType
-    ),
+    createPublishedDomainCacheKey(buildIdentity, revision, entityType),
     {
       revalidate: PUBLIC_GAME_DATA_ACTIONS_CACHE_REVALIDATE_SECONDS,
       tags: [getPublicGameDataDomainCacheTag(entityType)],
@@ -54,6 +53,19 @@ async function readPersistentPublishedDomain<EntityType extends PublishableEntit
 
   return read();
 }
+
+const readDomainModel = cache(async function readDomainModel<
+  EntityType extends PublishableEntityType,
+>(
+  entityType: EntityType,
+  snapshot: ApprovedActionSnapshot,
+  buildIdentity: string,
+  readDomain: PublishedDomainReader
+): Promise<PublishedDomainReadModel<EntityType>> {
+  const revision = createPublishedDomainRevision(buildIdentity, entityType, snapshot);
+  const data = await readDomain(entityType, snapshot, buildIdentity, revision);
+  return Object.freeze({ entityType, revision, data });
+});
 
 export type ComposePublishedSnapshotOptions = {
   buildIdentity?: string;
@@ -71,12 +83,9 @@ export async function composePublishedGameDataSnapshot(
 
   await Promise.all(
     PUBLISHABLE_ENTITY_TYPES.map(async (entityType) => {
-      data[entityType] = await readDomain(entityType, snapshot, buildIdentity);
-      domainRevisions[entityType] = createPublishedDomainRevision(
-        buildIdentity,
-        entityType,
-        snapshot
-      );
+      const model = await readDomainModel(entityType, snapshot, buildIdentity, readDomain);
+      data[entityType] = model.data;
+      domainRevisions[entityType] = model.revision;
     })
   );
 
@@ -101,21 +110,12 @@ export async function getPublishedDomainReadModel<EntityType extends Publishable
   snapshot?: ApprovedActionSnapshot
 ): Promise<PublishedDomainReadModel<EntityType>> {
   const acquiredSnapshot = snapshot ?? (await getApprovedActionSnapshot(entityType));
-  const data = await readPersistentPublishedDomain(
+  return readDomainModel(
     entityType,
     acquiredSnapshot,
-    PRODUCTION_BUILD_IDENTITY
+    PRODUCTION_BUILD_IDENTITY,
+    readPersistentPublishedDomain
   );
-
-  return Object.freeze({
-    revision: createPublishedDomainRevision(
-      PRODUCTION_BUILD_IDENTITY,
-      entityType,
-      acquiredSnapshot
-    ),
-    entityType,
-    data,
-  });
 }
 
 export async function getPublishedDomainsReadModel<EntityType extends PublishableEntityType>(
