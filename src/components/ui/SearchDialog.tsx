@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { m, useReducedMotion } from 'motion/react';
 
 import { cn, getTypeLabelColors } from '@/lib/design';
-import { performSearch } from '@/lib/searchUtils';
+import { performSearch, preparePinyinIndex } from '@/lib/searchUtils';
 import type { SearchResult } from '@/lib/searchUtils/types';
 import { useNavigation } from '@/hooks/useNavigation';
 import { useSearchGameData } from '@/hooks/useSearchGameData';
@@ -201,6 +201,7 @@ const SearchDialog: React.FC<SearchDialogProps> = ({ open, onClose, isMobile }) 
     setSearchError(null);
     setIsSearching(Boolean(searchQuery.trim()));
 
+    if (/[a-z]/i.test(searchQuery)) void preparePinyinIndex();
     const handler = setTimeout(async () => {
       if (!searchQuery.trim()) return;
       try {

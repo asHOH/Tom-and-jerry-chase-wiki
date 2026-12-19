@@ -99,6 +99,8 @@ public/workbox-*.js.map
 public/fallback-*.js
 public/version.json
 
+/src/data/generated/searchPinyin.json
+
 # Generated images
 /.site-images-index.json
 public/images/*/*.webp

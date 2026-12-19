@@ -1,44 +1,30 @@
 import type { PublishedGameDataByType } from '@/lib/gameData/published/types';
 
-import { searchAchievements } from './achievements';
-import { searchBuffs, searchDetailedBuffs } from './buffs';
-import { searchCards } from './cards';
-import { searchCharacters } from './character';
-import { searchDocs } from './docs';
-import { searchEntities } from './entities';
-import { searchFixtures } from './fixtures';
-import { searchItemGroups } from './itemGroups';
-import { searchItems } from './items';
-import { searchMaps } from './maps';
-import { createSearchQuery } from './matching';
-import { searchModes } from './modes';
-import { searchSpecialSkills } from './specialSkills';
-import { SearchResult } from './types';
+import { createSearchQuery, isHanQuery } from './matching';
+import { searchSources } from './sources';
+import type { SearchResult } from './types';
+
+export type { SearchResult };
+
+let pending: Promise<ReadonlyMap<string, string> | undefined> | undefined;
+
+export function preparePinyinIndex() {
+  pending ??= Promise.all([import('./pinyinIndex'), import('@/data/generated/searchPinyin.json')])
+    .then(([{ loadPinyinIndex }, { default: data }]) => loadPinyinIndex(data))
+    .catch(() => {
+      // A failed chunk load must not prevent this search or a later retry.
+      pending = undefined;
+      return undefined;
+    });
+  return pending;
+}
 
 export async function performSearch(
   query: string,
   gameData: PublishedGameDataByType
 ): Promise<SearchResult[]> {
-  const searchQuery = createSearchQuery(query);
-  if (!searchQuery.lowerCaseQuery) return [];
-
-  const allSearchResults = await Promise.all([
-    searchCharacters(searchQuery, gameData.characters),
-    searchCards(searchQuery, gameData.cards),
-    searchSpecialSkills(searchQuery, gameData.specialSkills),
-    searchItemGroups(searchQuery),
-    searchItems(searchQuery, gameData.items),
-    searchEntities(searchQuery, gameData.entities),
-    searchBuffs(searchQuery, gameData.buffs),
-    searchMaps(searchQuery, gameData.maps),
-    searchFixtures(searchQuery, gameData.fixtures),
-    searchModes(searchQuery, gameData.modes),
-    searchAchievements(searchQuery, gameData.achievements),
-    searchDocs(searchQuery),
-    searchDetailedBuffs(searchQuery),
-  ]);
-
-  return allSearchResults.flat().sort((a, b) => b.priority - a.priority);
+  const text = query.trim();
+  if (!text) return [];
+  const index = isHanQuery(text) ? undefined : await preparePinyinIndex();
+  return searchSources(createSearchQuery(text, index), gameData);
 }
-
-export type { SearchResult };

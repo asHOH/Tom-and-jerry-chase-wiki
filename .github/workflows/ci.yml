@@ -101,6 +101,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Verify search pinyin parity
+        run: npm run generate:search
+
       - name: Run script tests
         run: npm run test:scripts
 
