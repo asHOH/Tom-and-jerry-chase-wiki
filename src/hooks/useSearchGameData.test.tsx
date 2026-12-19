@@ -110,6 +110,25 @@ describe('offline search data', () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
+  it('revalidates an online remount using the stored snapshot without downloading it again', async () => {
+    saved = response(published, true, 'W/"saved"');
+    jest.mocked(fetch).mockResolvedValueOnce({ status: 304 } as Response);
+    const { result } = renderHook(() => useSearchGameData(true));
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
+    expect(jest.mocked(fetch).mock.calls[0]?.[1]?.headers).toEqual({
+      'If-None-Match': 'W/"saved"',
+    });
+    expect(result.current).toEqual(published.data);
+    expect(put).not.toHaveBeenCalled();
+  });
+
+  it('does not start a refresh when closed during restore', async () => {
+    const { unmount } = renderHook(() => useSearchGameData(true));
+    unmount();
+    await act(async () => {});
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it('keeps the saved snapshot after a network failure', async () => {
     saved = response(published);
     jest.mocked(fetch).mockRejectedValue(new TypeError('Failed to fetch'));
@@ -131,6 +150,7 @@ describe('offline search data', () => {
     await act(async () => {
       finishRead(response({ revision: 'v1:old', data: baseline }));
     });
+    expect(fetch).toHaveBeenCalledTimes(1);
     expect(result.current).toEqual(published.data);
   });
 
@@ -145,6 +165,25 @@ describe('offline search data', () => {
     await act(async () => {});
     expect(result.current).toEqual(baseline);
     expect(put).not.toHaveBeenCalled();
+  });
+
+  it('ignores a validator if its saved data is unusable', async () => {
+    saved = response({ revision: 'v1:invalid', data: {} }, true, 'W/"invalid"');
+    const { result } = renderHook(() => useSearchGameData(true));
+    await waitFor(() => expect(result.current).toEqual(published.data));
+    expect(jest.mocked(fetch).mock.calls[0]?.[1]?.headers).toBeUndefined();
+  });
+
+  it('refreshes when browser policy denies access to Cache Storage', async () => {
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    Object.defineProperty(window, 'caches', {
+      configurable: true,
+      get() {
+        throw new DOMException('Denied', 'SecurityError');
+      },
+    });
+    const { result } = renderHook(() => useSearchGameData(true));
+    await waitFor(() => expect(result.current).toEqual(published.data));
   });
 
   it('uses fresh data even when browser storage is unavailable', async () => {
@@ -248,6 +287,7 @@ describe('offline search data', () => {
     });
     expect(fetch).not.toHaveBeenCalled();
     rerender({ enabled: true });
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
     const signal = jest.mocked(fetch).mock.calls[0]?.[1]?.signal;
     rerender({ enabled: false });
     expect(signal?.aborted).toBe(true);

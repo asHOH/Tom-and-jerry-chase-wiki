@@ -14,6 +14,7 @@ type SearchSnapshot = Pick<PublishedGameDataSnapshot, 'revision' | 'data'>;
 const SNAPSHOT_URL = '/api/game-data-actions/edit-baseline/';
 // Only the public GET snapshot belongs here; keep it separate from expiring API caches.
 const CACHE_NAME = 'published-search-v1';
+const RESTORE_BUDGET_MS = 150;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -54,8 +55,8 @@ export function useSearchGameData(enabled: boolean): PublishedGameDataByType {
     };
 
     const restore = async () => {
-      if (retained.current || typeof caches === 'undefined') return;
       try {
+        if (typeof caches === 'undefined') return;
         const cache = await caches.open(CACHE_NAME);
         const response = await cache.match(SNAPSHOT_URL);
         const cached: unknown = response ? await response.json() : null;
@@ -98,12 +99,25 @@ export function useSearchGameData(enabled: boolean): PublishedGameDataByType {
       }
     };
 
-    void restore();
-    void refresh();
-    window.addEventListener('online', refresh);
+    // Only send a validator once its snapshot is usable. Slow storage must not block refresh.
+    let waitingForCache = !retained.current;
+    const startRefresh = () => {
+      if (controller.signal.aborted || !waitingForCache) return;
+      waitingForCache = false;
+      window.clearTimeout(timer);
+      void refresh();
+    };
+    const timer = waitingForCache ? window.setTimeout(startRefresh, RESTORE_BUDGET_MS) : undefined;
+    if (waitingForCache) void restore().then(startRefresh);
+    else void refresh();
+    const onOnline = () => {
+      if (!waitingForCache) void refresh();
+    };
+    window.addEventListener('online', onOnline);
     return () => {
       controller.abort();
-      window.removeEventListener('online', refresh);
+      window.clearTimeout(timer);
+      window.removeEventListener('online', onOnline);
     };
   }, [enabled]);
 
