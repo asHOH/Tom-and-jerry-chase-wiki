@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState, type CSSProperties } from 'react';
+import { memo, useCallback, useMemo, useState, type CSSProperties } from 'react';
 
 import { cn } from '@/lib/design';
 import type { CategoryHint } from '@/lib/types';
@@ -172,14 +172,15 @@ const CellMarker = ({ cell, dotStyle }: { cell: RelationMatrixCell; dotStyle: CS
   );
 };
 
-const MatrixCell = ({
+const MatrixCell = memo(function MatrixCell({
   row,
   column,
   viewModel,
   sizing,
   isEditMode,
   onCellSelect,
-  highlightedCell,
+  isRowHighlighted,
+  isColumnHighlighted,
   onCellClick,
 }: {
   row: RelationMatrixEntity;
@@ -188,9 +189,10 @@ const MatrixCell = ({
   sizing: RelationMatrixSizing;
   isEditMode: boolean;
   onCellSelect: ((selection: RelationMatrixCellSelection) => void) | undefined;
-  highlightedCell: { rowKey: string; columnKey: string } | null;
+  isRowHighlighted: boolean;
+  isColumnHighlighted: boolean;
   onCellClick: (rowKey: string, columnKey: string) => void;
-}) => {
+}) {
   const cell = getRelationMatrixCell(viewModel, row.key, column.key);
   const legalKinds = getLegalRelationKinds(row, column, viewModel.columnCategory);
   const isEditableCell = isEditMode && legalKinds.length > 0;
@@ -211,8 +213,23 @@ const MatrixCell = ({
     }));
   }, [column.id, column.type, legalKinds, row.id]);
   const pendingSummary = usePendingFieldAwareness(pendingDescriptors);
-  const isRowHighlighted = highlightedCell !== null && highlightedCell.rowKey === row.key;
-  const isColumnHighlighted = highlightedCell !== null && highlightedCell.columnKey === column.key;
+  const trigger =
+    !isEditableCell && (cell || !isEditMode) ? (
+      <Button
+        variant='unstyled'
+        aria-label={cell?.tooltipContent ?? `${row.label} 与 ${column.label}：暂无关系记录`}
+        aria-pressed={isRowHighlighted && isColumnHighlighted}
+        disabled={isEditMode}
+        className={cn(
+          'focus-visible:ring-focus flex cursor-pointer items-center justify-center border-0 p-0 transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset',
+          cell && !cell.isMinor && RELATION_COLOR_CLASSES[cell.displayKind]
+        )}
+        style={sizing.cell}
+        onClick={() => onCellClick(row.key, column.key)}
+      >
+        {cell ? <CellMarker cell={cell} dotStyle={sizing.minorDot} /> : null}
+      </Button>
+    ) : null;
 
   return (
     <td
@@ -245,33 +262,21 @@ const MatrixCell = ({
           {cell ? <CellMarker cell={cell} dotStyle={sizing.minorDot} /> : null}
           <PendingActionWarningIndicator summary={pendingSummary} />
         </Button>
-      ) : cell || !isEditMode ? (
+      ) : cell ? (
         <Tooltip
           asChild
           clickToToggle
-          disabled={!cell}
-          content={cell?.tooltipContent}
+          content={cell.tooltipContent}
           contentClassName='pointer-coarse:pointer-events-none'
         >
-          <Button
-            variant='unstyled'
-            aria-label={cell?.tooltipContent ?? `${row.label} 与 ${column.label}：暂无关系记录`}
-            aria-pressed={isRowHighlighted && isColumnHighlighted}
-            disabled={isEditMode}
-            className={cn(
-              'focus-visible:ring-focus flex cursor-pointer items-center justify-center border-0 p-0 transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset',
-              cell && !cell.isMinor && RELATION_COLOR_CLASSES[cell.displayKind]
-            )}
-            style={sizing.cell}
-            onClick={() => onCellClick(row.key, column.key)}
-          >
-            {cell ? <CellMarker cell={cell} dotStyle={sizing.minorDot} /> : null}
-          </Button>
+          {trigger}
         </Tooltip>
-      ) : null}
+      ) : (
+        trigger
+      )}
     </td>
   );
-};
+});
 
 const ColumnHeader = ({
   column,
@@ -387,7 +392,7 @@ export default function CharacterRelationsMatrix({
   isEditMode = false,
   onCellSelect,
 }: CharacterRelationsMatrixProps) {
-  const sizing = createRelationMatrixSizing(cellSize);
+  const sizing = useMemo(() => createRelationMatrixSizing(cellSize), [cellSize]);
   const [highlightedCell, setHighlightedCell] = useState<{
     rowKey: string;
     columnKey: string;
@@ -441,7 +446,8 @@ export default function CharacterRelationsMatrix({
                   sizing={sizing}
                   isEditMode={isEditMode}
                   onCellSelect={onCellSelect}
-                  highlightedCell={highlightedCell}
+                  isRowHighlighted={highlightedCell?.rowKey === row.key}
+                  isColumnHighlighted={highlightedCell?.columnKey === column.key}
                   onCellClick={handleCellClick}
                 />
               ))}

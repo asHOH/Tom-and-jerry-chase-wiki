@@ -291,6 +291,42 @@ describe('CharacterRelationsMatrix', () => {
   });
 
   describe('cell click highlighting', () => {
+    it('only reads affected cells on an empty-cell click and still responds to resizing', () => {
+      const model = buildFocusedMatrix('cat');
+      const lookup = jest.spyOn(model.cells, 'get');
+      const { rerender } = render(<CharacterRelationsMatrix viewModel={model} />);
+      const empty = screen.getAllByRole('button', { name: /暂无关系记录/ })[0]!;
+      lookup.mockClear();
+      fireEvent.click(empty);
+      expect(empty).toHaveAttribute('aria-pressed', 'true');
+      expect(lookup.mock.calls.length).toBeLessThanOrEqual(
+        model.rows.length + model.columns.length - 1
+      );
+      rerender(<CharacterRelationsMatrix viewModel={model} cellSize={36} />);
+      expect(empty).toHaveStyle('width: 36px');
+    });
+
+    it('does not subscribe to tooltip media changes for empty cells', () => {
+      const previous = window.matchMedia;
+      const subscribe = jest.fn();
+      window.matchMedia = jest.fn().mockReturnValue({
+        matches: false,
+        addEventListener: subscribe,
+        removeEventListener: jest.fn(),
+      });
+      try {
+        const model = buildFocusedMatrix('cat');
+        const { rerender } = render(
+          <CharacterRelationsMatrix viewModel={{ ...model, cells: new Map() }} />
+        );
+        expect(subscribe).not.toHaveBeenCalled();
+        rerender(<CharacterRelationsMatrix viewModel={model} />);
+        expect(subscribe).toHaveBeenCalled();
+      } finally {
+        window.matchMedia = previous;
+      }
+    });
+
     it('should highlight the row and column when clicking a cell', () => {
       const viewModel = buildFocusedMatrix('cat');
 
