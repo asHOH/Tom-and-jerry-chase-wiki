@@ -131,11 +131,15 @@ export const getUserBlockSummary = async (
     isAutoblock: boolean;
     blockId: string;
   }> = [];
-  for (const action of BLOCK_ACTIONS) {
-    const block = await getActiveBlock({ request, userId, action, createAutoblock: false });
+  const blocks = await Promise.all(
+    BLOCK_ACTIONS.map((action) =>
+      getActiveBlock({ request, userId, action, createAutoblock: false })
+    )
+  );
+  for (const block of blocks) {
     if (!block) continue;
     summary.push({
-      action,
+      action: block.action,
       reason: block.reason,
       expiresAt: block.expiresAt,
       isAutoblock: block.isAutoblock,

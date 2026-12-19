@@ -32,11 +32,12 @@ export async function GET(request: Request) {
   }
 
   const groupIds = memberships?.map(({ group_id }) => group_id) ?? [];
-  const { data: groups } = groupIds.length
-    ? await supabase.from('user_groups').select('id, name').in('id', groupIds)
-    : { data: [] };
-
-  const blockSummary = await getUserBlockSummary(userId, request);
+  const [{ data: groups }, blockSummary] = await Promise.all([
+    groupIds.length
+      ? supabase.from('user_groups').select('id, name').in('id', groupIds)
+      : { data: [] },
+    getUserBlockSummary(userId, request),
+  ]);
   return NextResponse.json({
     nickname: data?.nickname ?? null,
     grants,
