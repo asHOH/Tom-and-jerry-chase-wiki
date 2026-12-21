@@ -4,7 +4,7 @@ Both game-action-patching and game-action-compaction must read this reference be
 
 ## Scope
 
-- Use feature-local canonical data. Character fields and pair overrides live in `src/features/characters/data/*Characters.ts`; other relations follow the mapping below. `src/data/characterRelations.ts` is a facade. Defer ambiguous physical targets.
+- Use feature-local canonical data. Character fields and pair deletion markers live in `src/features/characters/data/*Characters.ts`. For concrete relations follow the mapping below. `src/data/characterRelations.ts` is a facade. Defer ambiguous physical targets.
 - Interpret date ranges as inclusive Beijing calendar days. In `Asia/Shanghai`, query from the start day at 00:00 through the day after the end at 00:00 (exclusive); e.g. `2026-07-06~07-08` becomes `[2026-07-05T16:00:00Z, 2026-07-08T16:00:00Z)`. Apply the same next-day-exclusive rule to one day. Resolve omitted years from user/current-date context.
 
 A clear target is one canonical file/record with a matching old projection or an accepted already-represented result: a unique `ItemId.description`, a nested skill index whose skill/level and old value match, or one relation target/kind with the required `factionId`. Never rewrite complete aggregated published records merely because replay can construct them.
@@ -45,9 +45,15 @@ Inspection exports are neither atomic snapshots nor deployment proofs. They omit
 
 ## Relation Mapping
 
-Character pairs use `characters.<owner>.characterRelationOverrides.<other>` in the character data files. Use `getCharacterRelationPairLocation` and inverse-kind helpers from `src/features/characters/utils/characterRelationPairs.ts`; the lexically smaller ID owns the record. Description, tags, and strength are shared; the inverse kind is derived. `null` suppresses the pair, including suggestions. Preserve tombstones and legacy reads/history. Overrides supersede legacy traits; editing only a masked legacy record will not change the published pair.
+The action path `characters.<owner>.characterRelationOverrides.<other>` identifies the lexically smaller owner and the other endpoint. It is not a physical file path. The inspector's `pairTarget` hints at the destination of an individual write. Resolve the whole chain and compare its original values against the built source before choosing the final record.
 
-Legacy `counters`, `counteredBy`, `counterEachOther`, and `collaborators` actions still require semantic projection and whole-chain verification. Check existing overrides before choosing their physical source; `characterCounters.ts` and `characterCollaborators.ts` remain legacy inputs, not universal write targets.
+1. Find both endpoints in either orientation across `src/data/characterRelationData/characterCounters.ts` and `characterCollaborators.ts`. Use `getCharacterRelationPairLocation` and `getInverseCharacterRelationKind` from `src/features/characters/utils/characterRelationPairs.ts`. Preserve an existing trait's position and subject when possible. Invert the owner's kind if the subject is the other character. For a new pair use the owner as subject.
+2. Store one trait for the final concrete pair. Use `characterCounters.ts` for `counters`, `counteredBy` and `counterEachOther`, and `characterCollaborators.ts` for `collaborators`. Put `explicitPair: true` and `description` at the top level. Put `kind`, character endpoints, `tags` and `isMinor` inside `relation`. Replace the superseded trait and remove any old character-file copy or null marker. Never mark unrelated legacy rows.
+   - Write single-name tags in their original order. Preserve absent versus empty tags. For a stored `{ counters: '高伤', counteredBy: '怕高伤' }` use `'高伤'` and set `explicitPair: { legacyPairedTags: ['高伤'] }` on the trait. List only names stored as paired objects in the final value. Return to `true` when all are strings. Defer labels that do not round-trip exactly.
+3. For `pairTarget: "tombstone"` remove the superseded shared edge and store `null` at the owner's character-file path. This suppresses both directions and inferred suggestions. A property deletion (`delete` or `set` without `newValue`) or ancestor replacement can instead reveal the current shared trait. Check pending and retained actions for such resets on either endpoint before folding. Defer the affected group if a reset would change its result. For `review`, incomplete values or conflicting sources, resolve against full evidence or defer the group. Never invent a missing description.
+4. The builder recreates exact editor values from marked traits. Verify the original action paths without rewriting history or relaxing reverse verification. Compare both characters' ordered explicit, rendered and editable relations against pre-patch replay, including inferred tags and later edits. Compaction parity sorts relations and cannot prove display order. Check for duplicate and contradictory edges even when rendered results look correct.
+
+Legacy whole-list and indexed actions still require semantic projection and whole-chain verification. Do not promote unrelated entries, inferred suggestions or legacy traits into explicit pairs. An unmarked trait does not create a stored pair value.
 
 Other relations use `src/data/characterRelationData/`: `knowledgeCards.ts`, `specialSkills.ts`, `maps.ts`, or `modes.ts`. Preserve subject, target, kind, and card/skill `factionId`.
 
@@ -90,7 +96,7 @@ Assign every group exactly one disposition before editing. For each deferred row
 When presenting concrete actions for a user decision, state each row's current database `status` and public visibility (`is_public`) alongside its ID, date, contributor, and relevant change. Use a fresh exact-ID query and give the check time; if unavailable, label the last-known state and its timestamp explicitly. Keep database status separate from local dispositions such as Verified or Deferred. For an option that changes status, state the proposed transition separately from the current status; do not make the user infer status from words such as "published" or "superseded".
 
 - **Ready**: every write-set location is explainable under the `S/O/N` rules above; every physical target is unambiguous; required old/new or parent-array chains are valid; and no safety gate raises a content concern.
-- **Represented**: the final effect is already present exactly or through an accepted semantic relation equivalent. Plan no source rewrite, but retain every covered row for verification.
+- **Represented**: the final effect is already present exactly. A shared pair action requires the complete built owner-path value, including null or absence. Only legacy list actions may use semantic relation equivalence. Plan no source rewrite, but retain every covered row for verification.
 - **Review required**: the source matches neither old nor new but bounded overlapping history may explain it; relation orientation or material-field intent requires judgment; repeated submissions conflict; or the action introduces a semantic contradiction with a paired field.
 - **Blocked**: malformed or unsupported data, unexplained broken chains, shifted or unstable array identities, missing/duplicate source identities, ambiguous factions, likely placeholder children, or any state that cannot be reconstructed without guessing.
 
@@ -100,7 +106,7 @@ Do not turn `Review required` into `Ready` by replaying over unexplained source.
 
 - **Static/object**: Compare the affected canonical field/subtree exactly after transforms.
 - **Array**: Verify the literal index and old item, then final length, order, identity (`id`/`name`), and changed fields.
-- **Relation**: Verify semantic subject/target/kind/`factionId` and material fields, accepting inverse/symmetric equivalents.
+- **Relation**: Verify semantic subject/target/kind/`factionId` and material fields. An inverse or symmetric trait may represent a shared pair only if it reconstructs the exact submitted owner-path value.
 - Verify every flattened parent/child action against the final source and check for duplicates, contradictions, or unintended reordering.
 
 Run `npm run verify:game-data-actions -- --ids=<complete-group-row-ids>` for every applied or represented group. Pass every row in a parent/child or old/new chain together so reverse verification can reconstruct intermediate states. The verifier accepts groups larger than 25 rows: it fetches at most 25 IDs per request, checks that every requested row was returned, then sorts and verifies the entire group once. The inspector's exact-ID limit does not limit verification groups. Defer failed dependency groups intact and reverify the independent remainder. Never split a group to pass verification; report a tooling blocker if the complete group is unsupported.
@@ -110,6 +116,6 @@ Run `npm run verify:game-data-actions -- --ids=<complete-group-row-ids>` for eve
 - Check newValue placement and schema shape.
 - Report existing semantic differences (including summary/detail mismatches), but do not defer solely because of them. Defer contradictions introduced by the action until user-approved reconciliation; do not mark those actions verified or remotely sync them before resolution.
 - Verify message intent (e.g. relation added and old deleted).
-- Relations: run targeted Prettier, grep/read checks, and `npm run report:character-relations` (the report does not check formatting).
+- Relations: run targeted Prettier, grep/read checks, and `npm run report:character-relations` (the report does not check formatting). For character pairs also run `npm test -- --runInBand --runTestsByPath src/lib/gameData/characterPairBaseline.test.ts`.
 - Static character data: run targeted Prettier, projection checks, `npm run lint`, and `npm run type-check`. Add relevant tests for logic/components; full tests for broad changes or on request.
 - Reuse passing local checks while their source/cohort is unchanged; rerun affected checks after changes or failures. Refresh remote state at cutover; verify deployment and its data snapshot in post-check.

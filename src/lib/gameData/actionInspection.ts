@@ -5,6 +5,11 @@ import {
   parseCharacterRelationActionPath,
 } from '@/lib/edit/characterRelationActions';
 import type { Action, ActionHistoryEntry } from '@/lib/edit/diffUtils';
+import {
+  CHARACTER_PAIR_RELATION_KINDS,
+  CHARACTER_RELATION_PAIR_FIELD,
+  parseCharacterRelationPairPath,
+} from '@/features/characters/utils/characterRelationPairs';
 
 import { areActionsOrderDependent, groupActionEntriesByDependency } from './actionDependencies';
 import { projectLegacyAction, type ActionPatchTargetRegistry } from './actionPatchVerification';
@@ -52,6 +57,7 @@ type ActionInspectionItem = {
   largePayload: boolean;
   sourceExists: boolean;
   sourceMatch: 'old' | 'new' | 'both' | 'neither' | 'unavailable' | 'unsupported';
+  pairTarget?: 'characterCounters.ts' | 'characterCollaborators.ts' | 'tombstone' | 'review';
   pathIssue?: 'unsupported_relation_wrapper';
   message: string | null;
   values?: {
@@ -424,12 +430,23 @@ type RelationFootprint = {
   target: string | null;
 };
 
-const characterEdgeKinds = [
-  'counters',
-  'counteredBy',
-  'counterEachOther',
-  'collaborators',
-] as const;
+// A placement hint only. Source matching still reads the complete editor value, including absence.
+function pairTarget(action: Action) {
+  const pair = parseCharacterRelationPairPath(action.path);
+  if (!pair || pair.rest.length || pair.ownerId >= pair.otherId || action.op === 'delete') {
+    return 'review';
+  }
+  const value = action.newValue;
+  if (value === null) return 'tombstone';
+  if (
+    !isRecord(value) ||
+    !CHARACTER_PAIR_RELATION_KINDS.some((kind) => kind === value.kind) ||
+    typeof value.description !== 'string' ||
+    typeof value.isMinor !== 'boolean'
+  )
+    return 'review';
+  return value.kind === 'collaborators' ? 'characterCollaborators.ts' : 'characterCounters.ts';
+}
 
 function relationFootprints(action: Action): RelationFootprint[] {
   const parsed = parseActionPath(action.path);
@@ -437,7 +454,7 @@ function relationFootprints(action: Action): RelationFootprint[] {
   const relation = parseCharacterRelationActionPath(parsed.value.segments.join('.'));
   // A whole-character write can change any of its relationship collections.
   if (parsed.value.segments.length === 1) {
-    return characterEdgeKinds.flatMap((kind) =>
+    return CHARACTER_PAIR_RELATION_KINDS.flatMap((kind) =>
       relationFootprints({
         ...action,
         path: `${parsed.value.rootKey}.${kind}`,
@@ -446,7 +463,8 @@ function relationFootprints(action: Action): RelationFootprint[] {
       })
     );
   }
-  if (!relation || !characterEdgeKinds.some((kind) => kind === relation.relationKind)) return [];
+  if (!relation || !CHARACTER_PAIR_RELATION_KINDS.some((kind) => kind === relation.relationKind))
+    return [];
   const { characterId, relationKind, rest } = relation;
   const endpoints = (value: unknown): (string | null)[] => {
     if (rest.length === 0 && Array.isArray(value)) {
@@ -574,6 +592,9 @@ function createInspectionItems(
         largePayload,
         sourceExists: source?.exists ?? false,
         sourceMatch: unsupportedRelationWrapper ? 'unsupported' : sourceMatch(source, action),
+        ...(row.entity_type === 'characters' && field === CHARACTER_RELATION_PAIR_FIELD
+          ? { pairTarget: pairTarget(action) }
+          : {}),
         ...(unsupportedRelationWrapper
           ? { pathIssue: 'unsupported_relation_wrapper' as const }
           : {}),

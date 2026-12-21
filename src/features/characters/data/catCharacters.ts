@@ -1216,21 +1216,6 @@ const catCharacterDefinitions = {
         description: '弥补缺霸体的短板。',
       },
     ],
-    characterRelationOverrides: {
-      莱恩: {
-        kind: 'counteredBy',
-        tags: ['机制'],
-        isMinor: false,
-        description: '莱恩武器画的阻挡物能阻挡牛仔汤姆的斗牛。',
-      },
-      魔术师: {
-        kind: 'counteredBy',
-        tags: ['干扰', '无视'],
-        isMinor: false,
-        description:
-          '魔术师的主动技能获取的红牌可对牛汤造成干扰，在红牌命中后牛汤将无法使用技能，且正在释放前摇中的技能释放将会中断。兔子大表哥能挡住仙人掌弹弓，该技能Lv.3的免疫受伤效果还能克制牛汤的Lv.3被动。但三级弹弓可以贴脸击倒兔子大表哥同时触发二级被动减CD。',
-      },
-    },
   },
 
   /* ----------------------------------- 图多盖洛 ----------------------------------- */
@@ -1540,26 +1525,6 @@ const catCharacterDefinitions = {
     ],
 
     aliases: ['母猫', '图多', '土豆', '土豆盖肉'],
-
-    characterRelationOverrides: {
-      泰菲: {
-        kind: 'counters',
-        isMinor: false,
-        description:
-          '泰菲可以用圆滚滚抵挡图多的吻和指甲油外刀，但图多伤害较高，技能冷却快，后期攻击手段多，三级吻可以禁用技能，让泰菲疲于应对；图多的三级指甲油赋予长时间霸体，克制泰菲的火箭炮和感应雷打控制；图多的三级香水可以禁用技能，图多在三级香水中伤害十分高，爪刀冷却快，克制泰菲被动推奶酪',
-        tags: [
-          {
-            counters: '机制',
-            counteredBy: '怕机制',
-          },
-          '免控',
-          {
-            counters: '高伤',
-            counteredBy: '怕高伤',
-          },
-        ],
-      },
-    },
   },
   /* ----------------------------------- 侍卫汤姆 ----------------------------------- */
   侍卫汤姆: {
@@ -2070,22 +2035,6 @@ const catCharacterDefinitions = {
         ],
       },
     ],
-
-    characterRelationOverrides: {
-      莱恩: {
-        kind: 'counterEachOther',
-        isMinor: false,
-        description:
-          '图茨喵喵叫为范围伤害，不怕图形改变地形，且莱恩Hp较低，无无敌免死技能，容易被秒杀；喵喵叫减跳跃高度，莱恩无法利用方块二段跳拉开竖直距离。图茨机动性弱，莱恩可以在前期拉开避免正面接触；图茨无霸体无敌技能，上火箭能力较弱，容易被莱恩干扰导致绑不上火箭',
-      },
-      牛仔杰瑞: {
-        kind: 'counteredBy',
-        tags: ['干扰'],
-        isMinor: true,
-        description:
-          '图茨怕干扰，不好处理火箭仙人掌，喵喵叫也会被仙人掌打断，一被减少控制时间可能导致使用{我生气了！}时无法连上控制，且二武器很恶心。',
-      },
-    },
   },
 
   /* ----------------------------------- 米特 ----------------------------------- */
@@ -2747,15 +2696,6 @@ const catCharacterDefinitions = {
     ],
 
     counterTags: ['怕拉扯'],
-    characterRelationOverrides: {
-      国王杰瑞: {
-        kind: 'counters',
-        tags: ['控制'],
-        isMinor: false,
-        description:
-          '剑客汤姆的二武器可以直接卷走有护盾状态的国王杰瑞，使国王杰瑞救援能力大幅降低。',
-      },
-    },
   },
 
   /* ----------------------------------- 库博 ----------------------------------- */
@@ -3988,16 +3928,6 @@ const catCharacterDefinitions = {
     ],
 
     aliases: ['恶汤', '红薯'],
-
-    characterRelationOverrides: {
-      朵朵: {
-        kind: 'counteredBy',
-        tags: ['高伤', '无视'],
-        isMinor: false,
-        description:
-          '恶魔汤姆血量较低，且打碟是弱霸体，可被击倒；朵朵充能状态下伤害极高，恶汤很可能无法通过打碟的霸体强绑上火箭，而是直接被充能状态下朵朵的道具秒杀。',
-      },
-    },
   },
   /* ----------------------------------- 兔八哥 ----------------------------------- */
   兔八哥: {
@@ -4185,46 +4115,8 @@ const catCharacterDefinitions = {
     aliases: ['兔子', '兔bug'],
 
     characterRelationOverrides: {
-      泰菲: {
-        kind: 'counters',
-        tags: [
-          {
-            counters: '无视',
-            counteredBy: '怕无视',
-          },
-          {
-            counters: '高伤',
-            counteredBy: '怕高伤',
-          },
-        ],
-        isMinor: true,
-        description:
-          '兔八哥的{胡萝卜飞镖}在敌方被宣战时伤害持续，容易压制血量少的泰菲；Lv.2{我，兔八哥}可以闪避泰菲的{火箭弹}；{巨型胡萝卜}能够能有效克制泰菲利用Lv.2{茁壮成长}推奶酪，兔八哥的{狡兔三窟}可以躲避泰菲的{地雷}锁定',
-      },
       巴特: null,
       恶魔杰瑞: null,
-      魔术师: {
-        kind: 'counteredBy',
-        tags: ['机制', '干扰'],
-        isMinor: false,
-        description:
-          '兔子大表哥的体型较大可以挡住胡萝卜飞镖并且也能被宣战，挡住大部分火力。另外红牌的沉默效果使兔八哥的防守和进攻能力都大打折扣。但需注意，在道具缺乏的情况下，兔八哥的二被能躲掉卡牌。',
-      },
-      天使杰瑞: {
-        kind: 'counteredBy',
-        isMinor: false,
-        description: '可以防止前期减少人数',
-      },
-      鲍姆: {
-        kind: 'counteredBy',
-        isMinor: false,
-        description: '救援强，而爆炸眩晕兔子不会被宣战',
-      },
-      音乐家杰瑞: {
-        kind: 'counteredBy',
-        isMinor: false,
-        description: '超强拆火箭、拦截和救援能力。',
-      },
     },
     counterTags: ['怕拉扯'],
   },
@@ -4635,22 +4527,6 @@ const catCharacterDefinitions = {
         ],
       },
     ],
-
-    characterRelationOverrides: {
-      巴特: {
-        kind: 'counteredBy',
-        tags: ['拉扯', '自保'],
-        isMinor: false,
-        description:
-          '巴特的自保能力较强。飞行时无法通过前刺回马枪击倒如玉，跳跃劈枪伤害不足，花枪反击又难以命中；同时，如玉的特殊爪刀机制使其无法打破巴特的蛛丝茧。<无内容>',
-      },
-      音乐家杰瑞: {
-        kind: 'counterEachOther',
-        isMinor: false,
-        description:
-          '音乐家杰瑞可以通过位移/冰冻保鲜来骗如玉花枪反击从而打断技能，但音乐家杰瑞狂想状态和残血携带绝地反击知识卡下拥有较高伤害，容易触发如玉坚毅。同时音乐家的位移是连续控制，会触发如玉2级被动造成反击。',
-      },
-    },
   },
 
   /* ----------------------------------- 侦探汤姆 ----------------------------------- */

@@ -1,4 +1,9 @@
-import type { CharacterPairRelationKind, TraitRelationKind } from '@/data/types';
+import type {
+  CharacterDefinition,
+  CharacterPairRelationKind,
+  CharacterRelationTrait,
+  TraitRelationKind,
+} from '@/data/types';
 
 export const CHARACTER_RELATION_PAIR_FIELD = 'characterRelationOverrides';
 
@@ -36,6 +41,46 @@ export function getCharacterRelationPairLocation(sourceId: string, targetId: str
     otherId: otherId!,
     path: `${ownerId}.${CHARACTER_RELATION_PAIR_FIELD}.${otherId}`,
   };
+}
+
+/** Preserve the exact action/draft path after its only authored copy moves to a shared trait. */
+export function applyExplicitCharacterPairs(
+  characters: Record<string, Pick<CharacterDefinition, 'characterRelationOverrides'>>,
+  traits: readonly CharacterRelationTrait[]
+) {
+  for (const { explicitPair, description, relation } of traits) {
+    if (!explicitPair) continue;
+    const { subject, target, kind, tags, isMinor } = relation;
+    const legacyTags = explicitPair === true ? [] : explicitPair.legacyPairedTags;
+    const { ownerId, otherId, path } = getCharacterRelationPairLocation(subject.name, target.name);
+    if (
+      !isCharacterPairRelationKind(kind) ||
+      subject.type !== 'character' ||
+      target.type !== 'character' ||
+      ownerId === otherId ||
+      !Object.hasOwn(characters, ownerId) ||
+      !Object.hasOwn(characters, otherId) ||
+      relation.description !== undefined ||
+      legacyTags.some((tag) => !tags?.includes(tag))
+    ) {
+      throw new Error(`Invalid explicit character pair: ${path}`);
+    }
+
+    const pairs = (characters[ownerId]!.characterRelationOverrides ??= {});
+    if (Object.hasOwn(pairs, otherId)) throw new Error(`Duplicate character pair: ${path}`);
+    pairs[otherId] = {
+      kind: ownerId === subject.name ? kind : getInverseCharacterRelationKind(kind),
+      description,
+      isMinor: isMinor ?? false,
+      ...(tags && {
+        tags: tags.map((tag) =>
+          typeof tag === 'string' && legacyTags.includes(tag)
+            ? { counters: tag, counteredBy: `怕${tag}` }
+            : tag
+        ),
+      }),
+    };
+  }
 }
 
 export function parseCharacterRelationPairPath(path: string) {

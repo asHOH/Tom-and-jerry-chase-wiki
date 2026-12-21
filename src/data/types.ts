@@ -703,6 +703,9 @@ export type VariantEdge = {
 };
 
 export type CharacterRelationTrait = {
+  // Also expose this trait at the shared editor path, with precedence over inferred tags.
+  // Older drafts can expect paired labels for only some of the single-name tags.
+  explicitPair?: true | { legacyPairedTags: string[] };
   description: string;
   relation: TraitRelation;
 };

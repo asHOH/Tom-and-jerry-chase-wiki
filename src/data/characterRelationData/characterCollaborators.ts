@@ -695,4 +695,14 @@ export const characterRelationCharacterCollaboratorTraits: CharacterRelationTrai
       isMinor: false,
     },
   },
+  {
+    explicitPair: true,
+    description: '2武器可使巴特快速位移或救人',
+    relation: {
+      kind: 'collaborators',
+      subject: { name: '巴特', type: 'character' },
+      target: { name: '雪梨', type: 'character' },
+      isMinor: true,
+    },
+  },
 ];

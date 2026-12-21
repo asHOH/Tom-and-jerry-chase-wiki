@@ -1390,22 +1390,6 @@ const mouseCharacterDefinitions = {
       },
     ],
     aliases: ['剑杰', '剑客杰猫'],
-    characterRelationOverrides: {
-      汤姆: {
-        kind: 'counteredBy',
-        tags: ['无视'],
-        isMinor: false,
-        description:
-          '汤姆无敌挡伤害和干扰，二级锅解决124血量快，且剑杰推速和救援能力差。但连控可能打断节奏。',
-      },
-      剑客汤姆: {
-        kind: 'counters',
-        tags: ['免控', '控制'],
-        isMinor: false,
-        description:
-          '高熟练度的剑客杰瑞会使用二级剑舞华尔兹的霸体来规避剑客汤姆的击晕或连剑气造成的眩晕从而难以衔接骑士连斩与二段挑飞，二级剑舞华尔兹给予的加速也让剑客汤姆难以追上，并且自身缺乏霸体手段。',
-      },
-    },
   },
 
   /* ----------------------------------- 泰菲 ----------------------------------- */
@@ -1764,15 +1748,6 @@ const mouseCharacterDefinitions = {
     ],
 
     aliases: [],
-
-    characterRelationOverrides: {
-      米特: {
-        kind: 'counterEachOther',
-        isMinor: true,
-        description:
-          '泰菲可以用{圆滚滚}解控配合{应急治疗}或{冰冻保鲜}，避免米特利用{胡椒粉}刷尸；米特的攻击手段少，很难卡圆滚滚真空期将泰菲击倒。米特的{野性迸发}积累到一定层数时爪刀伤害高，容易压制Hp低的泰菲；泰菲的{火箭炮}和Lv.2{感应雷}可以击落米特的{胡椒粉罐头}，会协助米特刷尸。',
-      },
-    },
   },
   /* ----------------------------------- 剑客泰菲 ----------------------------------- */
   剑客泰菲: {
@@ -2027,15 +2002,6 @@ const mouseCharacterDefinitions = {
         description: '和长枪形成连控。',
       },
     ],
-    characterRelationOverrides: {
-      牛仔汤姆: {
-        kind: 'counters',
-        tags: ['稳救', '破局'],
-        isMinor: false,
-        description:
-          '牛仔汤姆害怕剑客泰菲的稳救、强推与墙缝期的破局能力。但后期三级头盔会被牛击退并需要注意暴力灌伤消耗头盔时间。',
-      },
-    },
   },
   /* ----------------------------------- 牛仔杰瑞 ----------------------------------- */
   牛仔杰瑞: {
@@ -7684,19 +7650,6 @@ const mouseCharacterDefinitions = {
       },
     ],
 
-    characterRelationOverrides: {
-      雪梨: {
-        kind: 'collaborators',
-        isMinor: true,
-        description: '2武器可使巴特快速位移或救人',
-      },
-
-      莱特宁: {
-        kind: 'counteredBy',
-        isMinor: false,
-        description: '莱特宁的强机动性克制巴特的立体机动。',
-      },
-    },
     EnglishName: 'Butter',
   },
 } as const satisfies Readonly<Record<string, CharacterDefinition>>;
