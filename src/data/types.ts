@@ -480,10 +480,7 @@ export type SingleItemOrGroup = SingleItem | { name: string; type: 'itemGroup' }
 type TraitGroupItem = SingleItemOrGroup | SingleItemOrGroup[];
 export type TraitGroup = TraitGroupItem[];
 export type TraitRelationKind =
-  | 'counters'
-  | 'counteredBy'
-  | 'counterEachOther'
-  | 'collaborators'
+  | CharacterPairRelationKind
   | 'countersKnowledgeCards'
   | 'counteredByKnowledgeCards'
   | 'countersSpecialSkills'
@@ -702,7 +699,15 @@ export type VariantEdge = {
   variant: SingleItem; // 变种
 };
 
-export type CharacterRelationTrait = {
-  description: string;
-  relation: TraitRelation;
-};
+export type CharacterRelationTrait =
+  | { description: string; relation: TraitRelation; explicitPair?: never }
+  | {
+      description: string;
+      relation: TraitRelation & {
+        kind: CharacterPairRelationKind;
+        subject: { type: 'character' };
+        target: { type: 'character' };
+      };
+      // Rebuild the shared editor value, including any paired labels expected by older drafts.
+      explicitPair: true | { legacyPairedTags: string[] };
+    };

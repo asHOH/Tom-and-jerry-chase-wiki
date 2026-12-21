@@ -44,6 +44,36 @@ describe('createBeijingDateRange', () => {
 });
 
 describe('createActionInspectionReport', () => {
+  it('routes complete pair writes without treating tombstones or missing values as traits', () => {
+    const path = 'A.characterRelationOverrides.B';
+    const pair = { kind: 'counteredBy', description: 'shared', isMinor: false };
+    const report = createActionInspectionReport({
+      rows: [
+        row('a', { op: 'set', path, newValue: pair }),
+        row('b', { op: 'set', path, newValue: { ...pair, kind: 'counterEachOther' } }),
+        row('c', { op: 'set', path, newValue: { ...pair, kind: 'collaborators' } }),
+        row('d', { op: 'set', path, newValue: null }),
+        row('e', { op: 'delete', path, oldValue: pair }),
+        row('f', { op: 'set', path: path + '.description', newValue: 'text' }),
+        row('g', { op: 'set', path: 'B.characterRelationOverrides.A', newValue: pair }),
+        row('h', { op: 'set', path, newValue: { kind: 'counters', isMinor: true } }),
+      ],
+      targets: targets({ A: { characterRelationOverrides: { B: pair } }, B: {} }),
+    });
+    expect(report.rows.map((item) => item.pairTarget)).toEqual([
+      'characterCounters.ts',
+      'characterCounters.ts',
+      'characterCollaborators.ts',
+      'tombstone',
+      'review',
+      'review',
+      'review',
+      'review',
+    ]);
+    expect(report.rows[0]?.sourceMatch).toBe('new');
+    expect(report.rows[3]?.sourceMatch).toBe('neither');
+  });
+
   it('flags unsupported relation wrappers before an absent old value can look usable', () => {
     const paths = [
       '米雪儿.relations',

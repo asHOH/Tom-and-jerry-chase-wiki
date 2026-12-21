@@ -66,6 +66,12 @@ cd /workspace/Tom-and-jerry-chase-wiki
 
 若批准的修正已通过新 action 发布，归档本身可以没有公开内容变化：此时允许 `publishedChanges` 为空而 `sourceChanges` 非空，用精确前后值还原历史源码证明；公开数据仍必须严格相等。两者同时为空无效，不得为满足格式而虚构公开差异。
 
+## 角色关系归档
+
+按[关系归档规则](../../.agents/skills/game-action-patching/references/action-correctness.md#relation-mapping)核对整条修改链。`pairTarget` 只提示单次写入的去向。删除属性可能恢复默认关系，不能当作显式写入 `null` 处理。
+
+归档前确认已通过[关系专项检查](../../.agents/skills/game-action-patching/references/action-correctness.md#safety-gates)。公开数据比对会先对关系排序，还需核对双方的实际显示顺序、标签推断和编辑结果。若归档会改变待审或保留改动的效果，暂缓整组。
+
 ## 工具命令（由 Codex 或操作者执行）
 
 先将下列命令中尖括号及其中的文字替换为本批次的实际值，核对目标主机和站点地址。部署前可先执行本地预检，无需 production origin。

@@ -1,9 +1,12 @@
 import { DeepReadonly } from '@/types/deep-readonly';
 import { FACTION_FULL_NAMES } from '@/constants/factions';
+import { characterRelationCharacterCollaboratorTraits } from '@/data/characterRelationData/characterCollaborators';
+import { characterRelationCharacterCounterTraits } from '@/data/characterRelationData/characterCounters';
 import historyDates from '@/data/generated/historyDates.json';
 import { Card, Character, Faction, FactionId } from '@/data/types';
 import { createCatCharactersWithImages } from '@/features/characters/data/catCharacters';
 import { createMouseCharactersWithImages } from '@/features/characters/data/mouseCharacters';
+import { applyExplicitCharacterPairs } from '@/features/characters/utils/characterRelationPairs';
 import { mergeCharacterRecommendations } from '@/features/characters/utils/recommendations';
 import catGeneralKnowledgeCardGroups from '@/features/knowledge-cards/data/catGeneralKnowledgeCardGroups';
 import { createCatCardsWithImages } from '@/features/knowledge-cards/data/catKnowledgeCards';
@@ -17,6 +20,8 @@ const rawCharacterData = {
   ...createCatCharactersWithImages(),
   ...createMouseCharactersWithImages(),
 };
+applyExplicitCharacterPairs(rawCharacterData, characterRelationCharacterCounterTraits);
+applyExplicitCharacterPairs(rawCharacterData, characterRelationCharacterCollaboratorTraits);
 
 const rawCardData = {
   ...createCatCardsWithImages(),

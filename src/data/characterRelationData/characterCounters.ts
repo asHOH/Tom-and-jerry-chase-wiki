@@ -448,10 +448,10 @@ export const characterRelationCharacterCounterTraits: CharacterRelationTrait[] =
     },
   },
   {
-    description:
-      '鲍姆爆炸可换下兔八哥手中的队友，且不会触发宣战，因此拦截和救援较强，但一旦被飞镖远程打中并宣战后就难以救援。',
+    explicitPair: true,
+    description: '救援强，而爆炸眩晕兔子不会被宣战',
     relation: {
-      kind: 'counterEachOther',
+      kind: 'counters',
       subject: { name: '鲍姆', type: 'character' },
       target: { name: '兔八哥', type: 'character' },
       isMinor: false,
@@ -576,7 +576,9 @@ export const characterRelationCharacterCounterTraits: CharacterRelationTrait[] =
     },
   },
   {
-    description: '牛仔汤姆害怕剑客泰菲的稳救、强推与墙缝期的破局能力。',
+    explicitPair: true,
+    description:
+      '牛仔汤姆害怕剑客泰菲的稳救、强推与墙缝期的破局能力。但后期三级头盔会被牛击退并需要注意暴力灌伤消耗头盔时间。',
     relation: {
       kind: 'counteredBy',
       subject: { name: '牛仔汤姆', type: 'character' },
@@ -863,8 +865,9 @@ export const characterRelationCharacterCounterTraits: CharacterRelationTrait[] =
     },
   },
   {
+    explicitPair: true,
     description:
-      '泰菲可以用{圆滚滚}解控配合{应急治疗}或{冰冻保鲜}，避免米特利用{胡椒粉}刷尸；米特的攻击手段少，很难卡圆滚滚真空期将泰菲击倒。米特的{野性迸发}积累到一定层数时爪刀伤害高，容易压制Hp低的泰菲；米特的Lv.2野性迸发在爪刀命中时可以短时间内取消泰菲Lv.2茁壮成长的回血buff，不利于泰菲强行推奶酪；泰菲的{火箭炮}和Lv.2{感应雷}可以击落米特的{胡椒粉罐头}，会协助米特刷尸。',
+      '泰菲可以用{圆滚滚}解控配合{应急治疗}或{冰冻保鲜}，避免米特利用{胡椒粉}刷尸；米特的攻击手段少，很难卡圆滚滚真空期将泰菲击倒。米特的{野性迸发}积累到一定层数时爪刀伤害高，容易压制Hp低的泰菲；泰菲的{火箭炮}和Lv.2{感应雷}可以击落米特的{胡椒粉罐头}，会协助米特刷尸。',
     relation: {
       kind: 'counterEachOther',
       subject: { name: '泰菲', type: 'character' },
@@ -1510,11 +1513,13 @@ export const characterRelationCharacterCounterTraits: CharacterRelationTrait[] =
     },
   },
   {
+    explicitPair: true,
     description: '莱恩武器画的阻挡物能阻挡牛仔汤姆的斗牛。',
     relation: {
       kind: 'counters',
       subject: { name: '莱恩', type: 'character' },
       target: { name: '牛仔汤姆', type: 'character' },
+      tags: ['机制'],
       isMinor: false,
     },
   },
@@ -2036,6 +2041,7 @@ export const characterRelationCharacterCounterTraits: CharacterRelationTrait[] =
     },
   },
   {
+    explicitPair: true,
     description:
       '兔子大表哥的体型较大可以挡住胡萝卜飞镖并且也能被宣战，挡住大部分火力。另外红牌的沉默效果使兔八哥的防守和进攻能力都大打折扣。但需注意，在道具缺乏的情况下，兔八哥的二被能躲掉卡牌。',
     relation: {
@@ -2043,7 +2049,7 @@ export const characterRelationCharacterCounterTraits: CharacterRelationTrait[] =
       subject: { name: '魔术师', type: 'character' },
       target: { name: '兔八哥', type: 'character' },
       tags: ['机制', '干扰'],
-      isMinor: true,
+      isMinor: false,
     },
   },
   {
@@ -2179,24 +2185,27 @@ export const characterRelationCharacterCounterTraits: CharacterRelationTrait[] =
     },
   },
   {
+    explicitPair: { legacyPairedTags: ['机制', '高伤'] },
     description:
-      '泰菲可以用圆滚滚抵挡图多的吻和指甲油外刀，但图多伤害较高，技能冷却快，后期攻击手段多，三级吻可以禁用技能，让泰菲疲于应对；图多的三级指甲油赋予长时间霸体，克制泰菲的炮和地雷打控制；图多的三级香水可以禁用技能，图多在三级香水中伤害十分高，爪刀冷却快，克制泰菲被动推奶酪',
+      '泰菲可以用圆滚滚抵挡图多的吻和指甲油外刀，但图多伤害较高，技能冷却快，后期攻击手段多，三级吻可以禁用技能，让泰菲疲于应对；图多的三级指甲油赋予长时间霸体，克制泰菲的火箭炮和感应雷打控制；图多的三级香水可以禁用技能，图多在三级香水中伤害十分高，爪刀冷却快，克制泰菲被动推奶酪',
     relation: {
       kind: 'counteredBy',
       subject: { name: '泰菲', type: 'character' },
       target: { name: '图多盖洛', type: 'character' },
+      tags: ['机制', '免控', '高伤'],
       isMinor: false,
     },
   },
   {
+    explicitPair: { legacyPairedTags: ['无视', '高伤'] },
     description:
       '兔八哥的{胡萝卜飞镖}在敌方被宣战时伤害持续，容易压制血量少的泰菲；Lv.2{我，兔八哥}可以闪避泰菲的{火箭弹}；{巨型胡萝卜}能够能有效克制泰菲利用Lv.2{茁壮成长}推奶酪，兔八哥的{狡兔三窟}可以躲避泰菲的{地雷}锁定',
     relation: {
       kind: 'counteredBy',
       subject: { name: '泰菲', type: 'character' },
       target: { name: '兔八哥', type: 'character' },
+      tags: ['无视', '高伤'],
       isMinor: true,
-      tags: ['无视'],
     },
   },
   {
@@ -2647,16 +2656,6 @@ export const characterRelationCharacterCounterTraits: CharacterRelationTrait[] =
     },
   },
   {
-    description: '恶魔杰瑞可刷盾强推或流放门破局，反制兔八哥的防守。',
-    relation: {
-      kind: 'counters',
-      subject: { name: '恶魔杰瑞', type: 'character' },
-      target: { name: '兔八哥', type: 'character' },
-      tags: ['破局'],
-      isMinor: true,
-    },
-  },
-  {
     description: '拿坡里的足球和塔都无视兔八哥二被；塔还能把兔子从洞里顶出来。',
     relation: {
       kind: 'counters',
@@ -3076,8 +3075,9 @@ export const characterRelationCharacterCounterTraits: CharacterRelationTrait[] =
     },
   },
   {
+    explicitPair: true,
     description:
-      '魔术师的主动技能获取的红牌可对牛汤造成干扰，在红牌命中后牛汤将无法使用技能，且正在释放前摇中的技能释放将会中断。兔子大表哥能挡住仙人掌弹弓，该技能Lv.3的免疫受伤效果还能克制牛汤的Lv.3被动。',
+      '魔术师的主动技能获取的红牌可对牛汤造成干扰，在红牌命中后牛汤将无法使用技能，且正在释放前摇中的技能释放将会中断。兔子大表哥能挡住仙人掌弹弓，该技能Lv.3的免疫受伤效果还能克制牛汤的Lv.3被动。但三级弹弓可以贴脸击倒兔子大表哥同时触发二级被动减CD。',
     relation: {
       kind: 'counters',
       subject: { name: '魔术师', type: 'character' },
@@ -3207,7 +3207,9 @@ export const characterRelationCharacterCounterTraits: CharacterRelationTrait[] =
     },
   },
   {
-    description: '图茨怕干扰，不好处理火箭仙人掌，喵喵叫也会被仙人掌打断',
+    explicitPair: true,
+    description:
+      '图茨怕干扰，不好处理火箭仙人掌，喵喵叫也会被仙人掌打断，一被减少控制时间可能导致使用{我生气了！}时无法连上控制，且二武器很恶心。',
     relation: {
       kind: 'counters',
       subject: { name: '牛仔杰瑞', type: 'character' },
@@ -3388,10 +3390,11 @@ export const characterRelationCharacterCounterTraits: CharacterRelationTrait[] =
     },
   },
   {
+    explicitPair: true,
     description:
-      '音乐家杰瑞狂想状态下拥有较高伤害，容易触发如玉坚毅。同时音乐家的位移是连续控制，会触发如玉2级被动造成反击。',
+      '音乐家杰瑞可以通过位移/冰冻保鲜来骗如玉花枪反击从而打断技能，但音乐家杰瑞狂想状态和残血携带绝地反击知识卡下拥有较高伤害，容易触发如玉坚毅。同时音乐家的位移是连续控制，会触发如玉2级被动造成反击。',
     relation: {
-      kind: 'counters',
+      kind: 'counterEachOther',
       subject: { name: '如玉', type: 'character' },
       target: { name: '音乐家杰瑞', type: 'character' },
       isMinor: false,
@@ -3528,7 +3531,9 @@ export const characterRelationCharacterCounterTraits: CharacterRelationTrait[] =
     },
   },
   {
-    description: '汤姆无敌挡伤害和干扰，二级锅解决124血量快，且剑杰推速和救援能力差。',
+    explicitPair: true,
+    description:
+      '汤姆无敌挡伤害和干扰，二级锅解决124血量快，且剑杰推速和救援能力差。但连控可能打断节奏。',
     relation: {
       kind: 'counters',
       subject: { name: '汤姆', type: 'character' },
@@ -4199,6 +4204,94 @@ export const characterRelationCharacterCounterTraits: CharacterRelationTrait[] =
         type: 'character',
       },
       isMinor: true,
+    },
+  },
+  {
+    explicitPair: true,
+    description:
+      '图茨喵喵叫为范围伤害，不怕图形改变地形，且莱恩Hp较低，无无敌免死技能，容易被秒杀；喵喵叫减跳跃高度，莱恩无法利用方块二段跳拉开竖直距离。图茨机动性弱，莱恩可以在前期拉开避免正面接触；图茨无霸体无敌技能，上火箭能力较弱，容易被莱恩干扰导致绑不上火箭',
+    relation: {
+      kind: 'counterEachOther',
+      subject: { name: '图茨', type: 'character' },
+      target: { name: '莱恩', type: 'character' },
+      isMinor: false,
+    },
+  },
+  {
+    explicitPair: true,
+    description: '剑客汤姆的二武器可以直接卷走有护盾状态的国王杰瑞，使国王杰瑞救援能力大幅降低。',
+    relation: {
+      kind: 'counters',
+      subject: { name: '剑客汤姆', type: 'character' },
+      target: { name: '国王杰瑞', type: 'character' },
+      tags: ['控制'],
+      isMinor: false,
+    },
+  },
+  {
+    explicitPair: true,
+    description:
+      '恶魔汤姆血量较低，且打碟是弱霸体，可被击倒；朵朵充能状态下伤害极高，恶汤很可能无法通过打碟的霸体强绑上火箭，而是直接被充能状态下朵朵的道具秒杀。',
+    relation: {
+      kind: 'counteredBy',
+      subject: { name: '恶魔汤姆', type: 'character' },
+      target: { name: '朵朵', type: 'character' },
+      tags: ['高伤', '无视'],
+      isMinor: false,
+    },
+  },
+  {
+    explicitPair: true,
+    description: '可以防止前期减少人数',
+    relation: {
+      kind: 'counteredBy',
+      subject: { name: '兔八哥', type: 'character' },
+      target: { name: '天使杰瑞', type: 'character' },
+      isMinor: false,
+    },
+  },
+  {
+    explicitPair: true,
+    description: '超强拆火箭、拦截和救援能力。',
+    relation: {
+      kind: 'counteredBy',
+      subject: { name: '兔八哥', type: 'character' },
+      target: { name: '音乐家杰瑞', type: 'character' },
+      isMinor: false,
+    },
+  },
+  {
+    explicitPair: true,
+    description:
+      '巴特的自保能力较强。飞行时无法通过前刺回马枪击倒如玉，跳跃劈枪伤害不足，花枪反击又难以命中；同时，如玉的特殊爪刀机制使其无法打破巴特的蛛丝茧。<无内容>',
+    relation: {
+      kind: 'counteredBy',
+      subject: { name: '如玉', type: 'character' },
+      target: { name: '巴特', type: 'character' },
+      tags: ['拉扯', '自保'],
+      isMinor: false,
+    },
+  },
+  {
+    explicitPair: true,
+    description:
+      '高熟练度的剑客杰瑞会使用二级剑舞华尔兹的霸体来规避剑客汤姆的击晕或连剑气造成的眩晕从而难以衔接骑士连斩与二段挑飞，二级剑舞华尔兹给予的加速也让剑客汤姆难以追上，并且自身缺乏霸体手段。',
+    relation: {
+      kind: 'counters',
+      subject: { name: '剑客杰瑞', type: 'character' },
+      target: { name: '剑客汤姆', type: 'character' },
+      tags: ['免控', '控制'],
+      isMinor: false,
+    },
+  },
+  {
+    explicitPair: true,
+    description: '莱特宁的强机动性克制巴特的立体机动。',
+    relation: {
+      kind: 'counteredBy',
+      subject: { name: '巴特', type: 'character' },
+      target: { name: '莱特宁', type: 'character' },
+      isMinor: false,
     },
   },
 ];
