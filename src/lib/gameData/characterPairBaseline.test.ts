@@ -103,6 +103,25 @@ it('reconstructs only marked pairs and keeps inferred tags out of an explicit pa
   ).toThrow('Invalid explicit character pair');
 });
 
+it('rejects non-pair kinds and endpoints at compile time and when loading untyped traits', () => {
+  const { relation } = reverseTrait;
+  const card = { type: 'knowledgeCard', name: 'Mouse' } as const;
+  const skill = { type: 'specialSkill', name: 'Cat' } as const;
+  const invalid: CharacterRelationTrait[] = [
+    // @ts-expect-error Two characters cannot make a map relation an explicit pair.
+    { ...reverseTrait, explicitPair: true, relation: { ...relation, kind: 'advantageMaps' } },
+    // @ts-expect-error The subject must be a character.
+    { ...reverseTrait, relation: { ...relation, subject: card } },
+    // @ts-expect-error The target must be a character.
+    { ...reverseTrait, relation: { ...relation, target: skill } },
+  ];
+  for (const trait of invalid) {
+    expect(() => applyExplicitCharacterPairs({ Cat: {}, Mouse: {} }, [trait])).toThrow(
+      'Invalid explicit character pair'
+    );
+  }
+});
+
 it('retains the submitted owner value for reverse verification, later drafts and public replay', () => {
   // Exercise a real baseline and verifier without pinning any contributor's prose or tags.
   const { description, relation } = characterRelationTraitGroups.characterCounters.find(

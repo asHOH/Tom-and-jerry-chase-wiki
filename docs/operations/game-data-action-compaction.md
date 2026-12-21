@@ -68,24 +68,9 @@ cd /workspace/Tom-and-jerry-chase-wiki
 
 ## 角色关系归档
 
-投稿和草稿使用 `characters.<owner>.characterRelationOverrides.<other>`。按角色 ID 的字符串顺序取较小者为 owner。这个路径用于编辑和校验，归档时按下表选择源码位置。`inspect:game-data-actions` 的明细中，`pairTarget` 只提示单次写入的去向。同一对角色有多条改动时，先核对整条修改链，再按最终结果写入。
+按[关系归档规则](../../.agents/skills/game-action-patching/references/action-correctness.md#relation-mapping)核对整条修改链。`pairTarget` 只提示单次写入的去向。删除属性可能恢复默认关系，不能当作显式写入 `null` 处理。
 
-| 最终结果                                           | 归档位置                                                                                    |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `counters`、`counteredBy`、`counterEachOther`      | [characterCounters.ts](../../src/data/characterRelationData/characterCounters.ts)           |
-| `collaborators`                                    | [characterCollaborators.ts](../../src/data/characterRelationData/characterCollaborators.ts) |
-| `tombstone`，即显式写入 `null`                     | 移除该对角色的共享条目，在 owner 所在角色文件保留 `null`，阻止双向展示和标签推断            |
-| `review`，如删除属性、缺少描述、局部写入或归属异常 | 核对完整历史。删除属性可能恢复默认关系，不能自动改写成 `null`。无法无损还原时暂缓整组       |
-
-先在两个关系文件中按双方 ID 查找，正反方向只保留一条。原条目尽量原位更新，保留主语。主语不是 owner 时用[反向关系函数](../../src/features/characters/utils/characterRelationPairs.ts)转换种类。新增条目以 owner 为主语。将 `explicitPair: true`、`description` 写在条目顶层，将 `kind`、`subject`、`target`、`isMinor` 和原有的 `tags` 写在 `relation` 内。恢复已删除关系时同时移除旧的 `null`。
-
-共享条目只写单名标签，保留顺序以及空数组和缺失字段的区别。若原值中有 `{ counters: '高伤', counteredBy: '怕高伤' }`，将标签写成 `'高伤'`，并用 `explicitPair: { legacyPairedTags: ['高伤'] }` 标明哪些标签需要恢复为旧版对象。最终值已全为字符串时改回 `true`。若无法准确恢复旧标签，暂缓该组。
-
-检查双方的待审和保留改动。删除属性或替换上层对象可能使当前共享条目重新生效，与显式写入 `null` 的结果不同。若归档会改变此类改动的结果，暂缓该组。旧条目的显示内容相同也不能证明已归档，必须核对构建后原路径的完整值。
-
-[角色数据构建器](../../src/lib/dataManager.ts)从带标记的条目恢复原编辑路径，供草稿、回放和反向验证使用。不要批量标记未编辑的旧关系，也不要在角色文件重复存放关系正文。整表旧投稿仍按原路径核对，不要把显示时推断出的关系一并写回。
-
-运行 `npm run report:character-relations` 和 `npm test -- --runInBand --runTestsByPath src/lib/gameData/characterPairBaseline.test.ts`，再按常规流程验证原始行和完整公开数据。公开数据比对会对关系排序，因此还要分别核对双方的实际显示顺序、标签推断和编辑结果。不能用排除路径或放宽验证来消除差异。
+归档前确认已通过[关系专项检查](../../.agents/skills/game-action-patching/references/action-correctness.md#safety-gates)。公开数据比对会先对关系排序，还需核对双方的实际显示顺序、标签推断和编辑结果。若归档会改变待审或保留改动的效果，暂缓整组。
 
 ## 工具命令（由 Codex 或操作者执行）
 

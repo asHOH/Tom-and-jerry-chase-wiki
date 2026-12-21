@@ -27,5 +27,3 @@
 3. **发布**。根据权限和提交方式，改动可能先审核再公开，也可能自动公开后仍待复核。[公开或撤销改动](../src/lib/gameData/trustedGameDataMutations.ts)会使相关公开缓存失效，无需重新部署代码。
 
 维护者要把一批已批准的公开改动永久合入仓库基线时，才需要[归档并重新部署](operations/game-data-action-compaction.md)。
-
-角色间的克制与合作关系在[角色关系归档](operations/game-data-action-compaction.md#角色关系归档)后只在共享关系文件保存一份正文。[构建器](../src/lib/dataManager.ts)从带有 `explicitPair` 标记的条目恢复双方共用的编辑路径，保留草稿旧值和显式标签。角色文件中的 `null` 表示明确删除，即使标签匹配也不再推荐这对关系。
