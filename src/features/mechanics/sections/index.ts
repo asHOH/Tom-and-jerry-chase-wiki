@@ -3,14 +3,16 @@ import {
   Character,
   Damage,
   Exp,
-  Hp,
   Item,
   Map,
   Mode,
   Move,
   Object,
   Prepare,
+  Refresh,
+  Role,
   Skill,
+  View,
 } from './ArticlesIndex';
 import TraitCollection from './TraitCollection';
 
@@ -30,16 +32,18 @@ export const mechanicsSections = {
   object: Object,
   traitCollection: TraitCollection,
   exp: Exp,
-  hp: Hp,
+  role: Role,
   move: Move,
   damage: Damage,
   character: Character,
   item: Item,
   prepare: Prepare,
+  refresh: Refresh,
   map: Map,
   mode: Mode,
   buff: Buff,
   skill: Skill,
+  view: View,
   // 在此处添加新的模块
   // newSection: NewSectionComponent,
 } as const;
@@ -72,16 +76,10 @@ export const NAV_ITEM_CONFIGS: readonly NavItemConfig[] = [
     iconAlt: '角色图标',
   },
   {
-    id: 'hp',
-    label: '血量',
+    id: 'role',
+    label: '属性',
     iconSrc: '/images/catSpecialSkills/应急治疗.png',
-    iconAlt: '血量图标',
-  },
-  {
-    id: 'damage',
-    label: '伤害',
-    iconSrc: '/images/catSpecialSkills/蓄力重击.png',
-    iconAlt: '伤害图标',
+    iconAlt: '属性图标',
   },
   {
     id: 'exp',
@@ -100,6 +98,12 @@ export const NAV_ITEM_CONFIGS: readonly NavItemConfig[] = [
     label: '状态',
     iconSrc: '/images/icons/buff.png',
     iconAlt: '状态图标',
+  },
+  {
+    id: 'damage',
+    label: '伤害',
+    iconSrc: '/images/buffs/ic_battle_debuff_11.png',
+    iconAlt: '伤害图标',
   },
   {
     id: 'item',
@@ -124,6 +128,18 @@ export const NAV_ITEM_CONFIGS: readonly NavItemConfig[] = [
     label: '备战',
     iconSrc: '/images/icons/prepare.png',
     iconAlt: '备战图标',
+  },
+  {
+    id: 'view',
+    label: '视野',
+    iconSrc: '/images/buffs/ic_battle_buff_12.png',
+    iconAlt: '视野图标',
+  },
+  {
+    id: 'refresh',
+    label: '刷新',
+    iconSrc: '/images/items/神秘饮料.png',
+    iconAlt: '道具刷新图标',
   },
   {
     id: 'traitCollection',
