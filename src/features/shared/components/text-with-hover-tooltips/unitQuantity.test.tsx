@@ -8,7 +8,7 @@ describe('UnitQuantity', () => {
 
     const link = screen.getByRole('link', { name: '790单位长/s' });
     expect(link).toHaveAttribute('href', '/mechanics/move');
-    expect(link).toHaveClass('text-blue-500', 'underline', 'dark:text-sky-300');
+    expect(link).toHaveClass('text-game-number', 'underline');
   });
 
   it('links cheese pushing rates to their unit definition', () => {

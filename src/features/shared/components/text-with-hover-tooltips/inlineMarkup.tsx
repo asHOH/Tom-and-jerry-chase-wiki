@@ -16,7 +16,7 @@ const renderNumbers = (text: string, style: NumberStyle, partIndex: number): Ren
     parts.push(
       <span
         key={`numop-${partIndex}-${match.index}`}
-        className={style === 'tooltip' ? 'text-sky-300' : 'text-blue-500 dark:text-sky-300'}
+        className={style === 'tooltip' ? 'text-sky-300' : 'text-game-number'}
       >
         {match[0]}
       </span>

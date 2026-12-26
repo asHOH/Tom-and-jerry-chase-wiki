@@ -170,6 +170,7 @@
 }
 
 @theme inline {
+  --color-game-number: var(--game-number);
   --color-background: var(--wiki-background);
   --color-foreground: var(--wiki-foreground);
   --color-surface: var(--wiki-surface);

@@ -95,7 +95,7 @@ describe('TextWithHoverTooltips', () => {
 
     const rate = screen.getByText('790单位长/s');
     expect(rate.closest('a')).toHaveAttribute('href', '/mechanics/move');
-    expect(rate).toHaveClass('text-blue-500', 'underline', 'dark:text-sky-300');
+    expect(rate).toHaveClass('text-game-number', 'underline');
     expect(rate.closest('[data-tooltip]')).toHaveAttribute(
       'data-tooltip',
       expect.stringContaining('1米=32单位长')
@@ -239,7 +239,7 @@ describe('TextWithHoverTooltips', () => {
     ));
     render(<TextWithHoverTooltips text='[移速提高12.5%](每层+2.5%，仅限{5V5经典奶酪赛})' />);
 
-    expect(screen.getByText('12.5')).toHaveClass('text-blue-500', 'dark:text-sky-300');
+    expect(screen.getByText('12.5')).toHaveClass('text-game-number');
     const tooltip = screen.getByRole('tooltip');
     expect(tooltip).toHaveTextContent('每层+2.5%，仅限5V5经典奶酪赛');
     const mode = tooltip.querySelector('a');
@@ -259,7 +259,7 @@ describe('TextWithHoverTooltips', () => {
     expect(screen.getByText('3').closest('strong')).toHaveTextContent('3秒');
     expect(screen.getByText('10')).toHaveClass('text-red-500');
     expect(container.querySelector('.box-decoration-clone')).toHaveTextContent('持续5秒');
-    expect(container.querySelector('.box-decoration-clone .text-blue-500')).toBeNull();
+    expect(container.querySelector('.box-decoration-clone .text-game-number')).toBeNull();
   });
 
   it('renders bracket tooltips inside markdown highlights', () => {
@@ -396,7 +396,7 @@ describe('TextWithHoverTooltips', () => {
     render(<TextWithHoverTooltips text='强化{2级主动}' />);
 
     const level = screen.getByText('2');
-    expect(level).toHaveClass('text-blue-500', 'dark:text-sky-300');
+    expect(level).toHaveClass('text-game-number');
     const link = level.closest('a');
     expect(link).toHaveTextContent('2级主动');
     expect(link).toHaveAttribute('data-name', '2级发怒冲刺');
@@ -410,13 +410,13 @@ describe('TextWithHoverTooltips', () => {
 
     expect(container.textContent).toBe('2级主动持续2秒2级主动');
     expect(container.querySelectorAll('a')).toHaveLength(1);
-    expect(container.querySelectorAll('.text-blue-500')).toHaveLength(3);
+    expect(container.querySelectorAll('.text-game-number')).toHaveLength(3);
   });
 
   it('resolves current character expressions', () => {
     render(<TextWithHoverTooltips text='命中CD为{:clawKnifeCdHit}秒' />);
 
-    expect(screen.getByText('4')).toHaveClass('text-blue-500');
+    expect(screen.getByText('4')).toHaveClass('text-game-number');
   });
 
   it('auto-wraps other character names but not the current character', () => {
@@ -553,9 +553,9 @@ describe('TextWithHoverTooltips', () => {
     expect(container.textContent).toBe('“速度+10%”外加5，“说明”');
     expect(container.querySelector('.text-orange-500')).toBeNull();
     expect(screen.getByText('说明')).toHaveAttribute('data-tooltip', '提示');
-    expect(screen.getByText('10')).toHaveClass('text-blue-500', 'dark:text-sky-300');
-    expect(screen.getByText('%')).toHaveClass('text-blue-500', 'dark:text-sky-300');
-    expect(screen.getByText('5')).toHaveClass('text-blue-500', 'dark:text-sky-300');
+    expect(screen.getByText('10')).toHaveClass('text-game-number');
+    expect(screen.getByText('%')).toHaveClass('text-game-number');
+    expect(screen.getByText('5')).toHaveClass('text-game-number');
   });
 
   it('does not reuse highlight keys after braced buff fields split text', () => {
