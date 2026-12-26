@@ -11,6 +11,7 @@ import { useAppContext } from '@/context/AppContext';
 import { useEditMode } from '@/context/EditModeContext';
 import { maps, modes, specialSkills } from '@/data/static';
 import type { CharacterRelation, FactionId, TraitRelationKind } from '@/data/types';
+import { relationPresentation } from '@/features/character-relations/relationPresentation';
 import {
   addCharacterRelationItem,
   getCharacterRelationDescriptionPath,
@@ -229,7 +230,7 @@ const CharacterRelationDisplay: React.FC<Props> = ({
   const sectionConfigs: CharacterRelationPanelSection[] = [
     {
       key: 'counters',
-      theme: 'blue',
+      theme: relationPresentation.counter.theme,
       title: `被${id}克制的${factionId == 'cat' ? '老鼠' : '猫咪'}/知识卡/特技`,
       icon: <HappyFaceIcon aria-hidden='true' />,
       items: countersItems,
@@ -265,7 +266,7 @@ const CharacterRelationDisplay: React.FC<Props> = ({
     },
     {
       key: 'counterEachOther',
-      theme: 'amber',
+      theme: relationPresentation.counterEachOther.theme,
       title: `与${id}互有克制的${factionId == 'cat' ? '老鼠' : '猫咪'}`,
       icon: <NeutralFaceIcon aria-hidden='true' />,
       items: counterEachOtherItems,
@@ -287,7 +288,7 @@ const CharacterRelationDisplay: React.FC<Props> = ({
     },
     {
       key: 'counteredBy',
-      theme: 'red',
+      theme: relationPresentation.counteredBy.theme,
       title: `克制${id}的${factionId == 'cat' ? '老鼠' : '猫咪'}/知识卡/特技`,
       icon: <SadFaceIcon aria-hidden='true' />,
       items: counteredByItems,
@@ -323,7 +324,7 @@ const CharacterRelationDisplay: React.FC<Props> = ({
     },
     {
       key: 'collaborators',
-      theme: 'green',
+      theme: relationPresentation.collaborator.theme,
       title: `与${id}协作的老鼠`,
       icon: <HeartIcon aria-hidden='true' />,
       items: collaboratorItems,
@@ -345,7 +346,7 @@ const CharacterRelationDisplay: React.FC<Props> = ({
     },
     {
       key: 'advantage',
-      theme: 'orange',
+      theme: relationPresentation.advantage.theme,
       title: `${id}的优势地图/模式`,
       icon: (
         <div className='flex items-center justify-center'>
@@ -375,7 +376,7 @@ const CharacterRelationDisplay: React.FC<Props> = ({
     },
     {
       key: 'disadvantage',
-      theme: 'purple',
+      theme: relationPresentation.disadvantage.theme,
       title: `${id}的劣势地图/模式`,
       icon: (
         <div className='flex items-center justify-center'>

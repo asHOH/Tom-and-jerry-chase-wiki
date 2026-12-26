@@ -8,6 +8,7 @@ import type { CharacterWithFaction } from '@/lib/types';
 import { useEditableDomain } from '@/hooks/useEditableGameData';
 import { useAppContext } from '@/context/AppContext';
 import type { CharacterRelationItem, TraitRelationKind } from '@/data/types';
+import { relationPresentation } from '@/features/character-relations/relationPresentation';
 import { getCharacterRelation } from '@/features/characters/utils/relationReadModel';
 import SectionHeader from '@/components/ui/SectionHeader';
 
@@ -102,7 +103,7 @@ export default function MapModeCharacterRelations({
   const sections: CharacterRelationPanelSection[] = [
     {
       key: 'advantage',
-      theme: 'orange',
+      theme: relationPresentation.advantage.theme,
       title: `在${targetName}中有优势的角色`,
       icon: <AdvantageIcon size={12} aria-hidden='true' />,
       items: advantageItems,
@@ -110,7 +111,7 @@ export default function MapModeCharacterRelations({
     },
     {
       key: 'disadvantage',
-      theme: 'purple',
+      theme: relationPresentation.disadvantage.theme,
       title: `在${targetName}中处于劣势的角色`,
       icon: <DisadvantageIcon size={12} aria-hidden='true' />,
       items: disadvantageItems,

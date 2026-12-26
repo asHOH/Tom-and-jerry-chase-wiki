@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 
 import { cn } from '@/lib/design';
+import type { RelationTheme } from '@/features/character-relations/relationPresentation';
 import {
   getCharacterRelationTagDefinition,
   supportsCharacterRelationTags,
@@ -15,8 +16,6 @@ import Image from '@/components/Image';
 
 import CharacterRelationTagSelect from './CharacterRelationTagSelect';
 import type { RelationDisplayItem } from './characterRelationViewModel';
-
-type RelationTheme = 'blue' | 'amber' | 'red' | 'green' | 'purple' | 'orange';
 
 type RelationThemeClasses = {
   headerText: string;
@@ -113,10 +112,11 @@ const relationThemeClasses: Record<RelationTheme, RelationThemeClasses> = {
 };
 
 const relationItemNameClassName = 'text-sm text-gray-700 dark:text-gray-300';
-const relationItemDescriptionClassName = 'mt-1 text-left text-xs text-gray-500 dark:text-gray-400';
+const relationItemDescriptionClassName =
+  'mt-1 text-left text-xs text-muted-foreground dark:text-gray-300';
 const relationItemTextareaClassName =
   'bg-surface/60 mt-1 w-full resize-none rounded-md border border-gray-200 px-2 py-1 text-left text-xs text-gray-600 focus:border-focus focus:ring-1 focus:ring-focus focus:outline-none dark:border-gray-600 dark:text-gray-300';
-const minorLabelClassName = 'text-[11px] text-gray-500 dark:text-gray-400';
+const minorLabelClassName = 'text-[11px] text-muted-foreground dark:text-gray-300';
 const relationTagClassName =
   'bg-surface/80 inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium text-gray-600 ring-1 ring-gray-200 dark:text-gray-300 dark:ring-slate-600';
 
@@ -260,14 +260,7 @@ function RelationItemCard({
   };
 
   return (
-    <div
-      className={cn(
-        'rounded-lg',
-        themeClasses.itemBg,
-        !canEdit && themeClasses.hover,
-        item.isMinor && 'opacity-80'
-      )}
-    >
+    <div className={cn('rounded-lg', themeClasses.itemBg, !canEdit && themeClasses.hover)}>
       <div
         className={cn(
           'flex flex-row items-center gap-3 rounded-lg p-2',
