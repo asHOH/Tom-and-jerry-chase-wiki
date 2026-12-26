@@ -212,6 +212,20 @@ function selectHistory(
   );
 }
 
+function matchesPreparedHistory(
+  recovery: Extract<DraftRecovery, { phase: 'prepared' }>,
+  source: readonly ActionHistoryEntry[],
+  matching: readonly ActionHistoryEntry[]
+) {
+  // A pair can be retried from either character or the matrix. Both scopes must
+  // still select the original history, not just equivalent squashed entries.
+  const original = JSON.stringify(selectHistory(recovery.scope, recovery.source).matching);
+  return (
+    JSON.stringify(matching) === original &&
+    JSON.stringify(selectHistory(recovery.scope, source).matching) === original
+  );
+}
+
 export function createDraftJournal(
   baseline: PublishedGameDataByType,
   stores: EditStores,
@@ -286,18 +300,6 @@ export function createDraftJournal(
     );
   };
 
-  const readDraft = (scope: EditDraftScope): EditDraftState => {
-    assertActive();
-    const entityType = scopeEntityType(scope);
-    const { matching } = selectHistory(scope, history.read(entityType));
-    const publishEntries = squashDraft(entityType, matching);
-    return Object.freeze({
-      actionCount: publishEntries.length,
-      publishEntries,
-      persistence: persistenceStates.get(entityType) ?? 'saved',
-    });
-  };
-
   const notifyDrafts = (): void => manualDraftListeners.forEach((listener) => listener());
   const writeOperation = (key: string, record: DraftOperation) => {
     operations.write(key, record);
@@ -325,16 +327,18 @@ export function createDraftJournal(
       return [];
     }
   };
-  const relatedOperations = (scope: EditDraftScope) => {
-    // Read newly created legacy records too; old callers can precede this session's first publish.
-    for (const [key, record] of operations.list()) operationRecords.set(key, record);
-    return [...operationRecords].filter(
+  const matchingOperations = (scope: EditDraftScope) =>
+    [...operationRecords].filter(
       ([key, record]) =>
         recordDomain(key, record) === scopeEntityType(scope) &&
         (key === operationScope(scope, []) ||
           selectHistory(scope, recordEntries(record)).matching.length > 0 ||
           (record.gameDataRecovery && isEqual(record.gameDataRecovery.scope, scope)))
     );
+  const relatedOperations = (scope: EditDraftScope) => {
+    // Only mutations refresh browser storage. A legacy caller may have added a record.
+    for (const [key, record] of operations.list()) operationRecords.set(key, record);
+    return matchingOperations(scope);
   };
   const cancellationBlocks = (entityType: PublishableEntityType) =>
     [...operationRecords].some(
@@ -343,6 +347,30 @@ export function createDraftJournal(
         record.gameDataRecovery?.phase === 'cancelling' &&
         !appliedTargets.has(key)
     );
+
+  const readDraft = (scope: EditDraftScope): EditDraftState => {
+    assertActive();
+    const entityType = scopeEntityType(scope);
+    const source = history.read(entityType);
+    const { matching } = selectHistory(scope, source);
+    const publishEntries = squashDraft(entityType, matching);
+    const associated = matchingOperations(scope);
+    const recovery = associated.length === 1 ? associated[0]?.[1].gameDataRecovery : undefined;
+    const retry =
+      recovery?.phase === 'prepared' &&
+      !cancellationBlocks(entityType) &&
+      matchesPreparedHistory(recovery, source, matching)
+        ? readDraftRequestBody(recovery)
+        : null;
+    return Object.freeze({
+      actionCount: publishEntries.length,
+      publishEntries,
+      persistence: persistenceStates.get(entityType) ?? 'saved',
+      ...(retry
+        ? { retry: { message: retry.message ?? '', submitMode: retry.submitMode ?? 'default' } }
+        : {}),
+    });
+  };
 
   const finishRecovery = (key: string, record: DraftOperation): boolean => {
     const recovery = record.gameDataRecovery;
@@ -696,15 +724,13 @@ export function createDraftJournal(
         ),
       };
     }
+    const { matching, remaining } = selectHistory(scope, source);
     if (recovered?.[1].gameDataRecovery?.phase === 'prepared') {
       const [key, record] = recovered;
       const recovery = record.gameDataRecovery as Extract<DraftRecovery, { phase: 'prepared' }>;
       const body = readDraftRequestBody(recovery);
       if (
-        JSON.stringify(selectHistory(scope, source).matching) !==
-          JSON.stringify(selectHistory(recovery.scope, recovery.source).matching) ||
-        JSON.stringify(selectHistory(recovery.scope, source).matching) !==
-          JSON.stringify(selectHistory(recovery.scope, recovery.source).matching) ||
+        !matchesPreparedHistory(recovery, source, matching) ||
         (options.message !== undefined && options.message !== body.message) ||
         (options.submitMode !== undefined && options.submitMode !== (body.submitMode ?? 'default'))
       )
@@ -730,7 +756,6 @@ export function createDraftJournal(
       }
       return sendPrepared(key, prepared);
     }
-    const { matching, remaining } = selectHistory(scope, source);
     const squashed = squashActions(matching, { currentRoot: mutableDomain(stores, entityType) });
     const legacySquashed = squashActions(matching, {
       currentRoot: mutableDomain(stores, entityType),

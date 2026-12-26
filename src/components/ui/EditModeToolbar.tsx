@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom';
 
 import { cn } from '@/lib/design';
 import type { DraftSummaryItem } from '@/lib/edit/editModeDrafts';
-import type { EditPublishOptions } from '@/lib/edit/editSession';
+import type { EditDraftState, EditPublishOptions } from '@/lib/edit/editSession';
 import type {
   PendingActionOverlapResponse,
   PendingActionOverlapSummary,
@@ -37,7 +37,7 @@ export interface EditModeToolbarProps {
   /** Number of changes made */
   actionCount: number;
   /** Draft info for current entity */
-  draftInfo?: { actionCount: number } | null;
+  draftInfo?: Pick<EditDraftState, 'actionCount' | 'retry'> | null;
   /** Summary of drafts for all entity types */
   draftsSummary?: DraftSummaryItem[];
   /** Whether publish is in progress */
@@ -86,6 +86,7 @@ export default function EditModeToolbar({
   const [acknowledgedPendingOverlap, setAcknowledgedPendingOverlap] = useState(false);
   const discardResetTimerRef = useRef<number | null>(null);
   const { isPreviewMode, setIsPreviewMode } = useEditMode();
+  const retry = draftInfo?.retry;
 
   useEffect(() => {
     if (advancedSubmit?.modes.includes(submitMode)) return;
@@ -109,14 +110,16 @@ export default function EditModeToolbar({
 
   const handlePublish = async () => {
     if (showMessageInput) {
+      const mode = retry?.submitMode ?? (advancedSubmit?.available ? submitMode : undefined);
+      const token = acknowledgedPendingOverlap
+        ? pendingOverlap?.pendingAcknowledgementToken
+        : undefined;
       const didPublish = await onPublish(
-        publishMessage || undefined,
-        advancedSubmit?.available || (pendingOverlap && acknowledgedPendingOverlap)
+        (retry?.message ?? publishMessage) || undefined,
+        mode || token
           ? {
-              ...(advancedSubmit?.available ? { submitMode } : {}),
-              ...(pendingOverlap && acknowledgedPendingOverlap
-                ? { pendingAcknowledgementToken: pendingOverlap.pendingAcknowledgementToken }
-                : {}),
+              ...(mode ? { submitMode: mode } : {}),
+              ...(token ? { pendingAcknowledgementToken: token } : {}),
             }
           : undefined
       );
@@ -175,6 +178,7 @@ export default function EditModeToolbar({
   const advancedSubmitDescription = advancedSubmit
     ? getGameDataSubmitModeDescription(submitMode, advancedSubmit.defaultOutcome)
     : null;
+  const confirmLabel = retry ? '确认重试' : '确认发布';
 
   const toolbarContent = (
     <m.div
@@ -233,8 +237,9 @@ export default function EditModeToolbar({
                   size='sm'
                   className='resize-none p-2.5'
                   rows={2}
-                  placeholder='描述您的修改内容（可选）'
-                  value={publishMessage}
+                  placeholder={retry ? '未填写修改说明' : '描述您的修改内容（可选）'}
+                  value={retry?.message ?? publishMessage}
+                  readOnly={!!retry}
                   onChange={(e) => setPublishMessage(e.target.value)}
                   disabled={isPublishing}
                 />
@@ -318,7 +323,19 @@ export default function EditModeToolbar({
                   进行授权发布。
                 </label>
               </div>
-              {advancedSubmit?.available && advancedSubmitDescription && (
+              {retry && !isPublishing && (
+                <p className='text-muted-foreground mt-2 text-xs'>
+                  将使用原提交方式「
+                  {retry.submitMode === 'default'
+                    ? '默认方式'
+                    : getGameDataSubmitModeLabel(
+                        retry.submitMode,
+                        advancedSubmit?.defaultOutcome ?? 'pending'
+                      )}
+                  」重试。
+                </p>
+              )}
+              {!retry && advancedSubmit?.available && advancedSubmitDescription && (
                 <div className='mt-2 rounded-lg bg-blue-50 px-3 py-2 text-xs text-blue-900 dark:bg-blue-900/30 dark:text-blue-100'>
                   <div>{advancedSubmitDescription}</div>
                   <div className='mt-2 flex flex-wrap gap-2'>
@@ -440,8 +457,8 @@ export default function EditModeToolbar({
             variant={isPreviewMode ? 'primary' : 'secondary'}
             size='sm'
             onClick={() => setIsPreviewMode(!isPreviewMode)}
-            className='rounded-lg px-4 font-medium'
-            leadingIcon={<EyeIcon size={16} strokeWidth={2} />}
+            className='rounded-lg px-2 font-medium sm:px-4'
+            leadingIcon={<EyeIcon className='hidden sm:inline' size={16} strokeWidth={2} />}
           >
             <span>{isPreviewMode ? '退出预览' : '预览'}</span>
           </Button>
@@ -458,10 +475,10 @@ export default function EditModeToolbar({
               (showMessageInput && !!pendingOverlap && !acknowledgedPendingOverlap)
             }
             loading={isPublishing}
-            className='rounded-lg px-4 font-medium'
-            leadingIcon={<CheckBadgeIcon size={16} strokeWidth={2} />}
+            className='rounded-lg px-2 font-medium sm:px-4'
+            leadingIcon={<CheckBadgeIcon className='hidden sm:inline' size={16} strokeWidth={2} />}
           >
-            <span>{isPublishing ? '发布中...' : showMessageInput ? '确认发布' : '发布'}</span>
+            <span>{isPublishing ? '发布中...' : showMessageInput ? confirmLabel : '发布'}</span>
           </Button>
         </div>
       </div>

@@ -270,6 +270,35 @@ describe('EditModeToolbar', () => {
     });
   });
 
+  it('keeps the original mode on retry even when it is no longer selectable', async () => {
+    const props = createProps();
+    props.onPublish.mockResolvedValue(false);
+    renderToolbar({
+      ...props,
+      advancedSubmit: {
+        available: true,
+        defaultOutcome: 'public_pending',
+        modes: ['default', 'force_pending'],
+      },
+      draftInfo: {
+        actionCount: 2,
+        retry: { message: '原说明', submitMode: 'force_public_pending' },
+      },
+    });
+    fireEvent.click(getPublishButton());
+    expect(screen.getByRole('textbox')).toHaveAttribute('readonly');
+    expect(screen.getByText(/仅自动公开/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '自动公开' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('button', { name: '确认重试' }));
+    await waitFor(() =>
+      expect(props.onPublish).toHaveBeenCalledWith('原说明', {
+        submitMode: 'force_public_pending',
+      })
+    );
+    expect(props.onExitEditMode).not.toHaveBeenCalled();
+  });
+
   it('restores the default advanced submit copy when switching back to default mode', () => {
     const props = createProps();
 

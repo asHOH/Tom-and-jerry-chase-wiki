@@ -1181,6 +1181,7 @@ describe('createEditSession', () => {
         session.dispose();
         session = createEditSession(pairBaseline, 'v1:test', { history: history.store, publish });
 
+        expect(session.readDraft(scenario.retryScope).retry).toEqual(options);
         expect((await session.publishDraft(scenario.retryScope, options)).status).toBe('published');
         expect(publish.mock.calls[1]![0]).toEqual(publish.mock.calls[0]![0]);
         expect(history.read('characters')).toEqual([]);
@@ -1209,6 +1210,7 @@ describe('createEditSession', () => {
       });
       await Promise.resolve();
 
+      expect(session.readDraft({ kind: 'character-relations' }).retry).toBeUndefined();
       await expect(session.publishDraft({ kind: 'character-relations' })).resolves.toEqual({
         status: 'failed',
         error: new Error('publish_operation_conflict'),

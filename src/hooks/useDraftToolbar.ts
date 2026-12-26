@@ -146,7 +146,8 @@ export function useDraftToolbar(
   return {
     isDirty: actionCount > 0,
     isPublishing,
-    draftInfo: actionCount > 0 ? { actionCount } : null,
+    draftInfo:
+      actionCount > 0 ? { actionCount, ...(state.retry ? { retry: state.retry } : {}) } : null,
     advancedSubmit,
     pendingAwarenessUnavailable: pendingAwareness?.error !== undefined,
     pendingDraftSummary,
