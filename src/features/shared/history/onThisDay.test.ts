@@ -118,15 +118,15 @@ describe('getOnThisDayEvents', () => {
 
 describe('formatHistoryEventDate', () => {
   it('formats single dates', () => {
-    expect(formatHistoryEventDate('5.13')).toBe('5月13日');
+    expect(formatHistoryEventDate('05.03')).toBe('5.3');
   });
 
   it('formats same-year spans', () => {
-    expect(formatHistoryEventDate('2.8-4.18')).toBe('2月8日–4月18日');
+    expect(formatHistoryEventDate('10.30-11.04')).toBe('10.30-11.4');
   });
 
   it('formats spans that cross into the next year', () => {
-    expect(formatHistoryEventDate('12.27-次年1.1')).toBe('12月27日–次年1月1日');
+    expect(formatHistoryEventDate('12.27-次年1.1')).toBe('12.27-次年1.1');
   });
 
   it('returns unparseable input unchanged', () => {

@@ -9,6 +9,10 @@ type CompactDateTimeOptions = {
   invalidFallback?: string;
 };
 
+export function formatDottedDate(date: Date) {
+  return format(date, 'yyyy.M.d');
+}
+
 /**
  * Formats timestamps with compact current-year dates.
  */

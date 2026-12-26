@@ -75,7 +75,6 @@ export default function CharacterHistoryDisplay({ history }: { history: readonly
                       year={entry.year}
                       date={entry.date}
                       href={entry.noticeUrl}
-                      compact
                     />
                   </strong>
                   <span>
