@@ -66,9 +66,7 @@ export default function ExternalLinksDisplay() {
         <section key={group.title} className='space-y-3'>
           <h3 className='text-lg font-semibold text-gray-700 dark:text-gray-200'>{group.title}</h3>
           {group.description ? (
-            <p className='mx-auto max-w-2xl text-sm text-gray-500 dark:text-gray-400'>
-              {group.description}
-            </p>
+            <p className='text-muted-foreground mx-auto max-w-2xl text-sm'>{group.description}</p>
           ) : null}
           <div className='flex flex-wrap justify-center gap-4'>
             {group.items.map((item) => {

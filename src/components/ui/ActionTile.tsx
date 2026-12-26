@@ -97,7 +97,9 @@ export default function ActionTile({
 
   const descriptionClasses = cn(
     'mt-1 text-sm',
-    tone === 'active' ? 'text-blue-700 dark:text-blue-300' : 'text-gray-500 dark:text-gray-400',
+    tone === 'active'
+      ? 'text-blue-700 dark:text-blue-300'
+      : 'text-muted-foreground dark:text-gray-300',
     allowHoverAccent && 'group-hover/action-tile:text-action-primary-foreground',
     descriptionClassName
   );

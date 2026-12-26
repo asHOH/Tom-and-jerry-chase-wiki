@@ -4,7 +4,7 @@ export default function CreateDateDisplay({ createDate }: { createDate: string |
   }
 
   return (
-    <div className='mt-2 text-xs text-gray-400 md:mt-0 dark:text-gray-500'>
+    <div className='text-muted-foreground mt-2 text-xs md:mt-0'>
       角色上线时间：
       <span className='md:whitespace-pre'>{createDate}</span>
     </div>

@@ -35,7 +35,7 @@ const ArticlePagination: React.FC<ArticlePaginationProps> = ({
       <div className='text-muted-foreground text-sm'>
         第 {currentPage} 页，共 {totalPages} 页
         {!isMobile && (
-          <span className='ml-2 text-xs text-gray-400 dark:text-gray-500'>
+          <span className='text-muted-foreground ml-2 text-xs'>
             (← → 键翻页{selectedCategories.size > 0 ? '，Esc 清除筛选' : ''})
           </span>
         )}
@@ -124,7 +124,7 @@ const ArticlePagination: React.FC<ArticlePaginationProps> = ({
 
       {/* Mobile swipe hint */}
       {isMobile && totalPages > 1 && (
-        <p className='text-xs text-gray-400 dark:text-gray-500'>👆 左右滑动翻页</p>
+        <p className='text-muted-foreground text-xs'>👆 左右滑动翻页</p>
       )}
     </div>
   );

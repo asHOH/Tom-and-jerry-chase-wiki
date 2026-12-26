@@ -26,7 +26,7 @@ export default function CharacterNavigationButtons({
         className={cn(
           'flex items-center gap-2 rounded-lg px-4 py-2 transition-colors',
           previousId
-            ? 'bg-blue-500 text-white hover:bg-blue-600'
+            ? 'bg-action-primary text-action-primary-foreground hover:bg-action-primary-hover'
             : 'cursor-not-allowed bg-gray-300 text-gray-500 dark:bg-gray-700 dark:text-gray-400'
         )}
         whileHover={previousId ? { scale: 1.05 } : {}}
@@ -47,7 +47,7 @@ export default function CharacterNavigationButtons({
         className={cn(
           'flex items-center gap-2 rounded-lg px-4 py-2 transition-colors',
           nextId
-            ? 'bg-blue-500 text-white hover:bg-blue-600'
+            ? 'bg-action-primary text-action-primary-foreground hover:bg-action-primary-hover'
             : 'cursor-not-allowed bg-gray-300 text-gray-500 dark:bg-gray-700 dark:text-gray-400'
         )}
         whileHover={nextId ? { scale: 1.05 } : {}}

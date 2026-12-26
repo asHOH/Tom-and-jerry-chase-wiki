@@ -170,7 +170,7 @@ export default function SkillCardProperties({
         field={e.span}
         update={updateSkill}
         path={`skills.${skillIndex}.aliases`}
-        className='text-xs text-gray-400 dark:text-gray-500'
+        className='text-muted-foreground text-xs'
       />
     );
   }

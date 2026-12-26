@@ -29,7 +29,7 @@ export const VersionDisplay: React.FC = () => {
   };
 
   return (
-    <p className='mt-2 text-sm text-gray-500'>
+    <p className='text-muted-foreground mt-2 text-sm'>
       版本：{formatVersionTime(versionInfo.buildTime, versionInfo.environment)}
     </p>
   );

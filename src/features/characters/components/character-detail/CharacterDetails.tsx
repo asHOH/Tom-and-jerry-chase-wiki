@@ -165,7 +165,7 @@ export default function CharacterDetails({
                           className='inline'
                           data-tutorial-id='character-name-edit'
                         />{' '}
-                        <span className='text-xl font-normal text-gray-400 dark:text-gray-500'>
+                        <span className='text-muted-foreground text-xl font-normal'>
                           ({FACTION_FULL_NAMES[localCharacter.factionId]})
                         </span>
                       </PageTitle>
@@ -206,7 +206,7 @@ export default function CharacterDetails({
                             <PageTitle className='py-0 text-2xl md:text-2xl'>
                               {localCharacter.id}{' '}
                             </PageTitle>
-                            <p className='text-lg font-normal text-gray-400 dark:text-gray-500'>
+                            <p className='text-muted-foreground text-lg font-normal'>
                               ({FACTION_FULL_NAMES[localCharacter.factionId]})
                             </p>
                           </div>
