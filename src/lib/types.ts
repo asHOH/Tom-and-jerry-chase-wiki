@@ -13,7 +13,7 @@ import type {
   PublishedEntityHistory,
   PublishedRelatedEntityHistory,
 } from '@/context/PublishedEntityHistoryContext';
-import { SkillType } from '@/data/types';
+import type { CharacterRelation, SkillType } from '@/data/types';
 import { Card, Character, FactionId } from '@/data';
 
 // Extended types with faction information (used in components)
@@ -52,6 +52,7 @@ export type KnowledgeCardDetailsProps = {
 
 export type CharacterDetailsProps = {
   character: DeepReadonly<CharacterWithFaction>;
+  publishedRelations?: DeepReadonly<CharacterRelation>;
   gameHistory?: readonly HistoryEntry[] | undefined;
   contentWriters?: readonly string[];
   contentEditors?: readonly ContentEditor[];

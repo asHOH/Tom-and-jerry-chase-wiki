@@ -4,12 +4,12 @@ import React from 'react';
 
 import { useEditableDomain } from '@/hooks/useEditableGameData';
 import { specialSkills } from '@/data/static';
-import type { CharacterRelationItem, FactionId } from '@/data/types';
+import type { FactionId } from '@/data/types';
 
 import RelationItemSelector from '../character-relations/RelationItemSelector';
 
 type Props = {
-  selected: CharacterRelationItem[];
+  selected: readonly { id: string }[];
   factionId: FactionId;
   onSelect: (skillName: string) => void;
   disabled?: boolean;
