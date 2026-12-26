@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ComponentProps } from 'react';
+import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
 import { useSearchParams } from 'next/navigation';
 import useSWR from 'swr';
 
@@ -20,6 +20,7 @@ import PermissionGroupManagement, {
 } from '@/features/admin/components/PermissionGroupManagement';
 import UserManagement from '@/features/admin/components/UserManagement';
 import Button from '@/components/ui/Button';
+import Notice from '@/components/ui/Notice';
 
 type Category = Database['public']['Tables']['categories']['Row'];
 
@@ -91,6 +92,49 @@ const ADMIN_TABS: readonly AdminTab[] = [
 
 const isAdminTab = (value: string | null): value is AdminTab =>
   value !== null && ADMIN_TABS.includes(value as AdminTab);
+
+function AdminList<Data>({
+  label,
+  request,
+  children,
+}: {
+  label: string;
+  request: {
+    data: Data | undefined;
+    error: unknown;
+    isValidating: boolean;
+    mutate: () => Promise<unknown>;
+  };
+  children?: (data: Data) => ReactNode;
+}) {
+  const { data, error, isValidating, mutate } = request;
+  return (
+    <>
+      {error ? (
+        <Notice
+          variant={data === undefined ? 'error' : 'warning'}
+          className='mb-4 flex flex-wrap items-center justify-between gap-2'
+        >
+          <span>
+            {label}
+            {data === undefined ? '加载失败。' : '刷新失败，当前显示上次加载的数据。'}
+          </span>
+          <Button
+            variant='secondary'
+            size='sm'
+            loading={isValidating}
+            onClick={() => void mutate()}
+          >
+            重试
+          </Button>
+        </Notice>
+      ) : data === undefined ? (
+        <Notice className='mb-4'>正在加载{label}…</Notice>
+      ) : null}
+      {data !== undefined && children?.(data)}
+    </>
+  );
+}
 
 const AdminPanel = () => {
   const [activeTab, setActiveTab] = useState<AdminTab>('actions');
@@ -168,28 +212,13 @@ const AdminPanel = () => {
     searchParams,
   ]);
 
-  const { data: users = [], mutate: mutateUsers } = useSWR(
-    enableUserAccess ? 'users' : null,
-    fetchUsers
-  );
-
-  const { data: categories = [], mutate: mutateCategories } = useSWR(
-    enableCategoryAccess ? 'categories' : null,
-    fetchCategories
-  );
-  const { data: groupsData, mutate: mutateGroups } = useSWR(
-    enableGroupAccess ? 'permission-groups' : null,
-    fetchGroups
-  );
-
-  const { data: blocksData, mutate: mutateBlocks } = useSWR(
-    enableBlockAccess ? 'admin-blocks' : null,
-    fetchBlocks
-  );
-  const { data: noticesData, mutate: mutateNotices } = useSWR(
-    enableNoticeAccess ? 'admin-notices' : null,
-    fetchNotices
-  );
+  // A restricted response can omit memberships. Never reuse it for group assignments.
+  const usersKey = enableGroupAccess ? 'admin-users-with-groups' : 'admin-users';
+  const users = useSWR(enableUserAccess ? usersKey : null, fetchUsers);
+  const categories = useSWR(enableCategoryAccess ? 'categories' : null, fetchCategories);
+  const groups = useSWR(enableGroupAccess ? 'permission-groups' : null, fetchGroups);
+  const blocks = useSWR(enableBlockAccess ? 'admin-blocks' : null, fetchBlocks);
+  const notices = useSWR(enableNoticeAccess ? 'admin-notices' : null, fetchNotices);
 
   const getTabClassName = (tab: AdminTab) =>
     cn(
@@ -211,9 +240,9 @@ const AdminPanel = () => {
             className={getTabClassName('users')}
           >
             用户管理
-            {users.length > 0 && (
+            {users.data && users.data.length > 0 && (
               <span className='ml-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-100 px-1.5 text-xs font-medium text-blue-600 dark:bg-blue-900/30 dark:text-blue-400'>
-                {users.length}
+                {users.data.length}
               </span>
             )}
           </Button>
@@ -271,33 +300,47 @@ const AdminPanel = () => {
       </div>
 
       {enableUserAccess && activeTab === 'users' && (
-        <UserManagement
-          users={users}
-          groups={groupsData?.groups ?? []}
-          canAssignGroups={permissions.has('group.assign')}
-          canUpdateUsers={permissions.has('user.update')}
-          mutateUsers={mutateUsers}
-        />
+        <AdminList label='用户列表' request={users}>
+          {(data) => (
+            <>
+              {enableGroupAccess && <AdminList label='用户组' request={groups} />}
+              <UserManagement
+                users={data}
+                groups={enableGroupAccess ? groups.data?.groups : undefined}
+                canViewGroups={enableGroupAccess}
+                canAssignGroups={permissions.has('group.assign') && !groups.error && !users.error}
+                canUpdateUsers={permissions.has('user.update')}
+                mutateUsers={users.mutate}
+              />
+            </>
+          )}
+        </AdminList>
       )}
 
       {enableGroupAccess && activeTab === 'groups' && (
-        <PermissionGroupManagement
-          groups={groupsData?.groups ?? []}
-          catalog={groupsData?.catalog ?? []}
-          resourceOptions={groupsData?.resourceOptions ?? {}}
-          canManage={permissions.has('group.manage')}
-          mutateGroups={mutateGroups}
-        />
+        <AdminList label='用户组' request={groups}>
+          {(data) => (
+            <PermissionGroupManagement
+              {...data}
+              canManage={permissions.has('group.manage')}
+              mutateGroups={groups.mutate}
+            />
+          )}
+        </AdminList>
       )}
 
       {enableCategoryAccess && activeTab === 'categories' && (
-        <CategoryManagement
-          categories={categories}
-          canCreate={permissions.has('category.create')}
-          canUpdate={permissions.has('category.update')}
-          canDelete={permissions.has('category.delete')}
-          mutateCategories={mutateCategories}
-        />
+        <AdminList label='分类列表' request={categories}>
+          {(data) => (
+            <CategoryManagement
+              categories={data}
+              canCreate={permissions.has('category.create')}
+              canUpdate={permissions.has('category.update')}
+              canDelete={permissions.has('category.delete')}
+              mutateCategories={categories.mutate}
+            />
+          )}
+        </AdminList>
       )}
 
       <GameDataActionModeration
@@ -308,18 +351,21 @@ const AdminPanel = () => {
       />
 
       {enableNoticeAccess && activeTab === 'notices' && (
-        <NoticeManagement notices={noticesData?.notices ?? []} mutateNotices={mutateNotices} />
+        <AdminList label='公告列表' request={notices}>
+          {(data) => <NoticeManagement notices={data.notices} mutateNotices={notices.mutate} />}
+        </AdminList>
       )}
 
       {enableBlockAccess && activeTab === 'blocks' && (
-        <BlockManagement
-          blocks={blocksData?.blocks ?? []}
-          logs={blocksData?.logs ?? []}
-          users={blocksData?.users ?? []}
-          resourceOptions={blocksData?.resourceOptions ?? {}}
-          canManage={permissions.has('block.manage')}
-          mutateBlocks={mutateBlocks}
-        />
+        <AdminList label='封禁记录' request={blocks}>
+          {(data) => (
+            <BlockManagement
+              {...data}
+              canManage={permissions.has('block.manage')}
+              mutateBlocks={blocks.mutate}
+            />
+          )}
+        </AdminList>
       )}
     </div>
   );

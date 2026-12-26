@@ -23,7 +23,8 @@ type User = {
 
 type UserManagementProps = {
   users: User[];
-  groups: PermissionGroup[];
+  groups: PermissionGroup[] | undefined;
+  canViewGroups: boolean;
   canAssignGroups: boolean;
   canUpdateUsers: boolean;
   mutateUsers: () => void;
@@ -32,6 +33,7 @@ type UserManagementProps = {
 const UserManagement: React.FC<UserManagementProps> = ({
   users,
   groups,
+  canViewGroups,
   canAssignGroups,
   canUpdateUsers,
   mutateUsers,
@@ -41,6 +43,16 @@ const UserManagement: React.FC<UserManagementProps> = ({
   const [modalOpen, setModalOpen] = useState(false);
   const [openGroupUserId, setOpenGroupUserId] = useState<string | null>(null);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const groupLabel = (user: User) => {
+    if (user.groupIds.length === 0) return '未分配用户组';
+    const names = groups
+      ?.filter((group) => user.groupIds.includes(group.id))
+      .map((group) => group.name);
+    return names?.length === user.groupIds.length
+      ? names.join('、')
+      : `${user.groupIds.length} 个用户组`;
+  };
 
   const handleOpenModal = (user: User) => {
     setSelectedUser(user);
@@ -182,9 +194,11 @@ const UserManagement: React.FC<UserManagementProps> = ({
                 <th className='px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-slate-200'>
                   昵称
                 </th>
-                <th className='px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-slate-200'>
-                  用户组
-                </th>
+                {canViewGroups && (
+                  <th className='px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-slate-200'>
+                    用户组
+                  </th>
+                )}
                 <th className='px-4 py-2 text-left text-sm font-medium text-gray-700 dark:text-slate-200'>
                   操作
                 </th>
@@ -203,72 +217,66 @@ const UserManagement: React.FC<UserManagementProps> = ({
                       {user.nickname}
                     </Link>
                   </td>
-                  <td className='px-4 py-3 text-sm text-gray-600 dark:text-gray-300'>
-                    <div className='w-52'>
-                      <Button
-                        variant='unstyled'
-                        type='button'
-                        aria-expanded={openGroupUserId === user.id}
-                        onClick={() =>
-                          setOpenGroupUserId((current) => (current === user.id ? null : user.id))
-                        }
-                        className='bg-surface flex min-h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-700 transition-colors hover:border-blue-400 dark:border-slate-600 dark:text-slate-200 dark:hover:border-blue-500'
-                      >
-                        <span
-                          className='truncate'
-                          title={
-                            groups
-                              .filter((group) => user.groupIds.includes(group.id))
-                              .map((group) => group.name)
-                              .join('、') || '未分配用户组'
+                  {canViewGroups && (
+                    <td className='px-4 py-3 text-sm text-gray-600 dark:text-gray-300'>
+                      <div className='w-52'>
+                        <Button
+                          variant='unstyled'
+                          type='button'
+                          disabled={!groups}
+                          aria-expanded={!!groups && openGroupUserId === user.id}
+                          onClick={() =>
+                            setOpenGroupUserId((current) => (current === user.id ? null : user.id))
                           }
+                          className='bg-surface flex min-h-9 w-full items-center justify-between gap-2 rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-700 transition-colors enabled:cursor-pointer enabled:hover:border-blue-400 disabled:border-transparent dark:border-slate-600 dark:text-slate-200 dark:enabled:hover:border-blue-500'
                         >
-                          {groups
-                            .filter((group) => user.groupIds.includes(group.id))
-                            .map((group) => group.name)
-                            .join('、') || '未分配用户组'}
-                        </span>
-                        <ChevronDownIcon
-                          size={16}
-                          className={cn(
-                            'shrink-0 transition-transform',
-                            openGroupUserId === user.id && 'rotate-180'
+                          <span className='truncate' title={groupLabel(user)}>
+                            {groupLabel(user)}
+                          </span>
+                          {groups && (
+                            <ChevronDownIcon
+                              size={16}
+                              className={cn(
+                                'shrink-0 transition-transform',
+                                openGroupUserId === user.id && 'rotate-180'
+                              )}
+                            />
                           )}
-                        />
-                      </Button>
-                      {openGroupUserId === user.id && (
-                        <div className='border-border bg-surface-raised text-foreground mt-1 max-h-64 w-full overflow-y-auto rounded-md border p-1 shadow-lg'>
-                          {groups.map((group) => {
-                            const checked = user.groupIds.includes(group.id);
-                            return (
-                              <label
-                                key={group.id}
-                                className='hover:bg-control flex cursor-pointer items-center gap-2 rounded px-2 py-2 text-sm'
-                              >
-                                <input
-                                  type='checkbox'
-                                  checked={checked}
-                                  disabled={!canAssignGroups}
-                                  onChange={() => {
-                                    const next = checked
-                                      ? user.groupIds.filter((id) => id !== group.id)
-                                      : [...user.groupIds, group.id];
-                                    void handleGroupUpdate(user.id, next);
-                                  }}
-                                />
-                                <span className='truncate'>{group.name}</span>
-                              </label>
-                            );
-                          })}
-                          {groups.length === 0 && (
-                            <p className='px-2 py-3 text-center text-sm text-gray-500 dark:text-gray-400'>
-                              暂无用户组
-                            </p>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </td>
+                        </Button>
+                        {groups && openGroupUserId === user.id && (
+                          <div className='border-border bg-surface-raised text-foreground mt-1 max-h-64 w-full overflow-y-auto rounded-md border p-1 shadow-lg'>
+                            {groups.map((group) => {
+                              const checked = user.groupIds.includes(group.id);
+                              return (
+                                <label
+                                  key={group.id}
+                                  className='hover:bg-control flex cursor-pointer items-center gap-2 rounded px-2 py-2 text-sm'
+                                >
+                                  <input
+                                    type='checkbox'
+                                    checked={checked}
+                                    disabled={!canAssignGroups}
+                                    onChange={() => {
+                                      const next = checked
+                                        ? user.groupIds.filter((id) => id !== group.id)
+                                        : [...user.groupIds, group.id];
+                                      void handleGroupUpdate(user.id, next);
+                                    }}
+                                  />
+                                  <span className='truncate'>{group.name}</span>
+                                </label>
+                              );
+                            })}
+                            {groups.length === 0 && (
+                              <p className='px-2 py-3 text-center text-sm text-gray-500 dark:text-gray-400'>
+                                暂无用户组
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </td>
+                  )}
                   <td className='px-4 py-3 text-sm'>
                     {canUpdateUsers && (
                       <Button size='sm' onClick={() => handleOpenModal(user)}>
@@ -281,7 +289,7 @@ const UserManagement: React.FC<UserManagementProps> = ({
               {users.length === 0 && (
                 <tr>
                   <td
-                    colSpan={3}
+                    colSpan={canViewGroups ? 3 : 2}
                     className='px-4 py-6 text-center text-gray-500 dark:text-gray-400'
                   >
                     暂无用户
