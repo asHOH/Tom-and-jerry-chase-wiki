@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 
 import { getCardRankColors, getFactionButtonColors } from '@/lib/design';
 import { createRankFilter, RANK_OPTIONS, useFilterState } from '@/lib/filterUtils';
@@ -15,11 +15,14 @@ import { cards } from '@/data/static';
 import type { FactionId } from '@/data/types';
 import { CatalogGrid, CatalogGridItem } from '@/components/ui/CatalogGrid';
 import CatalogPageShell from '@/components/ui/CatalogPageShell';
+import ClearFiltersButton from '@/components/ui/ClearFiltersButton';
 import FilterLabel from '@/components/ui/FilterLabel';
 import FilterRow from '@/components/ui/FilterRow';
 
 import CostRangeSlider from './CostRangeSlider';
 import KnowledgeCardDisplay from './KnowledgeCardDisplay';
+
+const COST_LIMITS: [number, number] = [2, 7];
 
 type Props = {
   description?: string;
@@ -35,19 +38,28 @@ export default function KnowledgeCardGrid({ description, data = cards, published
     selectedFilters: selectedRanks,
     toggleFilter: toggleRankFilter,
     hasFilter: hasRankFilter,
+    clearFilters: clearRankFilters,
   } = useFilterState<string>();
-  const [costRange, setCostRange] = useState<[number, number]>([2, 7]);
+  const [costRange, setCostRange] = useState(COST_LIMITS);
   const [selectedFaction, setSelectedFaction] = useState<FactionId | null>(null);
   const costLabelId = useId();
+  const lowerInputRef = useRef<HTMLInputElement>(null);
   const { handleSelectCard } = useAppContext();
 
-  const sourceCards = isEditMode ? cardsEditSnapshot : data;
+  const sourceCards = Object.values(isEditMode ? cardsEditSnapshot : data);
   const filteredAndSortedCards = sortCardsByRank(
-    Object.values(sourceCards)
+    sourceCards
       .filter(createRankFilter(selectedRanks))
       .filter((card) => card.cost >= costRange[0] && card.cost <= costRange[1])
       .filter((card) => !selectedFaction || card.factionId === selectedFaction)
   );
+
+  const clearFilters = () => {
+    setSelectedFaction(null);
+    clearRankFilters();
+    setCostRange(COST_LIMITS);
+    lowerInputRef.current?.focus();
+  };
 
   const cardNodes = useMemo(() => {
     return filteredAndSortedCards.map((card, index) => (
@@ -103,31 +115,34 @@ export default function KnowledgeCardGrid({ description, data = cards, published
             aria-labelledby={costLabelId}
           >
             <FilterLabel id={costLabelId} full='费用筛选:' />
-            <div className='flex w-full max-w-md min-w-0'>
-              <div
-                className='flex w-full items-center rounded-lg bg-transparent px-2 text-gray-700 dark:text-gray-300'
-                aria-label='费用筛选'
-              >
-                <CostRangeSlider
-                  min={2}
-                  max={7}
-                  value={costRange}
-                  onChange={setCostRange}
-                  className='w-full'
-                />
-              </div>
-            </div>
+            <CostRangeSlider
+              lowerInputRef={lowerInputRef}
+              min={COST_LIMITS[0]}
+              max={COST_LIMITS[1]}
+              value={costRange}
+              onChange={setCostRange}
+              className='max-w-md min-w-0 px-2 text-gray-700 dark:text-gray-300'
+            />
           </div>
         </>
       }
     >
-      <CatalogGrid
-        items={cardNodes}
-        minItemWidth={150}
-        mobileMinItemWidth={110}
-        estimatedRowHeight={240}
-        mobileEstimatedRowHeight={180}
-      />
+      {cardNodes.length === 0 ? (
+        <div className='space-y-3 py-8 text-center'>
+          <p role='status' className='text-muted-foreground'>
+            {sourceCards.length ? '没有符合条件的知识卡' : '暂无知识卡'}
+          </p>
+          {sourceCards.length > 0 && <ClearFiltersButton onClick={clearFilters} />}
+        </div>
+      ) : (
+        <CatalogGrid
+          items={cardNodes}
+          minItemWidth={150}
+          mobileMinItemWidth={110}
+          estimatedRowHeight={240}
+          mobileEstimatedRowHeight={180}
+        />
+      )}
     </CatalogPageShell>
   );
 }

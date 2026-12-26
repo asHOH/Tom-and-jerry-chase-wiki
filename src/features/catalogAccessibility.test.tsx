@@ -9,6 +9,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import {
   achievements,
   buffs,
+  cards,
   characters,
   entities,
   fixtures,
@@ -30,6 +31,7 @@ import ItemGrid from '@/features/items/components/item-grid/ItemGrid';
 import ItemGroupDetails from '@/features/items/components/itemGroups/itemGroup-detail/ItemGroupDetails';
 import ItemGroupGrid from '@/features/items/components/itemGroups/itemGroup-grid/ItemGroupGrid';
 import KnowledgeCardDisplay from '@/features/knowledge-cards/components/knowledge-card-grid/KnowledgeCardDisplay';
+import KnowledgeCardGrid from '@/features/knowledge-cards/components/knowledge-card-grid/KnowledgeCardGrid';
 import MapGrid from '@/features/maps/map-grid/MapGrid';
 import ModeGrid from '@/features/modes/components/mode-grid/ModeGrid';
 import SpecialSkillGrid from '@/features/special-skills/components/special-skill-grid/SpecialSkillGrid';
@@ -202,6 +204,75 @@ it.each([
   expect(container.querySelector('a a')).not.toBeInTheDocument();
   expect(within(link).getByRole('presentation')).toHaveAttribute('alt', '');
   expect(within(link).queryByRole('img')).not.toBeInTheDocument();
+});
+
+it('exposes both cost bounds, permits equal costs and resets every filter from no results', () => {
+  const catCard = cards['乘胜追击']!;
+  const mouseCard = cards['回家']!;
+  render(<KnowledgeCardGrid data={{ [catCard.id]: catCard, [mouseCard.id]: mouseCard }} />);
+  const lower = screen.getByRole('slider', { name: '最低费用' });
+  const upper = screen.getByRole('slider', { name: '最高费用' });
+  const faction = screen.getByRole('button', { name: '鼠阵营' });
+  const grade = screen.getByRole('button', { name: 'S级' });
+  fireEvent.click(faction);
+  fireEvent.click(grade);
+  fireEvent.change(lower, { target: { value: '7' } });
+  expect(upper).toHaveAttribute('min', '7');
+  expect(lower).toHaveAttribute('aria-valuetext', '7费');
+  expect(screen.getByRole('status')).toHaveTextContent('没有符合条件的知识卡');
+  fireEvent.change(lower, { target: { value: '6' } });
+  fireEvent.change(upper, { target: { value: '6' } });
+  expect(lower).toHaveAttribute('max', '6');
+  expect(screen.getByRole('link')).toHaveAccessibleName(/回家/);
+  fireEvent.change(lower, { target: { value: '4' } });
+  fireEvent.change(upper, { target: { value: '4' } });
+  fireEvent.click(screen.getByRole('button', { name: '清除筛选' }));
+  expect(faction).toHaveAttribute('aria-pressed', 'false');
+  expect(grade).toHaveAttribute('aria-pressed', 'false');
+  expect(lower).toHaveFocus();
+  expect(lower).toHaveValue('2');
+  expect(upper).toHaveValue('7');
+  expect(screen.getAllByRole('link')).toHaveLength(2);
+});
+
+it('distinguishes scrolling from a cost tap and keeps the opposite bound fixed across a drag', () => {
+  render(<KnowledgeCardGrid data={{}} />);
+  const lower = screen.getByRole('slider', { name: '最低费用' });
+  const upper = screen.getByRole('slider', { name: '最高费用' });
+  const track = screen
+    .getByRole('group', { name: /费用筛选/ })
+    .querySelector<HTMLElement>('.touch-pan-y')!;
+  track.setPointerCapture = jest.fn();
+  jest.spyOn(track, 'getBoundingClientRect').mockReturnValue({ left: 0, width: 300 } as DOMRect);
+  const touch = (type: string, clientX: number, clientY = 0) => {
+    const event = new MouseEvent(type, { bubbles: true, clientX, clientY });
+    fireEvent(track, Object.assign(event, { pointerType: 'touch', pointerId: 1, isPrimary: true }));
+  };
+
+  touch('pointerdown', 125);
+  touch('pointercancel', 125);
+  touch('pointermove', 175);
+  expect(lower).toHaveValue('2');
+  touch('pointerdown', 125);
+  touch('pointermove', 126, 20);
+  touch('pointercancel', 126, 20);
+  expect(lower).toHaveValue('2');
+  touch('pointerdown', 125);
+  touch('pointerup', 125);
+  expect(lower).toHaveValue('4');
+  touch('pointerdown', 275);
+  touch('pointermove', 75);
+  expect(lower).toHaveValue('3');
+  expect(upper).toHaveValue('4');
+  touch('pointerup', 25);
+  expect(lower).toHaveValue('2');
+  expect(upper).toHaveValue('4');
+});
+
+it('does not suggest clearing filters when no knowledge cards were supplied', () => {
+  render(<KnowledgeCardGrid data={{}} />);
+  expect(screen.getByRole('status')).toHaveTextContent('暂无知识卡');
+  expect(screen.queryByRole('button', { name: '清除筛选' })).not.toBeInTheDocument();
 });
 
 it('keeps buff groups and cards in first-seen order before ungrouped cards when filtering', () => {
