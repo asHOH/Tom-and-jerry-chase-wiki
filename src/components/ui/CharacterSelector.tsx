@@ -8,7 +8,7 @@ import { cn } from '@/lib/design';
 import { useEditableDomain } from '@/hooks/useEditableGameData';
 import { FACTION_NAMES } from '@/constants/factions';
 import { characters } from '@/data/static';
-import type { CharacterRelationItem, FactionId } from '@/data/types';
+import type { FactionId } from '@/data/types';
 import { BaseDialog } from '@/components/ui/BaseDialog';
 import Button from '@/components/ui/Button';
 import { FormInput } from '@/components/ui/FormControls';
@@ -29,7 +29,7 @@ export function CharacterSelector({
   currentCharacterId: string;
   factionId: FactionId;
   relationType: RelationKey;
-  existingRelations: CharacterRelationItem[];
+  existingRelations: readonly { id: string }[];
   onSelect: (characterId: string) => void;
   disabled?: boolean;
 }) {

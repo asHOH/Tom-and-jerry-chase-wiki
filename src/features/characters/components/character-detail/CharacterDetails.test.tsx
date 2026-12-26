@@ -61,12 +61,16 @@ jest.mock('@/context/EditModeContext', () => ({
 }));
 
 jest.mock('@/hooks/useEditableGameData', () => ({
-  useEditableDomain: (entityType: string, fallback: unknown) => [
-    mockIsEditModeRequested && mockRuntimeStatus === 'ready'
-      ? (mockDraftDomains?.[entityType] ?? fallback)
-      : fallback,
-    jest.fn(),
-  ],
+  useEditableDomain: (
+    entityType: string,
+    fallback: unknown,
+    projectDraft?: (data: unknown) => unknown
+  ) => {
+    const draft = mockDraftDomains?.[entityType];
+    if (!mockIsEditModeRequested || mockRuntimeStatus !== 'ready' || !draft)
+      return [fallback, jest.fn()];
+    return [projectDraft ? projectDraft(draft) : draft, jest.fn()];
+  },
   useEditableEntity: ({ entityId }: { entityId: string }, fallback: unknown) => [
     mockIsEditModeRequested && mockRuntimeStatus === 'ready'
       ? (mockDraftDomains?.characters?.[entityId] ?? fallback)

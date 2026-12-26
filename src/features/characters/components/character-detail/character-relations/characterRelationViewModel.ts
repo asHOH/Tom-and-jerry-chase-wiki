@@ -1,3 +1,4 @@
+import type { DeepReadonly } from '@/types/deep-readonly';
 import { cards } from '@/data/static';
 import type {
   CharacterRelationItem,
@@ -13,6 +14,8 @@ import {
   getCharacterRelationTagLabels,
   normalizeCharacterRelationTags,
 } from '@/features/characters/utils/characterRelationTags';
+
+type RelationItem = DeepReadonly<CharacterRelationItem>;
 
 export type RelationItemOptions = {
   characterId?: string;
@@ -113,7 +116,7 @@ const optionalRelationActions = (
     : {}),
 });
 
-const relationTagFields = (item: CharacterRelationItem, relationKind: TraitRelationKind) => ({
+const relationTagFields = (item: RelationItem, relationKind: TraitRelationKind) => ({
   tags: normalizeCharacterRelationTags(item.tags),
   tagLabels: getCharacterRelationTagLabels(item.tags, relationKind),
 });
@@ -127,7 +130,7 @@ export const sortByImportance = <T extends { isMinor?: boolean }>(items: T[]): T
   });
 
 export const buildCharacterItems = (
-  combined: readonly CharacterRelationItem[],
+  combined: readonly RelationItem[],
   getImageUrl: (id: string) => string,
   handleSelectCharacter: (id: string) => void,
   ariaLabels: { view: (id: string) => string; edit: (id: string) => string },
@@ -161,7 +164,7 @@ export const buildCharacterItems = (
 };
 
 export const buildKnowledgeCardItems = (
-  items: readonly CharacterRelationItem[] | undefined,
+  items: readonly RelationItem[] | undefined,
   navigateToCard: (id: string) => void,
   options: RelationItemOptions
 ): KnowledgeCardDisplayItem[] =>
@@ -190,7 +193,7 @@ export const buildKnowledgeCardItems = (
     .filter(Boolean) as KnowledgeCardDisplayItem[];
 
 export const buildSpecialSkillItems = (
-  items: readonly CharacterRelationItem[] | undefined,
+  items: readonly RelationItem[] | undefined,
   navigateToSkill: (id: string) => void,
   targetFaction: FactionId,
   specialSkillsData: Record<FactionId, Record<string, { imageUrl?: string }>>,
@@ -218,7 +221,7 @@ export const buildSpecialSkillItems = (
   });
 
 export const buildMapItems = (
-  items: readonly CharacterRelationItem[] | undefined,
+  items: readonly RelationItem[] | undefined,
   navigateToMap: (id: string) => void,
   mapsData: Record<string, { imageUrl?: string }>,
   options: RelationItemOptions
@@ -245,7 +248,7 @@ export const buildMapItems = (
   });
 
 export const buildModeItems = (
-  items: readonly CharacterRelationItem[] | undefined,
+  items: readonly RelationItem[] | undefined,
   navigateToMode: (id: string) => void,
   modesData: Record<string, { imageUrl?: string }>,
   options: RelationItemOptions

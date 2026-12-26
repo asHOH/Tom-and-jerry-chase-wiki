@@ -120,6 +120,7 @@ it('uses the normalized character route key for skill aliases and self-reference
   );
   const padded = await getPublishedReferenceRoute('characters', ' 汤姆 ');
   expect(padded!.referencePage).toEqual(canonical!.referencePage);
+  expect(padded!.relations).toEqual(canonical!.relations);
   jest.mocked(readFreshApprovedActionRows).mockResolvedValue([]);
   invalidatePublicGameDataActionsCache();
 });

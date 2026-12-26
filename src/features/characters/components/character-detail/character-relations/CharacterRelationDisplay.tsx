@@ -2,17 +2,18 @@
 
 import React from 'react';
 
+import type { DeepReadonly } from '@/types/deep-readonly';
 import { AssetManager } from '@/lib/assetManager';
-import { useEditableDomain, useEditableEntity } from '@/hooks/useEditableGameData';
+import type { EditDomainDraft } from '@/lib/edit/editSession';
+import { useEditableDomain, type EditableUpdate } from '@/hooks/useEditableGameData';
 import { useNavigation } from '@/hooks/useNavigation';
 import { useAppContext } from '@/context/AppContext';
 import { useEditMode } from '@/context/EditModeContext';
-import { maps, modes, specialSkills, characters as staticCharacters } from '@/data/static';
-import type { CharacterRelationItem, FactionId, TraitRelationKind } from '@/data/types';
+import { maps, modes, specialSkills } from '@/data/static';
+import type { CharacterRelation, FactionId, TraitRelationKind } from '@/data/types';
 import {
   addCharacterRelationItem,
   getCharacterRelationDescriptionPath,
-  getEditableCharacterRelations,
   removeCharacterRelationItem,
   toggleCharacterRelationMinor,
   updateCharacterRelationDescription,
@@ -25,7 +26,6 @@ import {
 import { CharacterSelector } from '@/components/ui/CharacterSelector';
 
 import KnowledgeCardSelector from '../knowledge-cards/KnowledgeCardSelector';
-import { usePublishedCharacter } from '../PublishedCharacterContext';
 import SpecialSkillSelector from '../skills/SpecialSkillSelector';
 import {
   AdvantageIcon,
@@ -59,29 +59,25 @@ import ModeSelector from './ModeSelector';
 type Props = {
   id: string;
   factionId: FactionId;
+  relations: DeepReadonly<CharacterRelation>;
+  updateCharacters: EditableUpdate<EditDomainDraft<'characters'>>;
 };
 
-const CharacterRelationDisplay: React.FC<Props> = ({ id, factionId }) => {
+const CharacterRelationDisplay: React.FC<Props> = ({
+  id,
+  factionId,
+  relations: char,
+  updateCharacters,
+}) => {
   'use no memo';
   const { isEditMode } = useEditMode();
   const [mapsSnapshot] = useEditableDomain('maps', maps);
   const [modesSnapshot] = useEditableDomain('modes', modes);
   const [specialSkillsSnapshot] = useEditableDomain('specialSkills', specialSkills);
-  const [charactersSnapshot, updateCharacters] = useEditableDomain('characters', staticCharacters);
-  const publishedCharacter = usePublishedCharacter(id);
   const getImageUrl = React.useCallback(
     (targetId: string) =>
       AssetManager.getCharacterImageUrl(targetId, factionId === 'cat' ? 'mouse' : 'cat'),
     [factionId]
-  );
-  const [characterSnapshot] = useEditableEntity(
-    { entityType: 'characters', entityId: id },
-    publishedCharacter
-  )!;
-  const char = getEditableCharacterRelations(
-    charactersSnapshot,
-    id,
-    characterSnapshot as Partial<Record<TraitRelationKind, CharacterRelationItem[]>>
   );
   const { handleSelectCharacter } = useAppContext();
   const { navigate } = useNavigation();

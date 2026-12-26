@@ -116,37 +116,21 @@ export default async function CharacterPage({
   const character = readModel.data;
   const gameHistory = getHistory([character.id, ...(character.aliases ?? [])]);
 
-  if (!hasSupabasePublicConfig()) {
-    return (
-      <CharacterDetailsClient
-        referencePage={readModel.referencePage}
-        character={character}
-        gameHistory={gameHistory}
-        contentWriters={contentWriterData.writers}
-        contentEditors={contentWriterData.editors}
-        publishedRevision={readModel.revision}
-        publishedHistory={readModel.history}
-        {...(readModel.relatedHistory === undefined
-          ? {}
-          : { publishedRelatedHistory: readModel.relatedHistory })}
-      >
-        {docPage ? <CharacterDocs docPage={docPage}></CharacterDocs> : null}
-      </CharacterDetailsClient>
-    );
-  }
-
-  const articleContent = docPage
-    ? Promise.resolve([])
-    : getEmbeddedArticlesForCharacter(characterId);
+  const hasConfig = hasSupabasePublicConfig();
+  const articleContent =
+    hasConfig && !docPage ? getEmbeddedArticlesForCharacter(characterId) : null;
 
   return (
     <>
-      <StructuredData
-        data={generateStructuredData(characterId, character, contentWriterData.writers)}
-      />
+      {hasConfig && (
+        <StructuredData
+          data={generateStructuredData(characterId, character, contentWriterData.writers)}
+        />
+      )}
       <CharacterDetailsClient
         referencePage={readModel.referencePage}
         character={character}
+        publishedRelations={readModel.relations}
         gameHistory={gameHistory}
         contentWriters={contentWriterData.writers}
         contentEditors={contentWriterData.editors}
@@ -157,12 +141,12 @@ export default async function CharacterPage({
           : { publishedRelatedHistory: readModel.relatedHistory })}
       >
         {docPage ? (
-          <CharacterDocs docPage={docPage}></CharacterDocs>
-        ) : (
+          <CharacterDocs docPage={docPage} />
+        ) : articleContent ? (
           <Suspense fallback={null}>
             <CharacterArticle content={articleContent} />
           </Suspense>
-        )}
+        ) : null}
       </CharacterDetailsClient>
     </>
   );

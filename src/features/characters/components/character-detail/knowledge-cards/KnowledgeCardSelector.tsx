@@ -3,12 +3,12 @@
 import React from 'react';
 
 import { cards } from '@/data/static';
-import type { CharacterRelationItem, FactionId } from '@/data/types';
+import type { FactionId } from '@/data/types';
 
 import RelationItemSelector from '../character-relations/RelationItemSelector';
 
 type Props = {
-  selected: CharacterRelationItem[];
+  selected: readonly { id: string }[];
   onSelect: (cardName: string) => void;
   factionId: FactionId;
   disabled?: boolean;

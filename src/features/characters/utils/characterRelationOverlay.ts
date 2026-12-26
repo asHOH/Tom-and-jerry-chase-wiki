@@ -2,7 +2,7 @@ import type { DeepReadonly } from '@/types/deep-readonly';
 import { CHARACTER_RELATION_KINDS } from '@/lib/edit/characterRelationActions';
 import { setNestedProperty } from '@/lib/editUtils';
 import type { CharacterWithFaction } from '@/lib/types';
-import type { CharacterRelationItem, TraitRelationKind } from '@/data/types';
+import type { CharacterRelation, CharacterRelationItem, TraitRelationKind } from '@/data/types';
 import {
   applyCharacterRelationOverrides,
   getCharacterRelation,
@@ -19,7 +19,6 @@ import {
   normalizeCharacterRelationTags,
 } from './characterRelationTags';
 
-export type EditableCharacterRelations = Record<TraitRelationKind, CharacterRelationItem[]>;
 type CharacterRelationOverlayRecord = Partial<
   Record<TraitRelationKind, readonly Readonly<CharacterRelationItem>[]>
 >;
@@ -67,18 +66,17 @@ export const getCharacterRelationDescriptionPath = (
 
 export const getEditableCharacterRelations = (
   characters: CharacterRelationsSource,
-  characterId: string,
-  character?: unknown
-): EditableCharacterRelations => {
-  const characterRecord = character ?? characters[characterId];
+  characterId: string
+): CharacterRelation => {
+  const characterRecord = characters[characterId];
   const projectedRelations = getCharacterRelation(characters, characterId);
 
   if (!characterRecord || typeof characterRecord !== 'object') {
-    return projectedRelations as EditableCharacterRelations;
+    return projectedRelations;
   }
 
   const relationRecord = characterRecord as CharacterRelationOverlayRecord;
-  const next = { ...projectedRelations } as EditableCharacterRelations;
+  const next = { ...projectedRelations };
   const explicitRelations = getExplicitCharacterRelation(characters, characterId);
 
   CHARACTER_RELATION_KINDS.forEach((relationKind) => {

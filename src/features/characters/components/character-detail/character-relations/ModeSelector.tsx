@@ -4,12 +4,11 @@ import React from 'react';
 
 import { useEditableDomain } from '@/hooks/useEditableGameData';
 import { modes } from '@/data/static';
-import type { CharacterRelationItem } from '@/data/types';
 
 import RelationItemSelector from './RelationItemSelector';
 
 type Props = {
-  selected: CharacterRelationItem[];
+  selected: readonly { id: string }[];
   onSelect: (modeName: string) => void;
   disabled?: boolean;
 };

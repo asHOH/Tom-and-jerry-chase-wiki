@@ -67,11 +67,13 @@ it('clears both directions when removing a conflicting non-character draft', () 
 });
 
 it('keeps invalid legacy items visible for correction in the editor', () => {
-  expect(
-    getEditableCharacterRelations(characters, '莱特宁', {
-      counteredBy: [{ id: '__overlay_only__', description: 'overlay', isMinor: true }],
-    }).counteredBy
-  ).toEqual([{ id: '__overlay_only__', description: 'overlay', isMinor: true }]);
+  const stored = [
+    { id: '__overlay_only__', description: 'overlay', isMinor: true },
+    { id: '莱特宁', description: 'invalid self-relation', isMinor: true },
+  ];
+  Object.assign(characters['莱特宁']!, { counteredBy: stored });
+  expect(getCharacterRelation(characters, '莱特宁').counteredBy).not.toContainEqual(stored[1]);
+  expect(getEditableCharacterRelations(characters, '莱特宁').counteredBy).toEqual(stored);
 });
 
 it('projects retired shared tags in both views and records edits with the original before-value', () => {
