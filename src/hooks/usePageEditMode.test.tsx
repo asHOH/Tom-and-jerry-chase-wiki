@@ -97,6 +97,9 @@ function PageEditModeProbe() {
       <button type='button' onClick={() => discardChanges()}>
         discard
       </button>
+      <button type='button' onClick={() => discardChanges({ showToast: false })}>
+        discard-silently
+      </button>
       <button type='button' onClick={() => publish('hook publish')}>
         publish
       </button>
@@ -194,6 +197,23 @@ describe('usePageEditMode', () => {
       expect(screen.getByTestId('page-action-count')).toHaveTextContent('1');
     });
     expect(mockShowToast).not.toHaveBeenCalledWith(expect.stringContaining('已恢复草稿'), 4000);
+  });
+
+  it('reports a restored draft once and supports discarding it silently', () => {
+    seedCharacters([
+      {
+        op: 'set',
+        path: `${TEST_CHARACTER_ID}.description`,
+        oldValue: 'canonical description',
+        newValue: 'draft',
+      },
+    ]);
+    renderInEditMode();
+    fireEvent.click(screen.getByRole('button', { name: 'refresh' }));
+    expect(mockShowToast).toHaveBeenCalledWith('已恢复草稿 (1 条修改)', 4000);
+    fireEvent.click(screen.getByRole('button', { name: 'discard-silently' }));
+    expect(screen.getByTestId('page-dirty')).toHaveTextContent('false');
+    expect(mockShowToast).toHaveBeenCalledTimes(1);
   });
 
   it('should discard only the current entity draft and preserve remaining drafts', async () => {
