@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 
-import { formatArticleDate } from '@/lib/dateUtils';
+import { formatCompactDateTime } from '@/lib/dateUtils';
 import Button from '@/components/ui/Button';
 import { confirmDialog } from '@/components/ui/dialogs';
 
@@ -107,7 +107,7 @@ export function TopicSection({
               </div>
               <div className='mt-2 text-xs text-gray-500 dark:text-gray-400'>
                 — <AuthorLink nickname={topic.author.nickname} />{' '}
-                {formatArticleDate(topic.createdAt)}
+                {formatCompactDateTime(topic.createdAt, { relativeRecent: true })}
               </div>
             </>
           )}
@@ -240,7 +240,8 @@ function ReplyItem({
               {reply.content}
             </div>
             <div className='mt-1 text-xs text-gray-500 dark:text-gray-400'>
-              — <AuthorLink nickname={reply.author.nickname} /> {formatArticleDate(reply.createdAt)}
+              — <AuthorLink nickname={reply.author.nickname} />{' '}
+              {formatCompactDateTime(reply.createdAt, { relativeRecent: true })}
               {userNickname && reply.author.nickname === userNickname && (
                 <span className='ml-1'>（我）</span>
               )}

@@ -2,7 +2,7 @@
 
 import { use, useEffect, useRef } from 'react';
 
-import { formatCompactDate } from '@/lib/dateUtils';
+import { formatDottedDate } from '@/lib/dateUtils';
 import { sanitizeHTML } from '@/lib/xssUtils';
 import { contributors } from '@/data/contributors';
 import ArticleViewCount from '@/features/articles/components/ArticleViewCount';
@@ -91,9 +91,7 @@ export default function CharacterArticle({
 
     const title = single.title?.trim() || DEFAULT_ARTICLE_TITLE;
     const authors = single.authors ?? [];
-    const dateText = single.createdAt
-      ? formatCompactDate(single.createdAt, { invalidFallback: '' })
-      : '';
+    const dateText = formatDottedDate(single.createdAt);
     const categoryName = single.categoryName ?? null;
 
     return (
@@ -174,9 +172,7 @@ export default function CharacterArticle({
           buttonClassName='px-2'
           items={normalizedArticles.map((article) => {
             const title = article.title?.trim() || DEFAULT_ARTICLE_TITLE;
-            const dateText = article.createdAt
-              ? formatCompactDate(article.createdAt, { invalidFallback: '' })
-              : '';
+            const dateText = formatDottedDate(article.createdAt);
             const articleCategoryName = article.categoryName ?? null;
 
             return {
