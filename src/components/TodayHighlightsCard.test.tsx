@@ -6,7 +6,7 @@ import TodayHighlightsCard from './TodayHighlightsCard';
 
 jest.mock('@/lib/gameUtils', () => ({
   ...jest.requireActual('@/lib/gameUtils'),
-  getGameDate: () => new Date(2026, 10, 22),
+  getGameDate: () => new Date(2026, 4, 3),
 }));
 
 jest.mock('@/context/TraitsContext', () => ({
@@ -78,6 +78,6 @@ describe('TodayHighlightsCard', () => {
       'href',
       '/mechanics/traitCollection'
     );
-    expect(screen.getAllByText('2026年11月22日')).toHaveLength(1);
+    expect(screen.getAllByText('2026.5.3')).toHaveLength(1);
   });
 });
