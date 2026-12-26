@@ -63,10 +63,37 @@ it('pins the exact serialized body and UUID across reload even when retry option
   expect(stored().gameDataRecovery.body).toBe(first.body);
   session.dispose();
   session = create({ publish });
+  expect(session.readDraft(scope).retry).toEqual({
+    message: options.message,
+    submitMode: options.submitMode,
+  });
+  expect((await session.publishDraft(scope, { submitMode: 'default' })).status).toBe('failed');
+  expect((await session.publishDraft(scope, { message: 'changed' })).status).toBe('failed');
+  expect(publish).toHaveBeenCalledTimes(1);
   expect(await session.publishDraft(scope)).toEqual(success);
   expect(publish.mock.calls[1]![0]).toEqual(first);
+  expect(session.readDraft(scope).retry).toBeUndefined();
   expect(window.localStorage.getItem(historyKey)).toBeNull();
   expect(window.sessionStorage.getItem(operationKey)).toBeNull();
+});
+
+it('only offers retry for the original scoped history, even if compacted entries match', async () => {
+  const session = create({ publish: jest.fn().mockRejectedValue(new Error('uncertain')) });
+  edit(session);
+  const options = { message: 'only A', submitMode: 'force_pending' } as const;
+  await session.publishDraft(scope, options);
+  const other = { kind: 'entity', entity: { entityType: 'characters', entityId: 'B' } } as const;
+  session.updateEntity(other.entity, (draft) => {
+    draft.description = 'unrelated';
+  });
+  expect(session.readDraft(other).retry).toBeUndefined();
+  expect(session.readDraft({ kind: 'domain', entityType: 'characters' }).retry).toBeUndefined();
+  expect(session.readDraft(scope).retry).toEqual(options);
+  const originalEntries = session.readDraft(scope).publishEntries;
+  edit(session, 'later');
+  edit(session);
+  expect(session.readDraft(scope).publishEntries).toEqual(originalEntries);
+  expect(session.readDraft(scope).retry).toBeUndefined();
 });
 
 it('reuses concurrent identical calls, blocks discard, and leaves late callbacks to the next session', async () => {

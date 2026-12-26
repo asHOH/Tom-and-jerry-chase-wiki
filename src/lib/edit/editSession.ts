@@ -37,6 +37,8 @@ export type EditDraftState = Readonly<{
   actionCount: number;
   publishEntries: readonly ActionHistoryEntry[];
   persistence: 'saved' | 'unsaved' | 'conflict';
+  /** Only the original message and mode are shown. The journal owns the exact request. */
+  retry?: Readonly<{ message: string; submitMode: GameDataSubmitMode }>;
 }>;
 
 export type EditDraftOverviewItem = Readonly<{
