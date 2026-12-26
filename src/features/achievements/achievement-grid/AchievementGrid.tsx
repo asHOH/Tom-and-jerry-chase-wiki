@@ -8,7 +8,7 @@ import { useEditableDomain } from '@/hooks/useEditableGameData';
 import { usePublishedRevision } from '@/hooks/usePublishedRevision';
 import { FACTION_FULL_NAMES } from '@/constants/factions';
 import { achievements } from '@/data/static';
-import type { Achievement, FactionId } from '@/data/types';
+import type { FactionId } from '@/data/types';
 import { CatalogGrid, CatalogGridItem } from '@/components/ui/CatalogGrid';
 import CatalogPageShell from '@/components/ui/CatalogPageShell';
 import FilterRow from '@/components/ui/FilterRow';
@@ -25,25 +25,19 @@ export default function AchievementGridClient({
   publishedRevision,
 }: AchievementGridProps) {
   usePublishedRevision('achievements', publishedRevision);
-  const [selectedFactions, setSelectedFactions] = useState<FactionId[]>([]);
+  const [selectedFaction, setSelectedFaction] = useState<FactionId | null>(null);
 
   const [achievementsSnapshot] = useEditableDomain('achievements', data);
-  const allAchievements = [
-    ...Object.values(achievementsSnapshot.cat),
-    ...Object.values(achievementsSnapshot.mouse),
-  ] as unknown as Achievement[];
-  const filteredAchievements = allAchievements.filter((achievement) => {
-    if (selectedFactions.length === 0) return true;
-    return selectedFactions.includes(achievement.factionId);
-  });
-
   const achievementCardNodes = useMemo(() => {
+    const filteredAchievements = selectedFaction
+      ? Object.values(achievementsSnapshot[selectedFaction])
+      : [...Object.values(achievementsSnapshot.cat), ...Object.values(achievementsSnapshot.mouse)];
     return filteredAchievements.map((achievement) => (
       <CatalogGridItem key={`${achievement.factionId}-${achievement.name}`}>
         <AchievementCardDisplay achievement={achievement} />
       </CatalogGridItem>
     ));
-  }, [filteredAchievements]);
+  }, [achievementsSnapshot, selectedFaction]);
 
   return (
     <CatalogPageShell
@@ -53,12 +47,8 @@ export default function AchievementGridClient({
         <FilterRow<FactionId>
           label='阵营筛选:'
           options={['cat', 'mouse']}
-          isActive={(f) => selectedFactions.includes(f)}
-          onToggle={(f) =>
-            setSelectedFactions((prev) =>
-              prev.includes(f) ? prev.filter((x) => x !== f) : [...prev, f]
-            )
-          }
+          isActive={(f) => selectedFaction === f}
+          onToggle={(f) => setSelectedFaction(selectedFaction === f ? null : f)}
           getOptionLabel={(f) => FACTION_FULL_NAMES[f]}
           getOptionColors={getFactionButtonColors}
         />

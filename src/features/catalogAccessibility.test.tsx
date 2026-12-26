@@ -206,6 +206,26 @@ it.each([
   expect(within(link).queryByRole('img')).not.toBeInTheDocument();
 });
 
+it('switches achievement factions and clears the active faction on a second tap', () => {
+  const mouse = Object.values(achievements.mouse)[0]!;
+  render(
+    <AchievementGrid
+      data={{ cat: { [achievement.name]: achievement }, mouse: { [mouse.name]: mouse } }}
+    />
+  );
+  const catButton = screen.getByRole('button', { name: '猫阵营' });
+  const mouseButton = screen.getByRole('button', { name: '鼠阵营' });
+  fireEvent.click(catButton);
+  expect(screen.getAllByRole('link')).toHaveLength(1);
+  fireEvent.click(mouseButton);
+  expect(catButton).toHaveAttribute('aria-pressed', 'false');
+  expect(mouseButton).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('link')).toHaveAccessibleName(`查看${mouse.name}成就详情`);
+  fireEvent.click(mouseButton);
+  expect(screen.getAllByRole('link')).toHaveLength(2);
+  expect(mouseButton).toHaveAttribute('aria-pressed', 'false');
+});
+
 it('keeps achievement text accessible after a failed thumbnail and retries a changed URL', () => {
   const grid = (imageUrl: string) => (
     <AchievementGrid

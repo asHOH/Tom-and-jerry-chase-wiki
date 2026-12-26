@@ -57,12 +57,7 @@ export default function WinRatesClient({ description, characterLookup }: WinRate
     () => new Set(WIN_RATE_COLUMNS.map((column) => column.key))
   );
 
-  const {
-    selectedFilters: selectedFactions,
-    toggleFilter: toggleFaction,
-    clearFilters: clearFactions,
-    hasAnyFilters: hasAnyFactionFilters,
-  } = useFilterState<FactionId>();
+  const [selectedFaction, setSelectedFaction] = useState<FactionId | null>(null);
 
   const {
     selectedFilters: selectedRanks,
@@ -97,11 +92,11 @@ export default function WinRatesClient({ description, characterLookup }: WinRate
     () =>
       getWinRateDisplayRows(enrichedData, {
         ranks: selectedRanks,
-        factions: selectedFactions,
+        factions: new Set(selectedFaction ? [selectedFaction] : []),
         sortColumn: effectiveSortColumn,
         sortDirection: effectiveSortDirection,
       }),
-    [enrichedData, selectedRanks, selectedFactions, effectiveSortColumn, effectiveSortDirection]
+    [enrichedData, selectedRanks, selectedFaction, effectiveSortColumn, effectiveSortDirection]
   );
 
   const summaryData = useMemo(() => {
@@ -221,8 +216,8 @@ export default function WinRatesClient({ description, characterLookup }: WinRate
           <FilterRow<FactionId>
             label='阵营筛选:'
             options={['cat', 'mouse']}
-            isActive={(opt) => selectedFactions.has(opt)}
-            onToggle={(opt) => toggleFaction(opt)}
+            isActive={(opt) => selectedFaction === opt}
+            onToggle={(opt) => setSelectedFaction(selectedFaction === opt ? null : opt)}
             getOptionLabel={(opt) => FACTION_NAMES[opt]}
             getOptionColors={getFactionButtonColors}
           />
@@ -237,11 +232,11 @@ export default function WinRatesClient({ description, characterLookup }: WinRate
             />
           )}
 
-          {(hasAnyFactionFilters || hasAnyRankFilters) && (
+          {(selectedFaction || hasAnyRankFilters) && (
             <div className='mt-2 flex justify-center md:mt-4'>
               <ClearFiltersButton
                 onClick={() => {
-                  clearFactions();
+                  setSelectedFaction(null);
                   clearRanks();
                 }}
               />

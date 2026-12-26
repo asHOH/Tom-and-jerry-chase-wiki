@@ -124,6 +124,16 @@ describe('WinRatesClient', () => {
     );
   });
 
+  it('switches factions and clears the active faction when selected again', () => {
+    clickOption('S24 (2025.4.30-5.25)');
+    clickOption('猫');
+    clickOption('鼠');
+    expect(characterNames()).toEqual(['海盗杰瑞']);
+    expect(screen.getByRole('button', { name: '猫' })).toHaveAttribute('aria-pressed', 'false');
+    clickOption('鼠');
+    expect(characterNames()).toEqual(['海盗杰瑞', '蓝猫']);
+  });
+
   it('clears rank and faction filters while preserving season, sorting and columns', () => {
     clickOption('S24 (2025.4.30-5.25)');
     clickOption('至尊传奇');

@@ -119,7 +119,7 @@ export default function ItemClient({ description, data = items, publishedRevisio
           />
 
           <FilterRow<FactionId | 'none'>
-            label='阵营筛选:'
+            label='阵营筛选（多选）:'
             options={['cat', 'mouse', 'none']}
             isActive={(f) => selectedFactions.includes(f)}
             activeTone={(f) => (f === 'none' ? 'strongNeutral' : 'default')}

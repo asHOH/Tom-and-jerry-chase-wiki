@@ -184,7 +184,7 @@ export default function EntityClient({ description, data = entities, publishedRe
 
           {/* 阵营筛选 */}
           <FilterRow<FactionId | 'other'>
-            label='阵营筛选:'
+            label='阵营筛选（多选）:'
             options={['cat', 'mouse', 'other']}
             isActive={(f) => selectedFactions.includes(f)}
             activeTone={(f) => (f === 'other' ? 'strongNeutral' : 'default')}
