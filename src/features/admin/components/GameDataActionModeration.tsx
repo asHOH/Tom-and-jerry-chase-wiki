@@ -35,8 +35,13 @@ export default function GameDataActionModeration({
 
   return (
     <>
-      {error && <Notice variant='error'>改动列表加载失败，请重试刷新</Notice>}
+      {error && (
+        <Notice variant='error' className='mb-4'>
+          改动列表加载失败，请重试。
+        </Notice>
+      )}
       <GameDataActionModerationPanel
+        hasPageError={Boolean(error)}
         canApproveActions={permissions.has('game_data_action.approve')}
         canRejectActions={permissions.has('game_data_action.reject')}
         canRevokeActions={permissions.has('game_data_action.revoke')}

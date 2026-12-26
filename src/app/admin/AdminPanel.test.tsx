@@ -354,6 +354,7 @@ describe('AdminPanel', () => {
       currentPage: 1,
       totalPages: 1,
       isPageLoading: false,
+      hasPageError: false,
       onFirstPage: expect.any(Function),
       onNextPage: expect.any(Function),
       onPreviousPage: expect.any(Function),

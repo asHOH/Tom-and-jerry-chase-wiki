@@ -12,6 +12,38 @@ jest.mock('@/context/ToastContext', () => ({
   useToast: () => ({ success: jest.fn(), error: jest.fn() }),
 }));
 
+it('keeps the moderation filters available on failure without reporting a confirmed empty page', async () => {
+  const originalFetch = global.fetch;
+  global.fetch = jest
+    .fn()
+    .mockResolvedValueOnce({ ok: false })
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ submissions: [], totalCount: 0, totalPages: 0 }),
+    });
+  try {
+    render(
+      <SWRConfig value={{ provider: () => new Map() }}>
+        <GameDataActionModeration
+          permissions={{ grants: permissionGrantsForProfile('reviewer'), has: () => true }}
+          active
+          enabled
+          onPendingCountChange={jest.fn()}
+        />
+      </SWRConfig>
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent('改动列表加载失败');
+    expect(screen.getByTitle('过滤状态')).toBeEnabled();
+    expect(screen.queryByText('本页没有符合条件的改动')).not.toBeInTheDocument();
+    expect(screen.queryByText('第 0 / 0 页')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '重试' }));
+    expect(await screen.findByText('本页没有符合条件的改动')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
 it('coordinates the real panel, list cache, activation, permissions, and count reporting', async () => {
   let totalCount = 101;
   const originalFetch = global.fetch;
