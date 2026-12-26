@@ -20,6 +20,7 @@ const article = (id: string, title: string) => ({
   id,
   title,
   content: 'Guide content',
+  createdAt: '2019-06-13T08:00:00',
   authors: [],
 });
 const writes = () => fetchMock.mock.calls.filter(([, options]) => options?.method === 'POST');
@@ -48,6 +49,7 @@ async function show(articles: ReturnType<typeof article>[]) {
 
 it('records the first article once on a visit, without waiting for an article click', async () => {
   await show([article('first', 'First'), article('second', 'Second')]);
+  expect(screen.getByText('更新于 2019.6.13')).toBeInTheDocument();
   expect(writes()).toEqual([['/api/articles/first/views/', { method: 'POST', keepalive: true }]]);
   expect(await screen.findByText('浏览: 12')).toBeInTheDocument();
 
@@ -60,6 +62,7 @@ it('records the first article once on a visit, without waiting for an article cl
 
 it('also counts the single-article presentation once', async () => {
   await show([article('single', 'Single')]);
+  expect(screen.getByText('更新于 2019.6.13')).toBeInTheDocument();
   expect(writes()).toHaveLength(1);
   expect(writes()[0]?.[0]).toBe('/api/articles/single/views/');
 });

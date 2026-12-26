@@ -38,6 +38,27 @@ const newVersion = {
 };
 
 describe('ArticleDiffViewer', () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('shows a dotted date and a relative timestamp on opposite sides of the cutoff', () => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date(2026, 4, 12, 9));
+    render(
+      <ArticleDiffViewer
+        articleId='article-1'
+        oldVersion={{ ...oldVersion, created_at: new Date(2026, 4, 9, 23, 59).toISOString() }}
+        newVersion={{ ...newVersion, created_at: new Date(2026, 4, 10, 0, 1).toISOString() }}
+        oldVersionNumber={1}
+        newVersionNumber={2}
+      />
+    );
+
+    expect(screen.getByText('2026.5.9 23:59')).toBeInTheDocument();
+    expect(screen.getByText('前天 00:01')).toBeInTheDocument();
+  });
+
   it('renders chronological metadata, semantic inline changes, navigation, and newer content', () => {
     const { container } = render(
       <ArticleDiffViewer

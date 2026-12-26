@@ -8,7 +8,7 @@ import { Masonry } from 'react-plock';
 import { buildArticleListHref, type ArticleListParams } from '@/lib/articles/listParams';
 import { AssetManager } from '@/lib/assetManager';
 import { usePermissions } from '@/lib/auth/PermissionProvider';
-import { formatCompactDate } from '@/lib/dateUtils';
+import { formatDottedDate } from '@/lib/dateUtils';
 import { cn } from '@/lib/design';
 import { shouldIgnorePageNavigationKey } from '@/lib/keyboardNavigation';
 import { useMobile } from '@/hooks/useMediaQuery';
@@ -359,14 +359,14 @@ export default function ArticlesClient({
                       <div className='items-left text-muted-foreground flex flex-col justify-between text-xs'>
                         <span>
                           发布:{' '}
-                          {formatCompactDate(article.created_at, {
+                          {formatDottedDate(article.created_at, {
                             invalidFallback: '日期未知',
                           })}
                         </span>
                         {latestVersion && (
                           <span>
                             更新:{' '}
-                            {formatCompactDate(latestVersion.created_at, {
+                            {formatDottedDate(latestVersion.created_at, {
                               invalidFallback: '日期未知',
                             })}
                           </span>
