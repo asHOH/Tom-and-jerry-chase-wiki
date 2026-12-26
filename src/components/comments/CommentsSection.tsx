@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import { usePermissions } from '@/lib/auth/PermissionProvider';
 import type { ApiComment } from '@/lib/comments/types';
-import { formatArticleDate } from '@/lib/dateUtils';
+import { formatCompactDateTime } from '@/lib/dateUtils';
 import { useMobile } from '@/hooks/useMediaQuery';
 import { useUser } from '@/hooks/useUser';
 import Button from '@/components/ui/Button';
@@ -109,7 +109,7 @@ export default function CommentsSection({
             ) : null}
           </div>
           <div className='shrink-0 text-xs text-gray-500 dark:text-gray-400'>
-            {formatArticleDate(comment.created_at)}
+            {formatCompactDateTime(comment.created_at, { relativeRecent: true })}
           </div>
         </div>
 

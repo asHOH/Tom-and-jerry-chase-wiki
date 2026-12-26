@@ -137,6 +137,35 @@ describe('EditModeToolbar', () => {
     expect(screen.getByDisplayValue('publish failed')).toBeInTheDocument();
   });
 
+  it('still allows acknowledging a server conflict when advisory checks are unavailable', async () => {
+    const props = createProps();
+    props.onPublish.mockResolvedValue(false);
+    renderToolbar({
+      ...props,
+      pendingAwarenessUnavailable: true,
+      pendingOverlap: {
+        error: 'pending_action_overlap',
+        pendingAcknowledgementToken: 'v1:server-token',
+        targets: [],
+        affectedPathCount: 1,
+        ownCount: 0,
+        otherCount: 1,
+        publicCount: 0,
+        truncated: false,
+      },
+    });
+    fireEvent.click(getPublishButton());
+    fireEvent.click(screen.getByRole('checkbox', { name: /CC BY/ }));
+    expect(getPublishButton()).toBeDisabled();
+    fireEvent.click(screen.getByRole('checkbox', { name: /我了解/ }));
+    fireEvent.click(getPublishButton());
+    await waitFor(() =>
+      expect(props.onPublish).toHaveBeenCalledWith(undefined, {
+        pendingAcknowledgementToken: 'v1:server-token',
+      })
+    );
+  });
+
   it('exits edit mode after a successful publish', async () => {
     const props = createProps();
     props.onPublish.mockResolvedValue(true);
@@ -239,6 +268,35 @@ describe('EditModeToolbar', () => {
     await waitFor(() => {
       expect(props.onPublish).toHaveBeenCalledWith(undefined, { submitMode: 'force_pending' });
     });
+  });
+
+  it('keeps the original mode on retry even when it is no longer selectable', async () => {
+    const props = createProps();
+    props.onPublish.mockResolvedValue(false);
+    renderToolbar({
+      ...props,
+      advancedSubmit: {
+        available: true,
+        defaultOutcome: 'public_pending',
+        modes: ['default', 'force_pending'],
+      },
+      draftInfo: {
+        actionCount: 2,
+        retry: { message: '原说明', submitMode: 'force_public_pending' },
+      },
+    });
+    fireEvent.click(getPublishButton());
+    expect(screen.getByRole('textbox')).toHaveAttribute('readonly');
+    expect(screen.getByText(/仅自动公开/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '自动公开' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('button', { name: '确认重试' }));
+    await waitFor(() =>
+      expect(props.onPublish).toHaveBeenCalledWith('原说明', {
+        submitMode: 'force_public_pending',
+      })
+    );
+    expect(props.onExitEditMode).not.toHaveBeenCalled();
   });
 
   it('restores the default advanced submit copy when switching back to default mode', () => {

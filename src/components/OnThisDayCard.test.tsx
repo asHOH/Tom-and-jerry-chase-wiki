@@ -33,7 +33,7 @@ describe('OnThisDayCard', () => {
     getEntriesMock.mockReturnValue({
       topTier: [
         { year: 2019, date: '6.13', description: '角色上线' },
-        { year: 2019, date: '6.13-6.20', description: '活动期间' },
+        { year: 2019, date: '6.13-06.20', description: '活动期间' },
         { year: 2018, date: '6.13', description: '测试期间' },
       ],
       others: [],
@@ -41,8 +41,10 @@ describe('OnThisDayCard', () => {
     render(<OnThisDayCard />);
 
     const link = screen.getByRole('link');
-    expect(link).toHaveTextContent(/^2019年 · 6月13日$/);
-    expect(link).toHaveAccessibleName('2019年6月13日官方更新公告（在新标签页打开）');
+    expect(link).toHaveTextContent(/^2019\.6\.13$/);
+    expect(link).toHaveAccessibleName('2019.6.13官方更新公告（在新标签页打开）');
+    expect(screen.getByText('2019.6.13-6.20')).toBeInTheDocument();
+    expect(screen.getByText('2018.6.13')).toBeInTheDocument();
     expect(link).toHaveAttribute('href', 'https://mp.weixin.qq.com/s/nr8_1MeE1PHf86dmqZWG9w');
     expect(link).toHaveAttribute('target', '_blank');
     expect(link.closest('li')).toHaveTextContent('角色上线');
@@ -53,7 +55,7 @@ describe('OnThisDayCard', () => {
 
     expect(screen.getByRole('heading', { name: '历史上的今天' })).toBeInTheDocument();
     expect(screen.getAllByRole('listitem')).toHaveLength(1);
-    expect(screen.getByText('2015年 · 5月13日')).toBeInTheDocument();
+    expect(screen.getByText('2015.5.13')).toBeInTheDocument();
     expect(screen.getByText('网易获得《猫和老鼠》IP代理权。')).toBeInTheDocument();
     expect(screen.getAllByText('IP代理权确认')).toHaveLength(1);
     expect(screen.queryByText('游戏开启第三次测试。')).not.toBeInTheDocument();

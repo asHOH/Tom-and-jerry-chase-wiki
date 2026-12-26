@@ -3,7 +3,8 @@ import 'server-only';
 import { cache } from 'react';
 
 import type { ReferenceCatalog } from '@/lib/referenceSources';
-import type { FactionId, SingleItemTypeName } from '@/data/types';
+import type { CharacterRelation, FactionId, SingleItemTypeName } from '@/data/types';
+import { getCharacterRelation } from '@/features/characters/utils/relationReadModel';
 
 import {
   projectKnowledgeCardCharacters,
@@ -37,6 +38,7 @@ type Scoped = 'achievements' | 'specialSkills';
 type Unscoped = Exclude<Domain, Scoped>;
 
 type RelatedData = {
+  characters: { relations: CharacterRelation };
   cards: { charactersData: ReturnType<typeof projectKnowledgeCardCharacters> };
   specialSkills: { charactersData: ReturnType<typeof projectSpecialSkillCharacters> };
   modes: {
@@ -49,7 +51,9 @@ type DetailRead<D extends Domain> = Omit<PublishedEntityRouteReadModel<D>, 'data
   referencePage: PackedReferencePage;
 } & (D extends keyof RelatedData ? RelatedData[D] : unknown);
 
-function relatedData(type: Domain, catalog: ReferenceCatalog) {
+function relatedData(type: Domain, entityId: string, catalog: ReferenceCatalog) {
+  if (type === 'characters')
+    return { relations: getCharacterRelation(catalog.characters, entityId) };
   if (type === 'cards')
     return { charactersData: projectKnowledgeCardCharacters(catalog.characters) };
   if (type === 'specialSkills')
@@ -97,7 +101,12 @@ async function readReferenceRoute(
         ]
       : [root];
   const { page, data } = await getReferencePage(snapshot, type, targets);
-  return { ...entity, data: record, referencePage: page, ...relatedData(type, data) };
+  return {
+    ...entity,
+    data: record,
+    referencePage: page,
+    ...relatedData(type, entity.entityId, data),
+  };
 }
 
 // Reuse the entity reader's metadata/history work and keep every client prop on the same snapshot.

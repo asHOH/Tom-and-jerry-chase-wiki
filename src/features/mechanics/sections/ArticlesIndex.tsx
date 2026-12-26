@@ -6,14 +6,16 @@ import BuffMDX from '../articles/Buff.mdx';
 import CharacterMDX from '../articles/Character.mdx';
 import DamageMDX from '../articles/Damage.mdx';
 import ExpMDX from '../articles/Exp.mdx';
-import HpMDX from '../articles/Hp.mdx';
 import ItemMDX from '../articles/Item.mdx';
 import MapMDX from '../articles/Map.mdx';
 import ModeMDX from '../articles/Mode.mdx';
 import MoveMDX from '../articles/Move.mdx';
 import ObjectMDX from '../articles/Object.mdx';
 import PrepareMDX from '../articles/Prepare.mdx';
+import RefreshMDX from '../articles/Refresh.mdx';
+import RoleMDX from '../articles/Role.mdx';
 import SkillMDX from '../articles/Skill.mdx';
+import ViewMDX from '../articles/View.mdx';
 
 export function Object() {
   return (
@@ -33,13 +35,6 @@ export function Exp() {
   return (
     <StyledMDX className='article-content'>
       <ExpMDX />
-    </StyledMDX>
-  );
-}
-export function Hp() {
-  return (
-    <StyledMDX className='article-content'>
-      <HpMDX />
     </StyledMDX>
   );
 }
@@ -85,6 +80,21 @@ export function Prepare() {
     </StyledMDX>
   );
 }
+export function Refresh() {
+  return (
+    <StyledMDX className='article-content'>
+      <RefreshMDX />
+    </StyledMDX>
+  );
+}
+
+export function Role() {
+  return (
+    <StyledMDX className='article-content'>
+      <RoleMDX />
+    </StyledMDX>
+  );
+}
 
 export function Skill() {
   return (
@@ -98,6 +108,14 @@ export function Buff() {
   return (
     <StyledMDX className='article-content'>
       <BuffMDX />
+    </StyledMDX>
+  );
+}
+
+export function View() {
+  return (
+    <StyledMDX className='article-content'>
+      <ViewMDX />
     </StyledMDX>
   );
 }

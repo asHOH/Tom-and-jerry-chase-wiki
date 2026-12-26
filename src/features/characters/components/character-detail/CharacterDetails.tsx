@@ -5,8 +5,7 @@ import dynamic from 'next/dynamic';
 
 import type { DeepReadonly } from '@/types/deep-readonly';
 import { cn } from '@/lib/design';
-import type { HistoryEntry } from '@/lib/historyUtils';
-import type { CharacterWithFaction, ContentEditor } from '@/lib/types';
+import type { CharacterDetailsProps } from '@/lib/types';
 import { useEditableDomain, useEditableEntity } from '@/hooks/useEditableGameData';
 import { useLocalCharacter } from '@/hooks/useLocalEditEntity';
 import { useMobile } from '@/hooks/useMediaQuery';
@@ -56,14 +55,6 @@ const LocalCharacterHistoryDisplay = dynamic(
   () => import('./info-displays/LocalCharacterHistoryDisplay')
 );
 
-interface CharacterDetailsWithTutorialProps {
-  character: DeepReadonly<CharacterWithFaction>;
-  gameHistory?: readonly HistoryEntry[] | undefined;
-  contentWriters?: readonly string[];
-  contentEditors?: readonly ContentEditor[];
-  children?: React.ReactNode;
-}
-
 function generateSpecialImageUrl(characterId: string): string {
   return `/images/specialCharacters/${characterId}.png`;
 }
@@ -88,11 +79,12 @@ function CharacterImage({ characterId, imageUrl }: { characterId: string; imageU
 
 export default function CharacterDetails({
   character,
+  publishedRelations,
   gameHistory,
   contentWriters,
   contentEditors,
   children,
-}: CharacterDetailsWithTutorialProps) {
+}: CharacterDetailsProps) {
   const editMode = useEditMode();
   const traits = useTraitsData();
   const { isEditMode } = editMode;
@@ -104,13 +96,14 @@ export default function CharacterDetails({
     { entityType: 'characters', entityId: sourceId },
     character
   );
-  const [charactersSnapshot] = useEditableDomain('characters', staticCharacters);
-  const characterRelations = getEditableCharacterRelations(
-    charactersSnapshot,
-    sourceId,
-    localCharacter
+  const [characterRelations, updateCharacters] = useEditableDomain(
+    'characters',
+    publishedRelations,
+    (draft) => getEditableCharacterRelations(draft, sourceId)
   );
-  const hasCharacterRelations = Object.values(characterRelations).some((items) => items.length > 0);
+  const hasCharacterRelations =
+    characterRelations !== undefined &&
+    Object.values(characterRelations).some((items) => items.length > 0);
   const factionId = localCharacter.factionId!;
   const actorProfileName = Object.hasOwn(staticCharacters, sourceId) ? sourceId : localCharacter.id;
   const skillAnchorIds = useMemo(
@@ -450,11 +443,16 @@ export default function CharacterDetails({
                   ) : null}
                 </div>
               </CharacterSection>
-              {(isEditMode || hasCharacterRelations) && (
+              {characterRelations && (isEditMode || hasCharacterRelations) && (
                 <CharacterSection
                   title={localCharacter.factionId == 'cat' ? '克制关系' : '克制/协作关系'}
                 >
-                  <CharacterRelationDisplay id={sourceId} factionId={factionId} />
+                  <CharacterRelationDisplay
+                    id={sourceId}
+                    factionId={factionId}
+                    relations={characterRelations}
+                    updateCharacters={updateCharacters}
+                  />
                 </CharacterSection>
               )}
               {children}

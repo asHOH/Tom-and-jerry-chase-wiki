@@ -125,20 +125,15 @@ export function getOnThisDayEvents(
   };
 }
 
-function formatMonthDay(part: string): string {
-  const parsed = parseMonthDay(part);
-  return parsed ? `${parsed.month}月${parsed.day}日` : part;
+function formatMonthDay({ month, day }: MonthDay): string {
+  return `${month}.${day}`;
 }
 
 export function formatHistoryEventDate(date: string): string {
-  const parts = date.split('-');
-  if (parts.length === 0 || parts.length > 2) return date;
+  const range = parseDateRange(date);
+  if (!range) return date;
 
-  if (parts.length === 1) return formatMonthDay(parts[0]!);
-
-  let endPart = parts[1]!;
-  const prefix = endPart.startsWith('次年') ? '次年' : '';
-  if (prefix) endPart = endPart.slice(2);
-
-  return `${formatMonthDay(parts[0]!)}–${prefix}${formatMonthDay(endPart)}`;
+  const start = formatMonthDay(range.start);
+  if (!range.end) return start;
+  return `${start}-${range.wrapsYear ? '次年' : ''}${formatMonthDay(range.end)}`;
 }

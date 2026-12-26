@@ -124,7 +124,7 @@ const pageData: ArticleListPageData = {
     {
       id: 'article-1',
       title: '文章一',
-      created_at: '2026-08-01T00:00:00.000Z',
+      created_at: '2026-08-01T08:00:00',
       author_id: 'author-1',
       category_id: mockCategoryA,
       view_count: 3,
@@ -133,7 +133,7 @@ const pageData: ArticleListPageData = {
       current_version: {
         id: 'version-1',
         excerpt: '这是服务端生成的摘要',
-        created_at: '2026-08-02T00:00:00.000Z',
+        created_at: '2026-08-02T09:00:00',
         status: 'approved',
         editor_id: null,
         users_public_view: null,
@@ -162,6 +162,8 @@ describe('ArticlesClient server-driven navigation', () => {
 
     expect(screen.getByText('共 25 篇文章')).toBeInTheDocument();
     expect(screen.getByText('文章一')).toBeInTheDocument();
+    expect(screen.getByText('发布: 2026.8.1')).toBeInTheDocument();
+    expect(screen.getByText('更新: 2026.8.2')).toBeInTheDocument();
     expect(screen.getByText('这是服务端生成的摘要')).toBeInTheDocument();
   });
 

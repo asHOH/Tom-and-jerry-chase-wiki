@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 
+import { formatDottedDate } from '@/lib/dateUtils';
 import { cn } from '@/lib/design';
 import { getGameDate } from '@/lib/gameUtils';
 import onThisDayEvents from '@/data/generated/historyOnThisDay.json';
@@ -54,7 +55,7 @@ export default function OnThisDayCard({ embedded = false }: OnThisDayCardProps) 
           id='on-this-day-heading'
           className={
             embedded
-              ? 'flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white'
+              ? 'flex items-center gap-2 text-base font-bold text-slate-900 md:text-lg dark:text-white'
               : 'text-lg font-bold text-slate-900 dark:text-white'
           }
         >
@@ -65,7 +66,7 @@ export default function OnThisDayCard({ embedded = false }: OnThisDayCardProps) 
         </h2>
         {today && (
           <p className='text-xs font-medium text-sky-700 dark:text-sky-300'>
-            {today.getFullYear()}年{today.getMonth() + 1}月{today.getDate()}日
+            {formatDottedDate(today)}
           </p>
         )}
       </div>

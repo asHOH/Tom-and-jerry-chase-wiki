@@ -5,6 +5,7 @@ import type { EditSession } from '@/lib/edit/editSession';
 import type { PublishedGameDataByType } from '@/lib/gameData/published/types';
 import { EditModeContext } from '@/context/EditModeContext';
 import type { PendingActionAwarenessSource } from '@/context/PendingActionAwarenessContext';
+import EditModeToolbar from '@/components/ui/EditModeToolbar';
 import {
   applyTestEditActions,
   clearTestEditSession,
@@ -97,6 +98,9 @@ function PageEditModeProbe() {
       <button type='button' onClick={() => discardChanges()}>
         discard
       </button>
+      <button type='button' onClick={() => discardChanges({ showToast: false })}>
+        discard-silently
+      </button>
       <button type='button' onClick={() => publish('hook publish')}>
         publish
       </button>
@@ -125,8 +129,25 @@ function PageEditModeProbe() {
   );
 }
 
-function renderInEditMode() {
-  render(
+function PageToolbar({ onExit }: { onExit: () => void }) {
+  const draft = usePageEditMode({
+    entityType: 'characters',
+    entityId: TEST_CHARACTER_ID,
+    showToast: mockShowToast,
+  });
+  return (
+    <EditModeToolbar
+      {...draft}
+      actionCount={draft.getActionCount()}
+      onDiscard={draft.discardChanges}
+      onPublish={draft.publishChanges}
+      onExitEditMode={onExit}
+    />
+  );
+}
+
+function renderInEditMode(children = <PageEditModeProbe />) {
+  return render(
     <EditModeContext.Provider
       value={{
         isEditMode: true,
@@ -135,14 +156,14 @@ function renderInEditMode() {
         setIsPreviewMode: () => {},
       }}
     >
-      <PageEditModeProbe />
+      {children}
     </EditModeContext.Provider>
   );
 }
 
 describe('usePageEditMode', () => {
-  beforeEach(() => {
-    session = installTestEditSession({
+  const installSession = () =>
+    installTestEditSession({
       characters: {
         [TEST_CHARACTER_ID]: {
           id: TEST_CHARACTER_ID,
@@ -159,6 +180,9 @@ describe('usePageEditMode', () => {
       },
       items: { __cross_domain_item__: { description: 'canonical item description' } },
     } as unknown as Partial<PublishedGameDataByType>);
+
+  beforeEach(() => {
+    session = installSession();
     mockPermissionProfile = 'contributor';
     mockShowToast.mockClear();
     mockSetCookie.mockClear();
@@ -194,6 +218,23 @@ describe('usePageEditMode', () => {
       expect(screen.getByTestId('page-action-count')).toHaveTextContent('1');
     });
     expect(mockShowToast).not.toHaveBeenCalledWith(expect.stringContaining('已恢复草稿'), 4000);
+  });
+
+  it('reports a restored draft once and supports discarding it silently', () => {
+    seedCharacters([
+      {
+        op: 'set',
+        path: `${TEST_CHARACTER_ID}.description`,
+        oldValue: 'canonical description',
+        newValue: 'draft',
+      },
+    ]);
+    renderInEditMode();
+    fireEvent.click(screen.getByRole('button', { name: 'refresh' }));
+    expect(mockShowToast).toHaveBeenCalledWith('已恢复草稿 (1 条修改)', 4000);
+    fireEvent.click(screen.getByRole('button', { name: 'discard-silently' }));
+    expect(screen.getByTestId('page-dirty')).toHaveTextContent('false');
+    expect(mockShowToast).toHaveBeenCalledTimes(1);
   });
 
   it('should discard only the current entity draft and preserve remaining drafts', async () => {
@@ -691,7 +732,105 @@ describe('usePageEditMode', () => {
     });
   });
 
-  it('keeps the operation ID across transport failure and acknowledgement retry', async () => {
+  function startPendingSubmit(message: string) {
+    mockPermissionProfile = 'reviewer';
+    const onExit = jest.fn();
+    seedCharacters([
+      {
+        op: 'set',
+        path: `${TEST_CHARACTER_ID}.description`,
+        oldValue: 'canonical description',
+        newValue: 'draft',
+      },
+    ]);
+    const view = renderInEditMode(<PageToolbar onExit={onExit} />);
+    fireEvent.click(screen.getByRole('button', { name: '发布' }));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: message } });
+    fireEvent.click(screen.getByRole('button', { name: '普通提交' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /CC BY/ }));
+    fireEvent.click(screen.getByRole('button', { name: '确认发布' }));
+    return { view, onExit };
+  }
+
+  it('restores the original toolbar submission after reload and retries only on confirmation', async () => {
+    const fetchMock = jest
+      .fn()
+      .mockRejectedValueOnce(new Error('uncertain'))
+      .mockResolvedValue({
+        ok: true,
+        json: async () => ({ result: [{ id: 'action-1', is_public: false, status: 'pending' }] }),
+      });
+    global.fetch = fetchMock;
+    const { view, onExit } = startPendingSubmit('  exact message  ');
+    await waitFor(() => expect(mockShowToast).toHaveBeenCalledWith('uncertain'));
+    expect(onExit).not.toHaveBeenCalled();
+    expect(JSON.parse(fetchMock.mock.calls[0]![1].body)).toMatchObject({
+      message: '  exact message  ',
+      submitMode: 'force_pending',
+    });
+    view.unmount();
+    clearTestEditSession(session);
+    session = installSession();
+    renderInEditMode(<PageToolbar onExit={onExit} />);
+    fireEvent.click(screen.getByRole('button', { name: '发布' }));
+    expect(screen.getByRole('textbox')).toHaveValue('  exact message  ');
+    expect(screen.getByText(/普通提交/)).toBeInTheDocument();
+    const retry = screen.getByRole('button', { name: '确认重试' });
+    expect(retry).toBeDisabled();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('checkbox', { name: /CC BY/ }));
+    fireEvent.click(retry);
+    await waitFor(() => expect(onExit).toHaveBeenCalledTimes(1));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[1]).toEqual(fetchMock.mock.calls[0]);
+  });
+
+  it('adds only the acknowledged overlap token when retrying from the toolbar', async () => {
+    const response = deferred<{ ok: boolean; status: number; json: () => Promise<unknown> }>();
+    const fetchMock = jest
+      .fn()
+      .mockReturnValueOnce(response.promise)
+      .mockResolvedValue({
+        ok: true,
+        json: async () => ({ result: [{ id: 'action-1', is_public: false, status: 'pending' }] }),
+      });
+    global.fetch = fetchMock;
+    const { onExit } = startPendingSubmit('original');
+    expect(screen.queryByText(/原提交方式/)).not.toBeInTheDocument();
+    await act(async () => {
+      response.resolve({
+        ok: false,
+        status: 409,
+        json: async () => ({
+          error: 'pending_action_overlap',
+          pendingAcknowledgementToken: 'v1:ack',
+          affectedPathCount: 1,
+          ownCount: 0,
+          otherCount: 1,
+          publicCount: 0,
+          truncated: false,
+        }),
+      });
+    });
+    const retry = screen.getByRole('button', { name: '确认重试' });
+    expect(retry).toBeDisabled();
+    expect(onExit).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('checkbox', { name: /我了解/ }));
+    fireEvent.click(retry);
+    await waitFor(() => expect(onExit).toHaveBeenCalledTimes(1));
+    const [endpoint, first] = fetchMock.mock.calls[0]!;
+    const original = JSON.parse(first.body);
+    expect(original).toMatchObject({ message: 'original', submitMode: 'force_pending' });
+    expect(fetchMock.mock.calls[1]).toEqual([
+      endpoint,
+      {
+        ...first,
+        body: JSON.stringify({ ...original, pendingAcknowledgementToken: 'v1:ack' }),
+      },
+    ]);
+  });
+
+  it('keeps the operation ID across transport failure and retry', async () => {
     const success = {
       ok: true,
       json: async () => ({ result: [{ id: 'action-1', is_public: false, status: 'pending' }] }),

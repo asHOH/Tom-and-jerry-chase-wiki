@@ -1,11 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 
 import type { PackedReferencePage } from '@/lib/gameData/published/reverseReferences';
-import type { GameDataSubmitMode } from '@/lib/gameData/submitMode';
 import { scheduleBackgroundPreparation } from '@/lib/scheduleBackgroundPreparation';
-import { CharacterDetailsProps } from '@/lib/types';
+import type { CharacterDetailsProps } from '@/lib/types';
 import { useContributionSubmissionFeedback } from '@/hooks/useContributionSubmissionFeedback';
 import { useKeyboardNavigation } from '@/hooks/useKeyboardNavigation';
 import { useLocalCharacter } from '@/hooks/useLocalEditEntity';
@@ -28,9 +27,22 @@ import {
   searchDialogModule,
 } from '@/components/panelModules';
 
-export default function CharacterDetailsClient(
-  props: CharacterDetailsProps & { referencePage?: PackedReferencePage }
-) {
+type CharacterDetailsClientProps = CharacterDetailsProps &
+  (
+    | {
+        referencePage: PackedReferencePage;
+        publishedRelations: NonNullable<CharacterDetailsProps['publishedRelations']>;
+      }
+    | { referencePage?: never; publishedRelations?: never }
+  );
+
+export default function CharacterDetailsClient({
+  referencePage,
+  publishedHistory,
+  publishedRelatedHistory,
+  publishedRevision,
+  ...details
+}: CharacterDetailsClientProps) {
   useEffect(
     () =>
       scheduleBackgroundPreparation([
@@ -46,7 +58,7 @@ export default function CharacterDetailsClient(
   const { exitEditMode } = useSearchParamEditMode();
   const { info } = useToast();
   const showSubmissionFeedback = useContributionSubmissionFeedback();
-  const currentCharacterId = characterId.trim() || props.character.id;
+  const currentCharacterId = characterId.trim() || details.character.id;
   const pendingAwareness = usePendingActionAwarenessSource({
     enabled: isEditMode && !isPreviewMode,
     entityType: 'characters',
@@ -78,70 +90,37 @@ export default function CharacterDetailsClient(
   useKeyboardNavigation(currentCharacterId, isEditMode);
 
   useEffect(() => {
-    if (!props.publishedRevision) return undefined;
-    return registerPublishedRevision('characters', props.publishedRevision);
-  }, [props.publishedRevision, registerPublishedRevision]);
+    if (!publishedRevision) return undefined;
+    return registerPublishedRevision('characters', publishedRevision);
+  }, [publishedRevision, registerPublishedRevision]);
 
-  const handlePublish = useCallback(
-    (
-      message?: string,
-      options?: {
-        pendingAcknowledgementToken?: string;
-        submitMode?: GameDataSubmitMode;
-      }
-    ) => publishChanges(message, options),
-    [publishChanges]
-  );
   const editModeContextValue = useMemo(
     () => ({
       ...editMode,
       isEditMode: isEditMode && !isPreviewMode,
-      ...(props.publishedRevision === undefined
-        ? {}
-        : { publishedRevision: props.publishedRevision }),
+      ...(publishedRevision === undefined ? {} : { publishedRevision }),
     }),
-    [editMode, isEditMode, isPreviewMode, props.publishedRevision]
+    [editMode, isEditMode, isPreviewMode, publishedRevision]
   );
 
+  const characterDetails = <CharacterDetails {...details} />;
   const content = (
     <>
       <PageShell width='maximum' className='min-h-screen'>
         <EditModeContext value={editModeContextValue}>
           <PendingActionAwarenessProvider source={pendingAwareness}>
-            {props.publishedHistory ? (
+            {publishedHistory ? (
               <PublishedEntityHistoryProvider
-                history={props.publishedHistory}
-                item={{ name: props.character.id, type: 'character' }}
-                {...(props.publishedRelatedHistory === undefined
+                history={publishedHistory}
+                item={{ name: details.character.id, type: 'character' }}
+                {...(publishedRelatedHistory === undefined
                   ? {}
-                  : { relatedHistory: props.publishedRelatedHistory })}
+                  : { relatedHistory: publishedRelatedHistory })}
               >
-                <CharacterDetails
-                  character={props.character}
-                  gameHistory={props.gameHistory}
-                  {...(props.contentWriters === undefined
-                    ? {}
-                    : { contentWriters: props.contentWriters })}
-                  {...(props.contentEditors === undefined
-                    ? {}
-                    : { contentEditors: props.contentEditors })}
-                >
-                  {props.children}
-                </CharacterDetails>
+                {characterDetails}
               </PublishedEntityHistoryProvider>
             ) : (
-              <CharacterDetails
-                character={props.character}
-                gameHistory={props.gameHistory}
-                {...(props.contentWriters === undefined
-                  ? {}
-                  : { contentWriters: props.contentWriters })}
-                {...(props.contentEditors === undefined
-                  ? {}
-                  : { contentEditors: props.contentEditors })}
-              >
-                {props.children}
-              </CharacterDetails>
+              characterDetails
             )}
           </PendingActionAwarenessProvider>
         </EditModeContext>
@@ -155,7 +134,7 @@ export default function CharacterDetailsClient(
             actionCount={getActionCount()}
             isPublishing={isPublishing}
             onDiscard={discardChanges}
-            onPublish={handlePublish}
+            onPublish={publishChanges}
             advancedSubmit={advancedSubmit}
             pendingAwarenessUnavailable={pendingAwarenessUnavailable}
             pendingDraftSummary={pendingDraftSummary}
@@ -170,8 +149,8 @@ export default function CharacterDetailsClient(
       )}
     </>
   );
-  return props.referencePage ? (
-    <ReferencePageContent page={props.referencePage}>{content}</ReferencePageContent>
+  return referencePage ? (
+    <ReferencePageContent page={referencePage}>{content}</ReferencePageContent>
   ) : (
     content
   );
