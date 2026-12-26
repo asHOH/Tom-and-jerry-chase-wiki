@@ -74,6 +74,8 @@ export default function HomeContentClient({ description, hasServiceKey }: Props)
         return <HomePageSection key={index} title={section.label} buttons={buttons} compact />;
       })}
 
+      <hr className='border-border mx-auto max-w-4xl md:my-8' />
+
       <TodayHighlightsCard />
 
       <div className='mx-auto max-w-4xl'>
