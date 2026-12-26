@@ -39,7 +39,7 @@ export default function AchievementGridClient({
 
   const achievementCardNodes = useMemo(() => {
     return filteredAchievements.map((achievement) => (
-      <CatalogGridItem key={`${achievement.factionId}-${achievement.name}`} clip>
+      <CatalogGridItem key={`${achievement.factionId}-${achievement.name}`}>
         <AchievementCardDisplay achievement={achievement} />
       </CatalogGridItem>
     ));
@@ -68,8 +68,8 @@ export default function AchievementGridClient({
         items={achievementCardNodes}
         minItemWidth={120}
         mobileMinItemWidth={100}
-        estimatedRowHeight={200}
-        mobileEstimatedRowHeight={170}
+        estimatedRowHeight={100}
+        mobileEstimatedRowHeight={96}
       />
     </CatalogPageShell>
   );

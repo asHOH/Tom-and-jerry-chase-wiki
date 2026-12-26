@@ -206,6 +206,22 @@ it.each([
   expect(within(link).queryByRole('img')).not.toBeInTheDocument();
 });
 
+it('keeps achievement text accessible after a failed thumbnail and retries a changed URL', () => {
+  const grid = (imageUrl: string) => (
+    <AchievementGrid
+      data={{ cat: { [achievement.name]: { ...achievement, imageUrl } }, mouse: {} }}
+    />
+  );
+  const { rerender } = render(grid('/missing.png'));
+  const link = screen.getByRole('link');
+  fireEvent.error(within(link).getByRole('presentation'));
+  expect(within(link).queryByRole('presentation')).not.toBeInTheDocument();
+  expect(link).toHaveTextContent(achievement.name);
+  expect(link).toHaveTextContent(`${achievement.score}分`);
+  rerender(grid('/restored.png'));
+  expect(within(link).getByRole('presentation')).toHaveAttribute('src', '/restored.png');
+});
+
 it('exposes both cost bounds, permits equal costs and resets every filter from no results', () => {
   const catCard = cards['乘胜追击']!;
   const mouseCard = cards['回家']!;
