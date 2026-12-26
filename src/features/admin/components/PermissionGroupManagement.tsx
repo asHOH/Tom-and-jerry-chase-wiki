@@ -178,7 +178,11 @@ export default function PermissionGroupManagement({
   };
 
   const deleteGroup = async () => {
-    if (!selected || !(await confirmDialog(`确认删除用户组“${selected.name}”？`))) return;
+    if (
+      !selected ||
+      !(await confirmDialog(`确认删除用户组“${selected.name}”？`, { dangerLabel: '删除用户组' }))
+    )
+      return;
     try {
       await request(`/api/admin/groups/${selected.id}`, 'DELETE');
       setSelectedId('');

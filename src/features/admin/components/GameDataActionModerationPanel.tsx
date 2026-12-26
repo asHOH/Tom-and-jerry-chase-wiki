@@ -151,13 +151,16 @@ const GameDataActionModerationPanel = ({
     const confirmed = await confirmDialog(
       action === 'approve'
         ? `确认批准并公开 ${selectedPendingActions.length} 条待审核改动？`
-        : `确认拒绝 ${selectedPendingActions.length} 条待审核改动？`
+        : `确认拒绝 ${selectedPendingActions.length} 条待审核改动？`,
+      action === 'reject' ? { dangerLabel: '继续拒绝' } : undefined
     );
     if (!confirmed) return;
 
     let reason: string | null = null;
     if (action === 'reject') {
-      reason = await promptDialog('批量拒绝原因（可选，将应用于全部）');
+      reason = await promptDialog('批量拒绝原因（可选，将应用于全部）', '', {
+        dangerLabel: '批量拒绝',
+      });
       if (reason === null) return;
     }
 

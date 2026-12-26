@@ -119,7 +119,8 @@ const CategoryManagement: React.FC<CategoryManagementProps> = ({
   };
 
   const handleDeleteCategory = async (id: string) => {
-    if (!(await confirmDialog('确定要删除此分类吗？此操作无法恢复。'))) return;
+    if (!(await confirmDialog('确定要删除此分类吗？此操作无法恢复。', { dangerLabel: '删除分类' })))
+      return;
 
     setLoading(true);
     try {

@@ -340,7 +340,9 @@ function TraitCard({
               className='self-end'
               leadingIcon={<TrashIcon className='h-4 w-4' />}
               onClick={async () => {
-                if (await confirmDialog(`确认删除特性 ${traitId} 吗?`)) {
+                if (
+                  await confirmDialog(`确认删除特性 ${traitId} 吗？`, { dangerLabel: '删除特性' })
+                ) {
                   updateTraits((draft) => delete draft[traitId]);
                 }
               }}

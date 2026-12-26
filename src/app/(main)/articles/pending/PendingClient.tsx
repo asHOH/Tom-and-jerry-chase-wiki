@@ -160,7 +160,9 @@ export default function PendingClient() {
     if (processingVersions.has(versionId)) return;
 
     const feedback =
-      action === 'reject' ? await promptDialog('审核反馈（可选，取消则不执行拒绝）') : null;
+      action === 'reject'
+        ? await promptDialog('审核反馈（可选，取消则不执行拒绝）', '', { dangerLabel: '拒绝提交' })
+        : null;
     if (action === 'reject' && feedback === null) return;
 
     setProcessingVersions((prev) => new Set([...Array.from(prev), versionId]));

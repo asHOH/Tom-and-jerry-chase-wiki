@@ -346,7 +346,10 @@ export default function ArticleHistoryClient() {
                   <Button
                     onClick={async () => {
                       if (
-                        await confirmDialog('确定要撤销这个版本吗？这将回退到上一个已发布的版本。')
+                        await confirmDialog(
+                          '确定要撤销这个版本吗？这将回退到上一个已发布的版本。',
+                          { dangerLabel: '撤销版本' }
+                        )
                       ) {
                         try {
                           const response = await fetch(

@@ -148,7 +148,9 @@ export function TopicSection({
                   variant='unstyled'
                   type='button'
                   onClick={async () => {
-                    if (await confirmDialog('确定要删除这条评论吗？')) {
+                    if (
+                      await confirmDialog('确定要删除这条评论吗？', { dangerLabel: '删除评论' })
+                    ) {
                       void handleStatusChange(topic.id, 'deleted');
                     }
                   }}
@@ -285,7 +287,7 @@ function ReplyItem({
                 variant='unstyled'
                 type='button'
                 onClick={async () => {
-                  if (await confirmDialog('确定要删除这条评论吗？')) {
+                  if (await confirmDialog('确定要删除这条评论吗？', { dangerLabel: '删除评论' })) {
                     void onStatusChange(reply.id, 'deleted');
                   }
                 }}

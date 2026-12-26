@@ -156,7 +156,7 @@ export default function NotificationSettings() {
   };
 
   const removeEmail = async () => {
-    if (!(await confirmDialog('确认移除通知邮箱？'))) return;
+    if (!(await confirmDialog('确认移除通知邮箱？', { dangerLabel: '移除邮箱' }))) return;
     setEmailBusy(true);
     const response = await fetch('/api/notifications/email', { method: 'DELETE' });
     setEmailMessage({
