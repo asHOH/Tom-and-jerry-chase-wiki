@@ -137,6 +137,35 @@ describe('EditModeToolbar', () => {
     expect(screen.getByDisplayValue('publish failed')).toBeInTheDocument();
   });
 
+  it('still allows acknowledging a server conflict when advisory checks are unavailable', async () => {
+    const props = createProps();
+    props.onPublish.mockResolvedValue(false);
+    renderToolbar({
+      ...props,
+      pendingAwarenessUnavailable: true,
+      pendingOverlap: {
+        error: 'pending_action_overlap',
+        pendingAcknowledgementToken: 'v1:server-token',
+        targets: [],
+        affectedPathCount: 1,
+        ownCount: 0,
+        otherCount: 1,
+        publicCount: 0,
+        truncated: false,
+      },
+    });
+    fireEvent.click(getPublishButton());
+    fireEvent.click(screen.getByRole('checkbox', { name: /CC BY/ }));
+    expect(getPublishButton()).toBeDisabled();
+    fireEvent.click(screen.getByRole('checkbox', { name: /我了解/ }));
+    fireEvent.click(getPublishButton());
+    await waitFor(() =>
+      expect(props.onPublish).toHaveBeenCalledWith(undefined, {
+        pendingAcknowledgementToken: 'v1:server-token',
+      })
+    );
+  });
+
   it('exits edit mode after a successful publish', async () => {
     const props = createProps();
     props.onPublish.mockResolvedValue(true);

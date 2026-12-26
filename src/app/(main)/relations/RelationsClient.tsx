@@ -4,7 +4,6 @@ import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 
 import { usePermissions } from '@/lib/auth/PermissionProvider';
 import { getFactionButtonColors } from '@/lib/design';
-import type { GameDataSubmitMode } from '@/lib/gameData/submitMode';
 import { useEditableDomain } from '@/hooks/useEditableGameData';
 import { useSearchParamEditMode } from '@/hooks/useSearchParamEditMode';
 import { useEditMode } from '@/context/EditModeContext';
@@ -296,13 +295,7 @@ export default function RelationsClient({
               isTutorialEnabled
               isPublishing={isPublishing}
               onDiscard={discardChanges}
-              onPublish={(
-                message?: string,
-                options?: {
-                  pendingAcknowledgementToken?: string;
-                  submitMode?: GameDataSubmitMode;
-                }
-              ) => publishChanges(message, options)}
+              onPublish={publishChanges}
               advancedSubmit={advancedSubmit}
               pendingAwarenessUnavailable={pendingAwarenessUnavailable}
               pendingDraftSummary={pendingDraftSummary}

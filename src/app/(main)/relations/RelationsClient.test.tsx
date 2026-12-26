@@ -349,10 +349,11 @@ describe('RelationsClient', () => {
       })
     );
 
+    const options = { pendingAcknowledgementToken: 'v1:ack' };
     await act(async () => {
-      await expect(toolbarProps.onPublish('补充关系')).resolves.toBe(true);
+      await expect(toolbarProps.onPublish('补充关系', options)).resolves.toBe(true);
     });
-    expect(mockPublishChanges).toHaveBeenCalledWith('补充关系', undefined);
+    expect(mockPublishChanges).toHaveBeenCalledWith('补充关系', options);
 
     act(() => toolbarProps.onExitEditMode());
     expect(mockExitEditMode).toHaveBeenCalledTimes(1);

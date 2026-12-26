@@ -168,10 +168,11 @@ describe('EditModePageShell', () => {
     });
     expect(toolbarProps?.onDiscard).toBe(discardChanges);
 
+    const options = { pendingAcknowledgementToken: 'v1:ack', submitMode: 'force_pending' } as const;
     await act(async () => {
-      await expect(toolbarProps?.onPublish('publish summary')).resolves.toBe(true);
+      await expect(toolbarProps?.onPublish('publish summary', options)).resolves.toBe(true);
     });
-    expect(publishChanges).toHaveBeenCalledWith('publish summary', undefined);
+    expect(publishChanges).toHaveBeenCalledWith('publish summary', options);
 
     toolbarProps?.onExitEditMode();
     expect(mockExitEditMode).toHaveBeenCalledTimes(1);

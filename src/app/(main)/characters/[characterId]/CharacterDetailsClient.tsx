@@ -1,9 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 
 import type { PackedReferencePage } from '@/lib/gameData/published/reverseReferences';
-import type { GameDataSubmitMode } from '@/lib/gameData/submitMode';
 import { scheduleBackgroundPreparation } from '@/lib/scheduleBackgroundPreparation';
 import type { CharacterDetailsProps } from '@/lib/types';
 import { useContributionSubmissionFeedback } from '@/hooks/useContributionSubmissionFeedback';
@@ -95,16 +94,6 @@ export default function CharacterDetailsClient({
     return registerPublishedRevision('characters', publishedRevision);
   }, [publishedRevision, registerPublishedRevision]);
 
-  const handlePublish = useCallback(
-    (
-      message?: string,
-      options?: {
-        pendingAcknowledgementToken?: string;
-        submitMode?: GameDataSubmitMode;
-      }
-    ) => publishChanges(message, options),
-    [publishChanges]
-  );
   const editModeContextValue = useMemo(
     () => ({
       ...editMode,
@@ -145,7 +134,7 @@ export default function CharacterDetailsClient({
             actionCount={getActionCount()}
             isPublishing={isPublishing}
             onDiscard={discardChanges}
-            onPublish={handlePublish}
+            onPublish={publishChanges}
             advancedSubmit={advancedSubmit}
             pendingAwarenessUnavailable={pendingAwarenessUnavailable}
             pendingDraftSummary={pendingDraftSummary}

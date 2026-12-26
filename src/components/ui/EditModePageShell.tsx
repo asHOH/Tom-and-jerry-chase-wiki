@@ -1,9 +1,8 @@
 'use client';
 
-import { ReactNode, useCallback, useEffect, useMemo } from 'react';
+import { ReactNode, useEffect, useMemo } from 'react';
 
 import type { PublishableEntityType } from '@/lib/gameData/publishableEntityTypes';
-import type { GameDataSubmitMode } from '@/lib/gameData/submitMode';
 import { useContributionSubmissionFeedback } from '@/hooks/useContributionSubmissionFeedback';
 import { usePageEditMode } from '@/hooks/usePageEditMode';
 import { useSearchParamEditMode } from '@/hooks/useSearchParamEditMode';
@@ -98,17 +97,6 @@ export default function EditModePageShell({
     [editMode, isEditMode, isPreviewMode]
   );
 
-  const handlePublish = useCallback(
-    (
-      message?: string,
-      options?: {
-        pendingAcknowledgementToken?: string;
-        submitMode?: GameDataSubmitMode;
-      }
-    ) => publishChanges(message, options),
-    [publishChanges]
-  );
-
   const historyItemType = HISTORY_ITEM_TYPE_BY_ENTITY_TYPE[entityType];
   const content =
     publishedHistory && historyItemType ? (
@@ -135,7 +123,7 @@ export default function EditModePageShell({
           actionCount={getActionCount()}
           isPublishing={isPublishing}
           onDiscard={discardChanges}
-          onPublish={handlePublish}
+          onPublish={publishChanges}
           advancedSubmit={advancedSubmit}
           pendingAwarenessUnavailable={pendingAwarenessUnavailable}
           pendingDraftSummary={pendingDraftSummary}

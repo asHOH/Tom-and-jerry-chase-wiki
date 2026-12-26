@@ -74,6 +74,7 @@ function RelationEditModeProbe() {
     draftInfo,
     draftsSummary,
     advancedSubmit,
+    pendingOverlap,
     discardChanges,
     publishChanges,
     getActionCount,
@@ -100,6 +101,7 @@ function RelationEditModeProbe() {
       <div data-testid='advanced-submit-modes'>{advancedSubmit.modes.join(',')}</div>
       <div data-testid='draft-summary'>{draftsSummary.map((item) => item.itemLabel).join(',')}</div>
       <div data-testid='publish-result'>{publishResult}</div>
+      <div data-testid='overlap'>{pendingOverlap?.pendingAcknowledgementToken}</div>
       <button type='button' onClick={() => discardChanges()}>
         discard
       </button>
@@ -518,6 +520,73 @@ describe('useRelationMatrixEditMode', () => {
     });
   });
 
+  it('does not attach a late overlap to a different relation draft', async () => {
+    const response = deferred<{ ok: boolean; status: number; json: () => Promise<unknown> }>();
+    global.fetch = jest.fn().mockReturnValue(response.promise);
+    seedCharacters([
+      { op: 'set', path: '杰瑞.counters', oldValue: [], newValue: [{ id: '汤姆' }] },
+    ]);
+    renderProbe();
+    fireEvent.click(screen.getByRole('button', { name: 'publish' }));
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    seedCharacters([
+      { op: 'set', path: '汤姆.counteredBy', oldValue: [], newValue: [{ id: '杰瑞' }] },
+    ]);
+
+    await act(async () => {
+      response.resolve({
+        ok: false,
+        status: 409,
+        json: async () => ({
+          error: 'pending_action_overlap',
+          pendingAcknowledgementToken: 'v1:stale',
+        }),
+      });
+    });
+    expect(screen.getByTestId('publish-result')).toHaveTextContent('false');
+    expect(screen.getByTestId('overlap')).toBeEmptyDOMElement();
+    expect(mockError).toHaveBeenCalledWith(
+      '提交期间草稿已更改，无法确认原提交的冲突。草稿已保留。'
+    );
+  });
+
+  it('does not request acknowledgement after editing and reverting during refresh', async () => {
+    const refresh = deferred<void>();
+    mockPendingAwareness = {
+      targets: [],
+      truncated: false,
+      isLoading: false,
+      error: undefined,
+      refresh: () => refresh.promise,
+      summarizeActions: () => null,
+    };
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: false,
+      status: 409,
+      json: async () => ({
+        error: 'pending_action_overlap',
+        pendingAcknowledgementToken: 'v1:stale',
+      }),
+    });
+    seedCharacters([
+      { op: 'set', path: '杰瑞.counters', oldValue: [], newValue: [{ id: '汤姆' }] },
+    ]);
+    renderProbe();
+    fireEvent.click(screen.getByRole('button', { name: 'publish' }));
+    await waitFor(() => expect(screen.getByTestId('overlap')).toHaveTextContent('v1:stale'));
+    seedCharacters([
+      { op: 'set', path: '杰瑞.counters', oldValue: [{ id: '汤姆' }], newValue: [] },
+    ]);
+    seedCharacters([
+      { op: 'set', path: '杰瑞.counters', oldValue: [], newValue: [{ id: '汤姆' }] },
+    ]);
+    await act(async () => refresh.resolve());
+    expect(screen.getByTestId('overlap')).toBeEmptyDOMElement();
+    expect(mockError).toHaveBeenCalledWith(
+      '提交期间草稿已更改，无法确认原提交的冲突。草稿已保留。'
+    );
+  });
+
   it('reuses the operation ID when acknowledging a pending overlap', async () => {
     const overlap = {
       ok: false,
@@ -548,12 +617,17 @@ describe('useRelationMatrixEditMode', () => {
       await Promise.resolve();
     });
     await waitFor(() => expect(screen.getByTestId('publish-result')).toHaveTextContent('false'));
+    expect(screen.getByTestId('overlap')).toHaveTextContent('v1:server-token');
+    expect(mockError).toHaveBeenCalledWith('检测到与待审核改动重叠的字段，请确认风险后重试');
+    seedCharacters([{ op: 'set', path: '杰瑞.description', oldValue: 'old', newValue: 'new' }]);
+    expect(screen.getByTestId('overlap')).toHaveTextContent('v1:server-token');
 
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'publish-acknowledged' }));
       await Promise.resolve();
     });
     await waitFor(() => expect(screen.getByTestId('publish-result')).toHaveTextContent('true'));
+    expect(screen.getByTestId('overlap')).toBeEmptyDOMElement();
     expect(fetchMock.mock.calls[0]?.[1]?.headers['Idempotency-Key']).toBe(
       fetchMock.mock.calls[1]?.[1]?.headers['Idempotency-Key']
     );

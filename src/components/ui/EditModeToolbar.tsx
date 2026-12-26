@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom';
 
 import { cn } from '@/lib/design';
 import type { DraftSummaryItem } from '@/lib/edit/editModeDrafts';
+import type { EditPublishOptions } from '@/lib/edit/editSession';
 import type {
   PendingActionOverlapResponse,
   PendingActionOverlapSummary,
@@ -44,13 +45,7 @@ export interface EditModeToolbarProps {
   /** Called when user clicks discard */
   onDiscard: () => boolean;
   /** Called when user clicks publish */
-  onPublish: (
-    message?: string,
-    options?: {
-      pendingAcknowledgementToken?: string;
-      submitMode?: GameDataSubmitMode;
-    }
-  ) => Promise<boolean>;
+  onPublish: (message?: string, options?: Omit<EditPublishOptions, 'message'>) => Promise<boolean>;
   /** Advanced submit controls for temporary permission downgrade */
   advancedSubmit?: GameDataAdvancedSubmit;
   pendingAwarenessUnavailable?: boolean;
@@ -258,7 +253,7 @@ export default function EditModeToolbar({
                   <CloseIcon className='h-4 w-4' />
                 </button>
               </div>
-              {pendingAwarenessUnavailable ? (
+              {pendingAwarenessUnavailable && !pendingOverlap ? (
                 <div className='mt-2 rounded-md border border-amber-300 bg-amber-50 px-2.5 py-2 text-xs text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200'>
                   暂时无法检查待审核改动，仍可继续提交。
                 </div>
