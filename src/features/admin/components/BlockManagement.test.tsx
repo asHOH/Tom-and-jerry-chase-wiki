@@ -11,10 +11,72 @@ jest.mock('@/components/ui/dialogs', () => ({
 }));
 
 const originalFetch = global.fetch;
+const accountBlock = {
+  id: 'block-1',
+  targetType: 'account',
+  targetUserId: 'user-1',
+  targetNickname: 'Alice',
+  targetCidr: null,
+  reason: '重复骚扰',
+  expiresAt: null,
+  revokedAt: null,
+  isAutoblock: false,
+  autoblockEnabled: false,
+  hardBlock: false,
+  active: true,
+  restrictions: [{ action: 'edit' as const, resourceType: null, resourceId: null }],
+};
 
 afterEach(() => {
   jest.restoreAllMocks();
   global.fetch = originalFetch;
+});
+
+it('offers a retry for failed pickers and keeps unrelated block actions available', () => {
+  const mutateBlocks = jest.fn();
+  render(
+    <BlockManagement
+      blocks={[]}
+      logs={[]}
+      users={null}
+      resourceOptions={{ articles: null, categories: [] }}
+      canManage
+      mutateBlocks={mutateBlocks}
+    />
+  );
+  const save = screen.getByRole('button', { name: '创建封禁' });
+  expect(screen.getByRole('status')).toHaveTextContent('账号列表加载失败');
+  expect(screen.getByDisplayValue('选择账号')).toBeDisabled();
+  expect(save).toBeDisabled();
+  expect(screen.getByText('封禁历史')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: '重试' }));
+  expect(mutateBlocks).toHaveBeenCalledTimes(1);
+  fireEvent.change(screen.getByDisplayValue('账号'), { target: { value: 'ip' } });
+  expect(save).toBeEnabled();
+  fireEvent.change(screen.getByDisplayValue('站点级'), { target: { value: 'partial' } });
+  expect(screen.getByRole('status')).toHaveTextContent('资源列表加载失败');
+  expect(screen.getByDisplayValue('选择资源')).toBeDisabled();
+  expect(save).toBeDisabled();
+  fireEvent.change(screen.getByDisplayValue('articles'), { target: { value: 'categories' } });
+  expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  expect(screen.getByDisplayValue('选择资源')).toBeEnabled();
+});
+
+it('can still edit an existing account block by ID when the account list failed', () => {
+  render(
+    <BlockManagement
+      blocks={[accountBlock]}
+      logs={[]}
+      users={null}
+      resourceOptions={{}}
+      canManage
+      mutateBlocks={jest.fn()}
+    />
+  );
+  fireEvent.click(screen.getByRole('button', { name: '修改' }));
+  expect(screen.getByDisplayValue('Alice')).toBeDisabled();
+  expect(screen.getByRole('button', { name: '保存修改' })).toBeEnabled();
+  expect(screen.queryByText(/账号列表加载失败/)).not.toBeInTheDocument();
 });
 
 it('announces validation and request failures, then replaces them with successful block feedback', async () => {
@@ -73,23 +135,7 @@ it('announces an unblock network failure and allows a successful retry', async (
   const mutateBlocks = jest.fn();
   render(
     <BlockManagement
-      blocks={[
-        {
-          id: 'block-1',
-          targetType: 'account',
-          targetUserId: 'user-1',
-          targetNickname: 'Alice',
-          targetCidr: null,
-          reason: '重复骚扰',
-          expiresAt: null,
-          revokedAt: null,
-          isAutoblock: false,
-          autoblockEnabled: false,
-          hardBlock: false,
-          active: true,
-          restrictions: [{ action: 'edit', resourceType: null, resourceId: null }],
-        },
-      ]}
+      blocks={[accountBlock]}
       logs={[]}
       users={[]}
       resourceOptions={{}}

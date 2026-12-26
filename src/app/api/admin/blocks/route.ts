@@ -51,11 +51,12 @@ const loadResourceOptions = async () => {
     requireSupabaseAdminClient().from('articles').select('id, title').order('title').limit(1000),
     requireSupabaseAdminClient().from('categories').select('id, name').order('name').limit(1000),
   ]);
+  const articleOptions = articles?.map((item) => ({ id: item.id, label: item.title })) ?? null;
   return {
     ...getAllStaticPermissionResourceOptions(),
-    articles: (articles ?? []).map((item) => ({ id: item.id, label: item.title })),
-    categories: (categories ?? []).map((item) => ({ id: item.id, label: item.name })),
-    'comments/articles': (articles ?? []).map((item) => ({ id: item.id, label: item.title })),
+    articles: articleOptions,
+    categories: categories?.map((item) => ({ id: item.id, label: item.name })) ?? null,
+    'comments/articles': articleOptions,
   };
 };
 
@@ -103,7 +104,7 @@ export async function GET(request: Request) {
   const { data: users } = userIds.length
     ? await requireSupabaseAdminClient().from('users').select('id, nickname').in('id', userIds)
     : { data: [] };
-  const nicknameById = new Map((users ?? []).map((user) => [user.id, user.nickname]));
+  const nicknameById = new Map((users ?? allUsers ?? []).map((user) => [user.id, user.nickname]));
 
   const blocks = rows
     .filter((row) => status === 'history' || isActive(row))
@@ -155,7 +156,7 @@ export async function GET(request: Request) {
       createdAt: log.created_at,
     })),
     resourceOptions,
-    users: (allUsers ?? []).map((user) => ({ id: user.id, nickname: user.nickname })),
+    users: allUsers?.map((user) => ({ id: user.id, nickname: user.nickname })) ?? null,
   });
 }
 
