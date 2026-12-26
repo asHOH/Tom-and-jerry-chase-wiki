@@ -25,15 +25,13 @@ const actionButtonSizes = {
   lg: 'text-lg px-5 py-3 rounded-lg',
 };
 
-export type FilterButtonTone = 'default' | 'blue' | 'green' | 'strongNeutral';
+export type FilterButtonTone = 'default' | 'blue' | 'strongNeutral';
 
 const filterButtonActiveToneClasses: Record<FilterButtonTone, string> = {
-  default: 'bg-control text-gray-900 hover:bg-control-hover dark:text-gray-100',
-  blue: 'bg-action-primary text-action-primary-foreground hover:bg-action-primary-hover',
-  green:
-    'bg-green-600 text-white hover:bg-green-700 dark:bg-green-600 dark:text-white dark:hover:bg-green-700',
+  default: 'bg-control text-gray-900 enabled:hover:bg-control-hover dark:text-gray-100',
+  blue: 'bg-action-primary text-action-primary-foreground enabled:hover:bg-action-primary-hover',
   strongNeutral:
-    'border-control-active bg-control-active hover:bg-control-active-hover border text-gray-800 dark:text-gray-100',
+    'border-control-active bg-control-active enabled:hover:bg-control-active-hover border text-gray-800 dark:text-gray-100',
 };
 
 const formControlSizes = {

@@ -29,10 +29,12 @@ it('uses option colors for selection and only the text color for inactive hover'
   rerender(<FilterRow {...props} isActive={() => true} />);
   expect(button).toHaveAttribute('aria-pressed', 'true');
   expect(button).toHaveStyle(catColors);
+  expect(button).toHaveClass('after:bg-current');
 
   rerender(<FilterRow {...props} isActive={() => false} />);
   expect(button.style.color).toBe('');
   expect(button.style.backgroundColor).toBe('');
+  expect(button).not.toHaveClass('after:bg-current');
   expect(button.style.getPropertyValue('--filter-button-hover-color')).toBe(catColors.color);
 });
 
@@ -92,6 +94,19 @@ it('keeps colored options disabled when an interlock prevents selection', () => 
 
   const button = screen.getByRole('button', { name: 'cat' });
   expect(button).toBeDisabled();
+  expect(button).toHaveClass('disabled:cursor-not-allowed', 'disabled:opacity-50');
+  expect(button.style.getPropertyValue('--filter-button-hover-color')).toBe('');
   fireEvent.click(button);
   expect(onToggle).not.toHaveBeenCalled();
+});
+
+it('marks a plain selection with the primary action colors and a non-color cue', () => {
+  render(
+    <FilterRow label='排序' options={['最近发布']} isActive={() => true} onToggle={jest.fn()} />
+  );
+  expect(screen.getByRole('button', { pressed: true })).toHaveClass(
+    'bg-action-primary',
+    'text-action-primary-foreground',
+    'after:bg-current'
+  );
 });

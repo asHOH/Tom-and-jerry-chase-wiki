@@ -63,7 +63,7 @@ function PropertySelector({
     </Tooltip>
   );
 
-  // Determine if faction-specific properties are shown (inline checks where needed)
+  const exclusiveProperty = factionSpecificProperties.find((p) => p.key === currentProperty);
 
   return (
     <div className='space-y-8 dark:text-slate-200'>
@@ -75,7 +75,6 @@ function PropertySelector({
             label='通用属性:'
             options={commonProperties.map((p) => p.key)}
             isActive={(opt) => currentProperty === opt}
-            activeTone='blue'
             onToggle={(opt) => handlePropertySelect(opt)}
             getOptionLabel={(opt) => {
               const p = commonProperties.find((x) => x.key === opt)!;
@@ -93,7 +92,6 @@ function PropertySelector({
               }
               options={factionSpecificProperties.map((p) => p.key)}
               isActive={(opt) => currentProperty === opt}
-              activeTone='blue'
               onToggle={(opt) => handlePropertySelect(opt)}
               getOptionLabel={(opt) => {
                 const p = factionSpecificProperties.find((x) => x.key === opt)!;
@@ -111,18 +109,15 @@ function PropertySelector({
               router.push(rankingUrl(currentProperty, opt === 'all' ? undefined : opt));
             }}
             getOptionLabel={(opt) => (opt === 'all' ? '全部角色' : `仅${FACTION_FULL_NAMES[opt]}`)}
-            getButtonClassName={(opt, active) =>
-              active && opt === 'all'
-                ? 'bg-gray-200 text-gray-700 dark:bg-gray-200 dark:text-gray-700'
-                : ''
-            }
             getOptionColors={(opt) => (opt !== 'all' ? getFactionButtonColors(opt) : undefined)}
-            getButtonDisabled={(opt) =>
-              opt !== 'all' && factionSpecificProperties.some((p) => p.key === currentProperty)
-                ? factionId !== opt
-                : false
-            }
+            getButtonDisabled={(opt) => !!exclusiveProperty && opt !== 'all' && factionId !== opt}
           />
+          {exclusiveProperty?.faction && (
+            <p className='text-muted-foreground mt-2 text-sm text-balance'>
+              {exclusiveProperty.label}仅限{FACTION_FULL_NAMES[exclusiveProperty.faction]}
+              ，选通用属性可切换阵营。
+            </p>
+          )}
         </div>
       </header>
     </div>

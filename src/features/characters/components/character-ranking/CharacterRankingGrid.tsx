@@ -246,7 +246,6 @@ export default function CharacterRankingGrid({
         isActive={(option) => view === option}
         onToggle={setView}
         getOptionLabel={(option) => (option === 'cards' ? '卡片视图' : '表格视图')}
-        activeTone='blue'
       />
 
       {view === 'cards' ? (

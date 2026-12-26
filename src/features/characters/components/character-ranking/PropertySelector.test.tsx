@@ -10,6 +10,13 @@ jest.mock('next/navigation', () => ({
 
 beforeEach(() => push.mockClear());
 
+it('explains the disabled faction choices when a property only applies to mice', () => {
+  render(<PropertySelector currentProperty='cheesePushSpeed' onPropertyChange={jest.fn()} />);
+  expect(screen.getByRole('button', { name: '仅鼠阵营' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: '仅猫阵营' })).toBeDisabled();
+  expect(screen.getByText(/推速仅限鼠阵营，选通用属性可切换阵营/)).toBeInTheDocument();
+});
+
 it('carries the view and custom columns to another ranking and faction', () => {
   const onPropertyChange = jest.fn();
   render(
