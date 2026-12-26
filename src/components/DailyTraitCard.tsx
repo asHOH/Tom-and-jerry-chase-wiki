@@ -42,7 +42,7 @@ export default function DailyTraitCard({ embedded = false }: DailyTraitCardProps
           id='daily-trait-heading'
           className={
             embedded
-              ? 'flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white'
+              ? 'flex items-center gap-2 text-base font-bold text-slate-900 md:text-lg dark:text-white'
               : 'text-lg font-bold text-slate-900 dark:text-white'
           }
         >
