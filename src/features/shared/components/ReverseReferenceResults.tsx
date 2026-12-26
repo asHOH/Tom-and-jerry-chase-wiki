@@ -29,17 +29,17 @@ export function createReferenceHighlighter(categorizedKeywords: HighlightTerms) 
     ...categorizedKeywords.originalKeywords.map((keyword) => ({
       keyword,
       priority: 1,
-      colorClass: 'text-blue-600 dark:text-blue-400', // 原名：蓝色
+      colorClass: 'text-blue-800 dark:text-blue-200', // 原名：蓝色
     })),
     ...categorizedKeywords.aliasKeywords.map((keyword) => ({
       keyword,
       priority: 2,
-      colorClass: 'text-violet-600 dark:text-violet-400', // 别名：紫罗兰色
+      colorClass: 'text-violet-900 dark:text-violet-200', // 别名：紫罗兰色
     })),
     ...categorizedKeywords.groupKeywords.map((keyword) => ({
       keyword,
       priority: 3,
-      colorClass: 'text-orange-600 dark:text-orange-400', // 组合名：橙色
+      colorClass: 'text-orange-900 dark:text-orange-200', // 组合名：橙色
     })),
   ];
 
@@ -102,28 +102,7 @@ export function ReverseResultButton({
   published?: boolean;
   highlightKeywords: (text: string) => ReactNode;
 }) {
-  // Get button colors based on type
-  function getButtonColors() {
-    // Map type to the original keys used in getTypeLabelColors
-    const typeKeyMap: Record<SingleItemTypeName, string> = {
-      character: 'character',
-      skill: 'character-skill',
-      knowledgeCard: 'card',
-      specialSkill: 'special-skill-cat',
-      item: 'item',
-      entity: 'entity',
-      buff: 'buff',
-      map: 'map',
-      fixture: 'fixture',
-      mode: 'mode',
-      achievement: 'achievement',
-    };
-
-    const originalKey = typeKeyMap[result.type] || result.type;
-    return getTypeLabelColors(originalKey);
-  }
-
-  const buttonColors = getButtonColors();
+  const buttonColors = getTypeLabelColors(result.type, result.factionId);
   const RowLink = published ? Link : 'a';
   const factionLabel = getFactionLabel(result.factionId);
 
@@ -133,10 +112,7 @@ export function ReverseResultButton({
         {...(published ? { prefetch: false } : {})}
         href={href}
         className='flex w-full items-start rounded-lg p-2 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md'
-        style={{
-          borderColor: buttonColors.color,
-          backgroundColor: buttonColors.backgroundColor,
-        }}
+        style={buttonColors}
       >
         {/* Image on the left */}
         <div className='mr-2 shrink-0'>
@@ -159,9 +135,7 @@ export function ReverseResultButton({
                 {highlightKeywords(result.name)}
               </span>
               {ownerSuffix ? (
-                <span className='shrink-0 text-xs whitespace-nowrap text-gray-500 dark:text-gray-400'>
-                  {ownerSuffix}
-                </span>
+                <span className='shrink-0 text-xs whitespace-nowrap'>{ownerSuffix}</span>
               ) : null}
             </div>
 
@@ -178,8 +152,7 @@ export function ReverseResultButton({
             </div>
           </div>
 
-          {/* Description at the bottom with smaller gray text */}
-          <div className='text-muted-foreground line-clamp-2 text-xs'>
+          <div className='line-clamp-2 text-xs'>
             {result.description ? highlightKeywords(result.description) : '暂无描述'}
           </div>
         </div>

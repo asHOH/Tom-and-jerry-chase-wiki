@@ -11,6 +11,7 @@ import { useSearchGameData } from '@/hooks/useSearchGameData';
 import { BaseDialog } from '@/components/ui/BaseDialog';
 import Button from '@/components/ui/Button';
 import { FormInput } from '@/components/ui/FormControls';
+import Notice from '@/components/ui/Notice';
 import Tag from '@/components/ui/Tag';
 import { CloseIcon, SearchIcon } from '@/components/icons/CommonIcons';
 import Image from '@/components/Image';
@@ -32,7 +33,7 @@ const renderMatchContext = ({ matchContext, highlightRanges }: SearchResult) => 
     parts.push(
       <span
         key={start}
-        className='rounded bg-yellow-300 px-0.5 text-black dark:bg-yellow-600 dark:text-white'
+        className='rounded bg-yellow-300 px-0.5 text-black dark:bg-yellow-800 dark:text-yellow-50'
       >
         {matchContext.substring(start, end)}
       </span>
@@ -108,13 +109,6 @@ const SearchDialog: React.FC<SearchDialogProps> = ({ open, onClose, isMobile }) 
       default:
         return '结果';
     }
-  };
-
-  const getTypeColorKey = (result: SearchResult): string => {
-    if (result.type === 'specialSkill') {
-      return result.factionId === 'mouse' ? 'special-skill-mouse' : 'special-skill-cat';
-    }
-    return result.type;
   };
 
   const handleResultClick = useCallback(
@@ -251,7 +245,7 @@ const SearchDialog: React.FC<SearchDialogProps> = ({ open, onClose, isMobile }) 
         >
           搜索
         </h2>
-        <div role='status' className='h-5 text-sm text-gray-500 dark:text-gray-400'>
+        <div role='status' className='text-muted-foreground h-5 text-sm'>
           {searchQuery.length > 0 &&
             (isSearching
               ? '搜索中…'
@@ -300,7 +294,7 @@ const SearchDialog: React.FC<SearchDialogProps> = ({ open, onClose, isMobile }) 
           id='search-input'
         />
         <div className='pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3'>
-          <SearchIcon className='h-5 w-5 text-gray-400 dark:text-gray-500' />
+          <SearchIcon className='text-muted-foreground h-5 w-5' />
         </div>
       </div>
 
@@ -350,13 +344,16 @@ const SearchDialog: React.FC<SearchDialogProps> = ({ open, onClose, isMobile }) 
                         {result.title}
                       </span>
                       {result.matchContext && (
-                        <span className='mt-0.5 line-clamp-2 text-sm wrap-anywhere text-gray-500 md:line-clamp-none md:block md:truncate dark:text-gray-400'>
+                        <span className='text-muted-foreground mt-0.5 line-clamp-2 text-sm wrap-anywhere md:line-clamp-none md:block md:truncate dark:text-gray-300'>
                           {renderMatchContext(result)}
                         </span>
                       )}
                     </div>
                     <Tag
-                      colorStyles={getTypeLabelColors(getTypeColorKey(result))}
+                      colorStyles={getTypeLabelColors(
+                        result.type,
+                        result.type === 'specialSkill' ? result.factionId : undefined
+                      )}
                       size='xs'
                       margin='compact'
                       className='shrink-0'
@@ -368,12 +365,12 @@ const SearchDialog: React.FC<SearchDialogProps> = ({ open, onClose, isMobile }) 
               ))}
             </m.ul>
             {searchError ? (
-              <div role='alert' className='p-2 text-gray-500 dark:text-gray-400'>
+              <Notice variant='error' className='p-2'>
                 {searchError}
-              </div>
+              </Notice>
             ) : (
               searchResults.length === 0 && (
-                <div className='p-2 text-gray-500 dark:text-gray-400'>
+                <div className='text-muted-foreground p-2'>
                   {isSearching ? '搜索中…' : '无结果'}
                 </div>
               )
