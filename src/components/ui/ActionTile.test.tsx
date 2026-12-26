@@ -68,10 +68,14 @@ describe('ActionTile', () => {
 
     expect(button).not.toBeDisabled();
     expect(button).toHaveClass(
+      'group/action-tile',
       'hover:bg-action-primary-hover',
       'hover:text-action-primary-foreground',
       'focus-visible:ring-focus'
     );
+    expect(button).toHaveTextContent('Easter egg');
+    const title = screen.getByText('Easter egg');
+    expect(title).toHaveClass('group-hover/action-tile:text-action-primary-foreground');
     expect(button).not.toHaveAttribute('aria-current');
     expect(button).not.toHaveAttribute('aria-disabled');
     expect(button).not.toHaveAttribute('tabindex');

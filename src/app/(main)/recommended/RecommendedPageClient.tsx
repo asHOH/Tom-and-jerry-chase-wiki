@@ -132,7 +132,7 @@ export default function RecommendedPageClient({ characters, maps }: Props) {
           <h2 className='mb-6 text-center text-xl font-bold'>推荐猫咪</h2>
           <div className='grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5'>
             {recommendedCats.map(({ cat, score }, index) => (
-              <div key={cat.id} className='group relative'>
+              <div key={cat.id} className='relative'>
                 <div className='absolute -top-3 -right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-yellow-500 text-sm font-bold text-white shadow-md'>
                   {score > 0 ? `+${score}` : score}
                 </div>
