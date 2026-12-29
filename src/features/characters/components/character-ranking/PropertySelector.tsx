@@ -16,7 +16,7 @@ import Tooltip from '@/components/ui/Tooltip';
 import type { TableColumn } from './tableProperties';
 
 interface PropertySelectorProps {
-  currentProperty?: RankableProperty | undefined;
+  currentProperty: RankableProperty;
   factionId?: FactionId | undefined;
   view?: 'cards' | 'table';
   tableColumns?: readonly TableColumn[];
@@ -39,14 +39,13 @@ function PropertySelector({
   const commonProperties = availableProperties.filter((prop) => !prop.faction);
   const factionSpecificProperties = availableProperties.filter((prop) => prop.faction);
 
-  const rankingUrl = (property: RankableProperty | undefined, faction: FactionId | undefined) => {
+  const rankingUrl = (property: RankableProperty, faction: FactionId | undefined) => {
     const params = new URLSearchParams();
     if (faction) params.set('faction', faction);
     if (view === 'table') params.set('view', 'table');
     params.set('layout', 'custom');
     tableColumns.forEach((key) => params.append('column', key));
-    const query = params.toString();
-    return `${property ? `/ranks/${property}` : '/ranks'}${query ? `?${query}` : ''}`;
+    return `/ranks/${property}?${params}`;
   };
 
   const handlePropertySelect = (property: RankableProperty) => {

@@ -22,18 +22,15 @@ import CharacterRankingTable from './CharacterRankingTable';
 import PropertySelector from './PropertySelector';
 import { parseTableColumns, type TableColumn } from './tableProperties';
 
-type CharacterRankingGridProps = CatalogProps<'characters'> & {
-  initialProperty?: RankableProperty;
+type CharacterRankingGridProps = Pick<CatalogProps<'characters'>, 'model'> & {
+  initialProperty: RankableProperty;
 };
 
 export default function CharacterRankingGrid({
   initialProperty,
-  description,
   model,
 }: CharacterRankingGridProps) {
-  const [selectedProperty, setSelectedProperty] = useState<RankableProperty | undefined>(
-    initialProperty
-  );
+  const [selectedProperty, setSelectedProperty] = useState(initialProperty);
 
   const searchParams = useSearchParams();
   const [view, setView] = useState<'cards' | 'table'>(() =>
@@ -93,11 +90,10 @@ export default function CharacterRankingGrid({
       : characterArray;
   }, [factionId, characters]);
 
-  // Get ranked characters for the selected property
-  const rankedCharacters = useMemo(() => {
-    if (!selectedProperty) return [];
-    return rankCharactersByProperty(allCharacters, selectedProperty);
-  }, [allCharacters, selectedProperty]);
+  const rankedCharacters = useMemo(
+    () => rankCharactersByProperty(allCharacters, selectedProperty),
+    [allCharacters, selectedProperty]
+  );
 
   // Build a map of characterId -> rank group index based on unique rank buckets
   // Example ranks: 1,1,1,4,4,6,6,6,9 -> groups: 1,1,1 (group 1), 4,4 (group 2), 6,6,6 (group 3), 9+ (group 4)
@@ -140,45 +136,11 @@ export default function CharacterRankingGrid({
     ));
   }, [rankedCharacters, rankGroupIndexById]);
 
-  // Get property info for display
-  const propertyInfo = selectedProperty ? getPropertyInfo(selectedProperty) : undefined;
-
-  // Get characters that have the property for stats
-  const charactersWithProperty = useMemo(() => {
-    if (!selectedProperty) return [];
-    return getCharactersWithProperty(allCharacters, selectedProperty, factionId);
-  }, [allCharacters, selectedProperty, factionId]);
-
-  const handlePropertyChange = (property: RankableProperty) => {
-    setSelectedProperty(property);
-  };
-
-  if (!selectedProperty) {
-    return (
-      <div className='space-y-8'>
-        <PageHeader
-          title='角色属性排行榜'
-          description={
-            <>
-              {description ?? ''}
-              {factionId && `，当前为: ${FACTION_FULL_NAMES[factionId]}角色`}
-            </>
-          }
-          className='mb-8'
-        />
-
-        <div className='mx-auto max-w-4xl px-4'>
-          <PropertySelector
-            currentProperty={selectedProperty}
-            factionId={factionId}
-            view={view}
-            tableColumns={tableColumns}
-            onPropertyChange={handlePropertyChange}
-          />
-        </div>
-      </div>
-    );
-  }
+  const propertyInfo = getPropertyInfo(selectedProperty);
+  const charactersWithProperty = useMemo(
+    () => getCharactersWithProperty(allCharacters, selectedProperty, factionId),
+    [allCharacters, selectedProperty, factionId]
+  );
 
   if (rankedCharacters.length === 0) {
     return (
@@ -191,7 +153,7 @@ export default function CharacterRankingGrid({
             factionId={factionId}
             view={view}
             tableColumns={tableColumns}
-            onPropertyChange={handlePropertyChange}
+            onPropertyChange={setSelectedProperty}
           />
         </div>
       </div>
@@ -228,7 +190,7 @@ export default function CharacterRankingGrid({
           factionId={factionId}
           view={view}
           tableColumns={tableColumns}
-          onPropertyChange={handlePropertyChange}
+          onPropertyChange={setSelectedProperty}
         />
       </div>
 

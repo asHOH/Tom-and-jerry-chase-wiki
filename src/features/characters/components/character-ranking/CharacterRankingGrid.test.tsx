@@ -9,8 +9,10 @@ import CharacterRankingGrid from './CharacterRankingGrid';
 
 let faction: string | null = null;
 let query = '';
+const mockPush = jest.fn();
 
 jest.mock('next/navigation', () => ({
+  useRouter: () => ({ push: mockPush }),
   useSearchParams: () => {
     const params = new URLSearchParams(query);
     if (faction) params.set('faction', faction);
@@ -37,12 +39,6 @@ jest.mock('@/components/ui/CatalogGrid', () => ({
 jest.mock('./CharacterRankingCard', () => ({
   __esModule: true,
   default: () => <div>角色卡片</div>,
-}));
-jest.mock('./PropertySelector', () => ({
-  __esModule: true,
-  default: ({ onPropertyChange }: { onPropertyChange: (property: 'moveSpeed') => void }) => (
-    <button onClick={() => onPropertyChange('moveSpeed')}>按移速排名</button>
-  ),
 }));
 
 const cat = characters['汤姆']!;
@@ -112,7 +108,7 @@ it('switches views, customizes columns, and preserves the ranking and choices', 
   fireEvent.click(screen.getByRole('button', { name: '卡片视图' }));
   fireEvent.click(screen.getByRole('button', { name: '表格视图' }));
   expect(screen.getByRole('columnheader', { name: '爪刀CD(命中)' })).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: '按移速排名' }));
+  fireEvent.click(screen.getByRole('button', { name: '移速' }));
   expect(screen.getByRole('columnheader', { name: '移速' })).toBeInTheDocument();
   expect(
     screen
@@ -122,6 +118,24 @@ it('switches views, customizes columns, and preserves the ranking and choices', 
   ).toEqual(
     rankCharactersByProperty([cat, mouse], 'moveSpeed').map(({ character }) => character.id)
   );
+});
+
+it('keeps the faction and custom table layout when switching away from an empty ranking', () => {
+  faction = 'mouse';
+  query = 'view=table&layout=custom&column=rankingValue&column=character';
+  render(<CharacterRankingGrid initialProperty='clawKnifeCdHit' model={model} />);
+  expect(screen.getByText('没有角色拥有此属性')).toBeInTheDocument();
+  expect(screen.queryByRole('table')).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: '移速' }));
+  expect(mockPush).toHaveBeenCalledWith(`/ranks/moveSpeed?faction=mouse&${query}`, {
+    scroll: false,
+  });
+  expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
+    '移速',
+    '角色',
+  ]);
+  expect(screen.getByRole('rowheader')).toHaveTextContent(mouse.id);
 });
 
 it('limits available columns and rows to the selected faction', () => {
@@ -224,7 +238,7 @@ it('allows hiding rank and the ranking property and moving any visible column', 
   ).toEqual(['角色', '性别']);
   fireEvent.click(screen.getByRole('button', { name: '角色列，第1位，共2列' }));
   fireEvent.click(screen.getByRole('button', { name: '性别列，第2位，共2列' }));
-  fireEvent.click(screen.getByRole('button', { name: '按移速排名' }));
+  fireEvent.click(screen.getByRole('button', { name: '移速' }));
   expect(within(table).queryByRole('columnheader', { name: '移速' })).not.toBeInTheDocument();
   expect(
     within(table)
