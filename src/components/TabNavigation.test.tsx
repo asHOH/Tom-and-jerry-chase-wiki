@@ -14,8 +14,9 @@ type MockNavigationTabsResult = {
 
 const mockUseNavigationTabs = jest.fn<MockNavigationTabsResult, []>();
 let mockNickname: string | null = null;
-const mockResizeObserver = jest.fn(() => ({
-  observe: jest.fn(),
+const mockResizeCallbacks = new WeakMap<Element, () => void>();
+const mockResizeObserver = jest.fn((onResize: () => void) => ({
+  observe: (target: Element) => mockResizeCallbacks.set(target, onResize),
   unobserve: jest.fn(),
   disconnect: jest.fn(),
 }));
@@ -176,6 +177,52 @@ describe('TabNavigation', () => {
       const icon = screen.getByRole('link', { name: label }).querySelector('img');
 
       expect(icon).toHaveClass('h-6!', 'w-6!');
+    }
+  });
+  it('keeps a menu inside the viewport when its trigger moves', () => {
+    mockUseNavigationTabs.mockReturnValue({
+      items: [
+        {
+          id: 'prepare',
+          label: '备战',
+          children: [
+            {
+              id: 'cards',
+              label: '知识卡',
+              description: '',
+              href: '/cards',
+              iconSrc: '/cards.png',
+              iconAlt: '',
+            },
+          ],
+        },
+      ],
+      isActive: () => false,
+      pathname: '/cards/',
+    });
+    render(<TabNavigation />);
+    const button = screen.getByRole('button', { name: '备战' });
+    const trigger = button.closest('[data-group-dropdown-root]')!;
+    const rect = jest.spyOn(trigger, 'getBoundingClientRect');
+    const width = jest.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(390);
+    const menuWidth = jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(140);
+    try {
+      rect.mockReturnValue(new DOMRect(52, 8, 40, 40));
+      fireEvent.click(button);
+      const menu = screen.getByRole('list').parentElement!;
+      expect(menu.style.left).toBe('-44px');
+      rect.mockReturnValue(new DOMRect(140, 8, 40, 40));
+      fireEvent.resize(window);
+      expect(menu.style.left).toBe('-100px');
+
+      // A tab collapse can move the anchor after the window resize callback.
+      rect.mockReturnValue(new DOMRect(350, 8, 40, 40));
+      mockResizeCallbacks.get(menu)!();
+      expect(menu.style.left).toBe('-108px');
+    } finally {
+      width.mockRestore();
+      menuWidth.mockRestore();
+      rect.mockRestore();
     }
   });
 });

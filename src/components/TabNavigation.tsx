@@ -1,6 +1,14 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import type { Route } from 'next';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, m, useReducedMotion } from 'motion/react';
@@ -84,6 +92,50 @@ function DropdownNavLink({ item, isActive, paddingClassName, onClick }: Dropdown
       />
       <span>{item.label}</span>
     </Link>
+  );
+}
+
+function TabMenu({ alignLeft, children }: { alignLeft: boolean; children: ReactNode }) {
+  const menuRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
+
+  useLayoutEffect(() => {
+    const menu = menuRef.current;
+    const trigger = menu?.parentElement;
+    if (!menu || !trigger) return;
+
+    const position = () => {
+      const { left, right } = trigger.getBoundingClientRect();
+      const width = menu.offsetWidth;
+      const preferred = alignLeft ? left : right - width;
+      const maxLeft = document.documentElement.clientWidth - width - 8;
+      menu.style.left = `${Math.max(8, Math.min(preferred, maxLeft)) - left}px`;
+    };
+
+    position();
+    // Collapsing tabs can move the trigger after the window resize event.
+    const observer = new ResizeObserver(position);
+    observer.observe(menu);
+    if (trigger.parentElement) observer.observe(trigger.parentElement);
+    window.addEventListener('resize', position);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', position);
+    };
+  }, [alignLeft]);
+
+  return (
+    <m.div
+      ref={menuRef}
+      className='bg-surface-raised absolute z-9999 mt-2 max-h-[calc(100dvh-5rem)] w-max max-w-[calc(100vw-1rem)] min-w-35 overflow-y-auto rounded-md shadow-lg'
+      initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: -6, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98 }}
+      transition={{ duration: 0.14, ease: 'easeOut' }}
+      style={{ transformOrigin: 'top' }}
+    >
+      <ul className='py-1'>{children}</ul>
+    </m.div>
   );
 }
 
@@ -297,7 +349,6 @@ export default function TabNavigation({ showDetailToggle = false }: TabNavigatio
     isCompactMode && 'shrink-0'
   );
   const shouldAlignLeft = showDetailToggle || showDarkModeToggle || !!nickname;
-  const dropdownAlignmentClass = shouldAlignLeft ? 'left-0' : 'right-0';
   return (
     <div className='bg-surface-raised fixed top-0 right-0 left-0 z-50 w-full py-2 shadow-md dark:shadow-lg'>
       <div className='mx-auto flex max-w-7xl items-center justify-between gap-1 px-2 sm:gap-4 sm:px-4'>
@@ -370,35 +421,18 @@ export default function TabNavigation({ showDetailToggle = false }: TabNavigatio
                   </Tooltip>
                   <AnimatePresence initial={false}>
                     {isGroupOpen && (
-                      <m.div
-                        key={`group-${entry.id}-dropdown`}
-                        className={cn(
-                          'bg-surface-raised absolute z-9999 mt-2 min-w-35 rounded-md shadow-lg',
-                          dropdownAlignmentClass
-                        )}
-                        initial={
-                          shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -6, scale: 0.98 }
-                        }
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={
-                          shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98 }
-                        }
-                        transition={{ duration: 0.14, ease: 'easeOut' }}
-                        style={{ transformOrigin: 'top' }}
-                      >
-                        <ul className='py-1'>
-                          {entry.children.filter(shouldShowNavItem).map((child) => (
-                            <li key={child.id}>
-                              <DropdownNavLink
-                                item={child}
-                                isActive={isTabActive(child.href)}
-                                paddingClassName='px-4'
-                                onClick={() => setOpenGroupId(null)}
-                              />
-                            </li>
-                          ))}
-                        </ul>
-                      </m.div>
+                      <TabMenu key={entry.id} alignLeft={shouldAlignLeft}>
+                        {entry.children.filter(shouldShowNavItem).map((child) => (
+                          <li key={child.id}>
+                            <DropdownNavLink
+                              item={child}
+                              isActive={isTabActive(child.href)}
+                              paddingClassName='px-4'
+                              onClick={() => setOpenGroupId(null)}
+                            />
+                          </li>
+                        ))}
+                      </TabMenu>
                     )}
                   </AnimatePresence>
                 </div>
@@ -453,6 +487,7 @@ export default function TabNavigation({ showDetailToggle = false }: TabNavigatio
                 variant='unstyled'
                 type='button'
                 aria-label='更多分类'
+                aria-expanded={overflowOpen}
                 className={getNavigationButtonClasses(false, overflowOpen, true)}
                 onClick={() => {
                   setOverflowOpen((prev) => !prev);
@@ -465,54 +500,39 @@ export default function TabNavigation({ showDetailToggle = false }: TabNavigatio
               </MotionButton>
               <AnimatePresence initial={false}>
                 {overflowOpen && (
-                  <m.div
-                    key='tab-overflow-menu'
-                    className={cn(
-                      'bg-surface-raised absolute z-9999 mt-2 min-w-35 rounded-md shadow-lg',
-                      dropdownAlignmentClass
-                    )}
-                    initial={
-                      shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -6, scale: 0.98 }
-                    }
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98 }}
-                    transition={{ duration: 0.14, ease: 'easeOut' }}
-                    style={{ transformOrigin: 'top' }}
-                  >
-                    <ul className='py-1'>
-                      {overflowTabs.map((entry) => {
-                        if (isNavGroup(entry)) {
-                          return (
-                            <li key={entry.id}>
-                              <div className='px-4 py-1 text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400'>
-                                {entry.label}
-                              </div>
-                              {entry.children.filter(shouldShowNavItem).map((child) => (
-                                <DropdownNavLink
-                                  key={child.id}
-                                  item={child}
-                                  isActive={isTabActive(child.href)}
-                                  paddingClassName='pr-4 pl-7'
-                                  onClick={() => setOverflowOpen(false)}
-                                />
-                              ))}
-                            </li>
-                          );
-                        }
-                        const tab = entry;
+                  <TabMenu key='tab-overflow-menu' alignLeft={shouldAlignLeft}>
+                    {overflowTabs.map((entry) => {
+                      if (isNavGroup(entry)) {
                         return (
-                          <li key={tab.id}>
-                            <DropdownNavLink
-                              item={tab}
-                              isActive={isTabActive(tab.href)}
-                              paddingClassName='px-4'
-                              onClick={() => setOverflowOpen(false)}
-                            />
+                          <li key={entry.id}>
+                            <div className='px-4 py-1 text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400'>
+                              {entry.label}
+                            </div>
+                            {entry.children.filter(shouldShowNavItem).map((child) => (
+                              <DropdownNavLink
+                                key={child.id}
+                                item={child}
+                                isActive={isTabActive(child.href)}
+                                paddingClassName='pr-4 pl-7'
+                                onClick={() => setOverflowOpen(false)}
+                              />
+                            ))}
                           </li>
                         );
-                      })}
-                    </ul>
-                  </m.div>
+                      }
+                      const tab = entry;
+                      return (
+                        <li key={tab.id}>
+                          <DropdownNavLink
+                            item={tab}
+                            isActive={isTabActive(tab.href)}
+                            paddingClassName='px-4'
+                            onClick={() => setOverflowOpen(false)}
+                          />
+                        </li>
+                      );
+                    })}
+                  </TabMenu>
                 )}
               </AnimatePresence>
             </div>
