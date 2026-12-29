@@ -45,6 +45,28 @@ const renderMatchContext = ({ matchContext, highlightRanges }: SearchResult) => 
   return <>{parts}</>;
 };
 
+function ResultText({ result }: { result: SearchResult }) {
+  const titleMatch = result.matchContext === result.title;
+
+  return (
+    <div className='min-w-0 flex-1'>
+      <span
+        className={cn(
+          'block text-gray-900 dark:text-white',
+          titleMatch ? 'wrap-anywhere' : 'truncate'
+        )}
+      >
+        {titleMatch ? renderMatchContext(result) : result.title}
+      </span>
+      {result.matchContext && !titleMatch && (
+        <span className='text-muted-foreground mt-0.5 line-clamp-2 text-sm wrap-anywhere md:line-clamp-none md:block md:truncate dark:text-gray-300'>
+          {renderMatchContext(result)}
+        </span>
+      )}
+    </div>
+  );
+}
+
 const SearchDialog: React.FC<SearchDialogProps> = ({ open, onClose, isMobile }) => {
   const reduceMotion = useReducedMotion();
   const [searchQuery, setSearchQuery] = useState('');
@@ -333,22 +355,13 @@ const SearchDialog: React.FC<SearchDialogProps> = ({ open, onClose, isMobile }) 
                     {result.imageUrl && (
                       <Image
                         src={result.imageUrl}
-                        alt={result.title}
+                        alt=''
                         width={32}
                         height={32}
                         className='mr-3 object-cover'
                       />
                     )}
-                    <div className='min-w-0 flex-1'>
-                      <span className='block truncate text-gray-900 dark:text-white'>
-                        {result.title}
-                      </span>
-                      {result.matchContext && (
-                        <span className='text-muted-foreground mt-0.5 line-clamp-2 text-sm wrap-anywhere md:line-clamp-none md:block md:truncate dark:text-gray-300'>
-                          {renderMatchContext(result)}
-                        </span>
-                      )}
-                    </div>
+                    <ResultText result={result} />
                     <Tag
                       colorStyles={getTypeLabelColors(
                         result.type,

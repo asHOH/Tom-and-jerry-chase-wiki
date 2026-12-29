@@ -274,6 +274,34 @@ describe('SearchDialog', () => {
     expect(screen.getByRole('status')).toHaveTextContent('已显示 2 / 共 2 条');
   });
 
+  it.each([false, true])(
+    'shows matching titles once, using only the supplied highlight ranges (pinyin %s)',
+    async (isPinyinMatch) => {
+      const title = '侦探杰瑞';
+      jest.mocked(performSearch).mockResolvedValue([
+        {
+          type: 'character',
+          key: 'character:detective',
+          title,
+          href: '/characters/侦探杰瑞',
+          matchContext: title,
+          highlightRanges: isPinyinMatch ? [] : [[2, 4]],
+          priority: 1,
+          isPinyinMatch,
+        },
+      ]);
+      render(<SearchDialog open onClose={jest.fn()} isMobile />);
+      fireEvent.change(screen.getByRole('textbox'), {
+        target: { value: isPinyinMatch ? 'jierui' : '杰瑞' },
+      });
+      const row = await screen.findByRole('button', { name: /侦探/ });
+      expect(row).toHaveTextContent(/^侦探杰瑞角色$/);
+      expect(row.querySelector('.bg-yellow-300')?.textContent).toBe(
+        isPinyinMatch ? undefined : '杰瑞'
+      );
+    }
+  );
+
   it('renders the supplied excerpt and highlights without reinterpreting the input', async () => {
     jest.mocked(performSearch).mockResolvedValueOnce([
       {
