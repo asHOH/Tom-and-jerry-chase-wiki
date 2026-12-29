@@ -7,7 +7,7 @@ import { type BlockAction, type BlockInfo, type BlockResourceContext } from './t
 
 export { getActiveBlock, getRequestIp, getUserBlockSummary, recordUserIp } from './check';
 
-export const blockedResponse = (block: BlockInfo): NextResponse =>
+const blockedResponse = (block: BlockInfo): NextResponse =>
   NextResponse.json(
     {
       error: 'blocked',
