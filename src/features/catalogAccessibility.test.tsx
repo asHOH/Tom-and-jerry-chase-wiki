@@ -230,6 +230,63 @@ describe('catalog multi-select filters', () => {
     return screen.queryAllByRole('heading', { level: 3 }).map((title) => title.textContent);
   }
 
+  it('combines ranks within a single faction and orders matches by rank then cost', () => {
+    const base = { ...cards['回家']!, cost: 5 };
+    render(
+      <KnowledgeCardGrid
+        data={{
+          A: { ...base, id: 'A', rank: 'A' },
+          B: { ...base, id: 'B', rank: 'S' },
+          C: { ...base, id: 'C', rank: 'A', cost: 6 },
+          D: { ...base, id: 'D', rank: 'S', factionId: 'cat' },
+          E: { ...base, id: 'E', rank: 'B' },
+        }}
+      />
+    );
+    toggle('鼠阵营');
+    toggle('A级');
+    expect(results()).toEqual(['C', 'A']);
+    toggle('S级');
+    expect(results()).toEqual(['B', 'C', 'A']);
+    toggle('猫阵营');
+    expect(results()).toEqual(['D']);
+    toggle('猫阵营');
+    expect(results()).toEqual(['B', 'D', 'C', 'A']);
+  });
+
+  it('requires all visible tags, ranks by first occurrence and combines avatar groups', () => {
+    const row = (id: string, cheese: 0 | 2 | 3, rescue?: 2 | 3) => ({
+      id,
+      imageUrl: character.imageUrl,
+      positioningTags: [
+        { tagName: '奶酪' as const, level: cheese, weapon: 1 as const },
+        { tagName: '奶酪' as const, level: 4 as const, weapon: 2 as const },
+        ...(rescue ? [{ tagName: '救援' as const, level: rescue }] : []),
+      ],
+    });
+    render(
+      <CharacterGrid
+        factionId='mouse'
+        characters={{
+          杰瑞: row('杰瑞', 0, 2),
+          泰菲: row('泰菲', 2, 3),
+          罗宾汉杰瑞: row('罗宾汉杰瑞', 3, 2),
+          侦探杰瑞: row('侦探杰瑞', 3),
+          雪梨: row('雪梨', 2, 2),
+        }}
+      />
+    );
+    const names = () => screen.getAllByRole('heading', { level: 2 }).map((el) => el.textContent);
+    toggle('奶酪');
+    expect(names()).toEqual(['罗宾汉杰瑞', '侦探杰瑞', '泰菲', '雪梨', '杰瑞']);
+    toggle('救援');
+    expect(names()).toEqual(['泰菲', '罗宾汉杰瑞', '杰瑞', '雪梨']);
+    toggle('杰瑞');
+    expect(names()).toEqual(['罗宾汉杰瑞', '杰瑞']);
+    toggle('泰菲');
+    expect(names()).toEqual(['泰菲', '罗宾汉杰瑞', '杰瑞']);
+  });
+
   it('combines item rows, admits either selected faction and restores the original order', () => {
     const shared = { imageUrl: item.imageUrl, itemtype: '投掷类', itemsource: '常规道具' } as const;
     render(

@@ -2,7 +2,8 @@ import { useFilterState } from '@/lib/filterUtils';
 import { isReadonlyArray } from '@/lib/isReadonlyArray';
 
 export function useCatalogFilter<T extends string>(options: readonly T[]) {
-  const { hasAnyFilters, hasFilter, toggleFilter } = useFilterState<T>();
+  const { selectedFilters, clearFilters, hasAnyFilters, hasFilter, toggleFilter } =
+    useFilterState<T>();
 
   function matches(value: T | readonly T[] | undefined) {
     if (!hasAnyFilters) return true;
@@ -10,5 +11,10 @@ export function useCatalogFilter<T extends string>(options: readonly T[]) {
     return isReadonlyArray(value) ? value.some(hasFilter) : hasFilter(value);
   }
 
-  return { matches, rowProps: { options, isActive: hasFilter, onToggle: toggleFilter } };
+  return {
+    matches,
+    selected: selectedFilters as ReadonlySet<T>,
+    clear: clearFilters,
+    rowProps: { options, isActive: hasFilter, onToggle: toggleFilter },
+  };
 }

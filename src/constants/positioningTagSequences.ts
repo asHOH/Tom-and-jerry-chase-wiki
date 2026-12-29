@@ -101,7 +101,10 @@ export function isPositioningTagVisible(
 /**
  * Sort positioning tag names according to their display sequence
  */
-export function sortPositioningTagNames(tagNames: string[], factionId: FactionId): string[] {
+export function sortPositioningTagNames<T extends string>(
+  tagNames: T[],
+  factionId: FactionId
+): T[] {
   return tagNames.sort((a, b) => {
     const aSequence = getPositioningTagSequence(a, factionId);
     const bSequence = getPositioningTagSequence(b, factionId);

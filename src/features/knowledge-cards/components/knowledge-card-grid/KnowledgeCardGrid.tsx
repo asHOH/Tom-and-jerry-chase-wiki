@@ -1,9 +1,8 @@
 'use client';
 
-import { useId, useMemo, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 
 import { getCardRankColors, getFactionButtonColors } from '@/lib/design';
-import { createRankFilter, RANK_OPTIONS, useFilterState } from '@/lib/filterUtils';
 import type { PublishedGameDataByType } from '@/lib/gameData/published/types';
 import { sortCardsByRank } from '@/lib/sortingUtils';
 import { useEditableDomain } from '@/hooks/useEditableGameData';
@@ -13,6 +12,7 @@ import { useEditMode } from '@/context/EditModeContext';
 import { FACTION_FULL_NAMES } from '@/constants/factions';
 import { cards } from '@/data/static';
 import type { FactionId } from '@/data/types';
+import { useCatalogFilter } from '@/features/shared/catalog/useCatalogFilter';
 import { CatalogGrid, CatalogGridItem } from '@/components/ui/CatalogGrid';
 import CatalogPageShell from '@/components/ui/CatalogPageShell';
 import ClearFiltersButton from '@/components/ui/ClearFiltersButton';
@@ -23,6 +23,7 @@ import CostRangeSlider from './CostRangeSlider';
 import KnowledgeCardDisplay from './KnowledgeCardDisplay';
 
 const COST_LIMITS: [number, number] = [2, 7];
+const RANK_OPTIONS = ['S', 'A', 'B', 'C'] as const;
 
 type Props = {
   description?: string;
@@ -34,12 +35,7 @@ export default function KnowledgeCardGrid({ description, data = cards, published
   usePublishedRevision('cards', publishedRevision);
   const { isEditMode } = useEditMode();
   const [cardsEditSnapshot] = useEditableDomain('cards', data);
-  const {
-    selectedFilters: selectedRanks,
-    toggleFilter: toggleRankFilter,
-    hasFilter: hasRankFilter,
-    clearFilters: clearRankFilters,
-  } = useFilterState<string>();
+  const ranks = useCatalogFilter(RANK_OPTIONS);
   const [costRange, setCostRange] = useState(COST_LIMITS);
   const [selectedFaction, setSelectedFaction] = useState<FactionId | null>(null);
   const costLabelId = useId();
@@ -47,35 +43,34 @@ export default function KnowledgeCardGrid({ description, data = cards, published
   const { handleSelectCard } = useAppContext();
 
   const sourceCards = Object.values(isEditMode ? cardsEditSnapshot : data);
-  const filteredAndSortedCards = sortCardsByRank(
-    sourceCards
-      .filter(createRankFilter(selectedRanks))
-      .filter((card) => card.cost >= costRange[0] && card.cost <= costRange[1])
-      .filter((card) => !selectedFaction || card.factionId === selectedFaction)
+  const filteredCards = sourceCards.filter(
+    (card) =>
+      ranks.matches(card.rank) &&
+      card.cost >= costRange[0] &&
+      card.cost <= costRange[1] &&
+      (!selectedFaction || card.factionId === selectedFaction)
   );
 
   const clearFilters = () => {
     setSelectedFaction(null);
-    clearRankFilters();
+    ranks.clear();
     setCostRange(COST_LIMITS);
     lowerInputRef.current?.focus();
   };
 
-  const cardNodes = useMemo(() => {
-    return filteredAndSortedCards.map((card, index) => (
-      <CatalogGridItem key={card.id}>
-        <KnowledgeCardDisplay
-          id={card.id}
-          name={card.id}
-          rank={card.rank}
-          cost={card.cost}
-          imageUrl={card.imageUrl}
-          onClick={handleSelectCard}
-          preload={index < 6}
-        />
-      </CatalogGridItem>
-    ));
-  }, [filteredAndSortedCards, handleSelectCard]);
+  const cardNodes = sortCardsByRank(filteredCards).map((card, index) => (
+    <CatalogGridItem key={card.id}>
+      <KnowledgeCardDisplay
+        id={card.id}
+        name={card.id}
+        rank={card.rank}
+        cost={card.cost}
+        imageUrl={card.imageUrl}
+        onClick={handleSelectCard}
+        preload={index < 6}
+      />
+    </CatalogGridItem>
+  ));
 
   return (
     <CatalogPageShell
@@ -92,11 +87,9 @@ export default function KnowledgeCardGrid({ description, data = cards, published
             getOptionColors={getFactionButtonColors}
           />
 
-          <FilterRow<string>
+          <FilterRow
             label='等级筛选:'
-            options={RANK_OPTIONS}
-            isActive={(opt) => hasRankFilter(opt)}
-            onToggle={(opt) => toggleRankFilter(opt)}
+            {...ranks.rowProps}
             getOptionLabel={(opt) => (
               <>
                 <span className='sr-only'>{opt}级</span>
