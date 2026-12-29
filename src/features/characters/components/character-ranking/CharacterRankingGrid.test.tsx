@@ -2,7 +2,9 @@ import { createElement, type AnchorHTMLAttributes, type ReactNode } from 'react'
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 
 import { characters } from '@/data/static';
+import { actorProfilesByName } from '@/features/actor-profiles/data';
 import { rankCharactersByProperty } from '@/features/characters/utils/ranking';
+import { createActorProfileFixture } from '@/testUtils/actorProfiles';
 import { clearTestEditSession, installTestEditSession } from '@/testUtils/editRuntime';
 
 import CharacterRankingGrid from './CharacterRankingGrid';
@@ -49,6 +51,16 @@ const model = {
   data: { [cat.id]: cat, [mouse.id]: mouse },
 } as const;
 
+function renderCooldownRanking(cooldowns: Record<string, number>) {
+  const data = Object.fromEntries(Object.keys(cooldowns).map((id) => [id, { ...mouse, id }]));
+  jest
+    .spyOn(actorProfilesByName, 'get')
+    .mockImplementation((name) =>
+      createActorProfileFixture({ name, deformCooldown: cooldowns[name]! })
+    );
+  render(<CharacterRankingGrid initialProperty='deformCooldown' model={{ ...model, data }} />);
+}
+
 beforeEach(() => {
   faction = null;
   query = '';
@@ -75,6 +87,13 @@ it('ranks the ready draft while editing and restores the latest published charac
     mockEditing = false;
     act(() => clearTestEditSession(session));
   }
+});
+
+it('summarizes the first and last ranked values and rounds the average with its unit in the label', () => {
+  renderCooldownRanking({ 甲: 2.25, 乙: 1.2, 丙: 1.5 });
+  expect(screen.getByText('最高 (乙)').previousElementSibling).toHaveTextContent('1.2s');
+  expect(screen.getByText('最低 (甲)').previousElementSibling).toHaveTextContent('2.25s');
+  expect(screen.getByText('平均 (s)').previousElementSibling).toHaveTextContent(/^1\.7$/);
 });
 
 it('switches views, customizes columns, and preserves the ranking and choices', () => {

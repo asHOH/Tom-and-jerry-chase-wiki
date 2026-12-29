@@ -22,6 +22,28 @@ import CharacterRankingTable from './CharacterRankingTable';
 import PropertySelector from './PropertySelector';
 import { parseTableColumns, type TableColumn } from './tableProperties';
 
+function RankingStat({
+  rank,
+  value,
+  label,
+}: {
+  rank: 'S' | 'B' | 'C';
+  value: string | number;
+  label: string;
+}) {
+  const { color, backgroundColor } = getCardRankColors(rank, false);
+  return (
+    <div className='rounded-lg p-4' style={{ backgroundColor }}>
+      <div className='text-2xl font-bold' style={{ color }}>
+        {value}
+      </div>
+      <div className='text-sm' style={{ color }}>
+        {label}
+      </div>
+    </div>
+  );
+}
+
 type CharacterRankingGridProps = Pick<CatalogProps<'characters'>, 'model'> & {
   initialProperty: RankableProperty;
 };
@@ -42,45 +64,6 @@ export default function CharacterRankingGrid({
 
   const factionId = (searchParams.get('faction') ?? undefined) as FactionId | undefined;
   const characters = useCatalogData(model);
-
-  // Helpers to create softer backgrounds from token colors
-  const hexToRgba = (hex: string, alpha: number) => {
-    const raw = hex.startsWith('#') ? hex.slice(1) : hex;
-    const full =
-      raw.length === 3
-        ? raw
-            .split('')
-            .map((ch) => ch + ch)
-            .join('')
-        : raw.padStart(6, '0').slice(0, 6);
-    const r = parseInt(full.slice(0, 2), 16);
-    const g = parseInt(full.slice(2, 4), 16);
-    const b = parseInt(full.slice(4, 6), 16);
-    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-  };
-
-  const softBackground = (color: string, alpha = 0.15) => {
-    const c = (color || '').trim();
-    if (c.startsWith('rgba(')) {
-      const inner = c
-        .slice(5, -1)
-        .split(',')
-        .map((p) => p.trim());
-      return `rgba(${inner[0]}, ${inner[1]}, ${inner[2]}, ${alpha})`;
-    }
-    if (c.startsWith('rgb(')) {
-      const inner = c
-        .slice(4, -1)
-        .split(',')
-        .map((p) => p.trim());
-      return `rgba(${inner[0]}, ${inner[1]}, ${inner[2]}, ${alpha})`;
-    }
-    if (c.startsWith('#')) {
-      return hexToRgba(c, alpha);
-    }
-    // Fallback: return as-is
-    return c;
-  };
 
   // Get all characters as array and filter by faction if specified
   const allCharacters = useMemo(() => {
@@ -142,7 +125,9 @@ export default function CharacterRankingGrid({
     [allCharacters, selectedProperty, factionId]
   );
 
-  if (rankedCharacters.length === 0) {
+  const first = rankedCharacters[0];
+  const last = rankedCharacters.at(-1);
+  if (!first || !last) {
     return (
       <div className='space-y-8'>
         <PageHeader title='角色属性排行榜' description='没有角色拥有此属性' className='mb-8' />
@@ -159,6 +144,9 @@ export default function CharacterRankingGrid({
       </div>
     );
   }
+
+  const average =
+    rankedCharacters.reduce((sum, { value }) => sum + value, 0) / rankedCharacters.length;
 
   return (
     <div className='space-y-8'>
@@ -221,72 +209,21 @@ export default function CharacterRankingGrid({
         />
       )}
 
-      {/* Additional Stats */}
-      {rankedCharacters.length > 0 &&
-        rankedCharacters[0] &&
-        rankedCharacters[rankedCharacters.length - 1] && (
-          <div className='border-border mx-auto max-w-4xl border-t px-4 pt-8'>
-            <div className='grid grid-cols-1 gap-4 text-center md:grid-cols-3'>
-              {/* Highest -> S rank colors with soft background */}
-              {(() => {
-                const s = getCardRankColors('S', false);
-                return (
-                  <div
-                    className='rounded-lg p-4'
-                    style={{ backgroundColor: softBackground(s.backgroundColor as string, 0.15) }}
-                  >
-                    <div className='text-2xl font-bold' style={{ color: s.color }}>
-                      {rankedCharacters[0]?.formattedValue}
-                    </div>
-                    <div className='text-sm' style={{ color: s.color }}>
-                      最高 ({rankedCharacters[0]?.character.id})
-                    </div>
-                  </div>
-                );
-              })()}
-
-              {/* Lowest -> C rank colors with soft background */}
-              {(() => {
-                const c = getCardRankColors('C', false);
-                return (
-                  <div
-                    className='rounded-lg p-4'
-                    style={{ backgroundColor: softBackground(c.backgroundColor as string, 0.15) }}
-                  >
-                    <div className='text-2xl font-bold' style={{ color: c.color }}>
-                      {rankedCharacters[rankedCharacters.length - 1]?.formattedValue}
-                    </div>
-                    <div className='text-sm' style={{ color: c.color }}>
-                      最低 ({rankedCharacters[rankedCharacters.length - 1]?.character.id})
-                    </div>
-                  </div>
-                );
-              })()}
-
-              {/* Average -> B rank colors with soft background */}
-              {(() => {
-                const b = getCardRankColors('B', false);
-                return (
-                  <div
-                    className='rounded-lg p-4'
-                    style={{ backgroundColor: softBackground(b.backgroundColor as string, 0.15) }}
-                  >
-                    <div className='text-2xl font-bold' style={{ color: b.color }}>
-                      {Math.round(
-                        (rankedCharacters.reduce((sum, rc) => sum + rc.value, 0) /
-                          rankedCharacters.length) *
-                          10
-                      ) / 10}
-                    </div>
-                    <div className='text-sm' style={{ color: b.color }}>
-                      平均{propertyInfo?.unit && ` (${propertyInfo.unit})`}
-                    </div>
-                  </div>
-                );
-              })()}
-            </div>
-          </div>
-        )}
+      <div className='border-border mx-auto max-w-4xl border-t px-4 pt-8'>
+        <div className='grid grid-cols-1 gap-4 text-center md:grid-cols-3'>
+          <RankingStat
+            rank='S'
+            value={first.formattedValue}
+            label={`最高 (${first.character.id})`}
+          />
+          <RankingStat rank='C' value={last.formattedValue} label={`最低 (${last.character.id})`} />
+          <RankingStat
+            rank='B'
+            value={Math.round(average * 10) / 10}
+            label={propertyInfo?.unit ? `平均 (${propertyInfo.unit})` : '平均'}
+          />
+        </div>
+      </div>
     </div>
   );
 }
