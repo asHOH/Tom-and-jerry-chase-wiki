@@ -125,6 +125,7 @@ export default function CharacterRankingGrid({
     );
   }
 
+  const lowerIsBetter = propertyInfo?.higherIsBetter === false;
   const average =
     rankedCharacters.reduce((sum, { value }) => sum + value, 0) / rankedCharacters.length;
 
@@ -143,7 +144,7 @@ export default function CharacterRankingGrid({
             {charactersWithProperty.length > 0 && (
               <span className='text-muted-foreground mt-2 block text-sm'>
                 共 {charactersWithProperty.length} 个角色拥有此属性
-                {propertyInfo?.higherIsBetter === false && ' (数值越低越好)'}
+                {lowerIsBetter && ' (数值越低越好)'}
               </span>
             )}
           </>
@@ -185,9 +186,13 @@ export default function CharacterRankingGrid({
           <RankingStat
             rank='S'
             value={first.formattedValue}
-            label={`最高 (${first.character.id})`}
+            label={`${lowerIsBetter ? '最低' : '最高'} (${first.character.id})`}
           />
-          <RankingStat rank='C' value={last.formattedValue} label={`最低 (${last.character.id})`} />
+          <RankingStat
+            rank='C'
+            value={last.formattedValue}
+            label={`${lowerIsBetter ? '最高' : '最低'} (${last.character.id})`}
+          />
           <RankingStat
             rank='B'
             value={Math.round(average * 10) / 10}

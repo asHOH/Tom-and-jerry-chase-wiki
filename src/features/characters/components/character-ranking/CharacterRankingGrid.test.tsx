@@ -53,14 +53,18 @@ const model = {
   data: { [cat.id]: cat, [mouse.id]: mouse },
 } as const;
 
-function renderCooldownRanking(cooldowns: Record<string, number>) {
-  const data = Object.fromEntries(Object.keys(cooldowns).map((id) => [id, { ...mouse, id }]));
+function renderRanking(property: 'deformCooldown' | 'maxHp', values: Record<string, number>) {
+  const data = Object.fromEntries(Object.keys(values).map((id) => [id, { ...mouse, id }]));
   jest
     .spyOn(actorProfilesByName, 'get')
-    .mockImplementation((name) =>
-      createActorProfileFixture({ name, deformCooldown: cooldowns[name]! })
-    );
-  render(<CharacterRankingGrid initialProperty='deformCooldown' model={{ ...model, data }} />);
+    .mockImplementation((name) => createActorProfileFixture({ name, [property]: values[name]! }));
+  render(<CharacterRankingGrid initialProperty={property} model={{ ...model, data }} />);
+}
+
+function summaryExtremes() {
+  return screen
+    .getAllByText(/^(最低|最高) /)
+    .map((label) => [label.textContent, label.previousElementSibling?.textContent]);
 }
 
 beforeEach(() => {
@@ -91,15 +95,25 @@ it('ranks the ready draft while editing and restores the latest published charac
   }
 });
 
-it('summarizes the first and last ranked values and rounds the average with its unit in the label', () => {
-  renderCooldownRanking({ 甲: 2.25, 乙: 1.2, 丙: 1.5 });
-  expect(screen.getByText('最高 (乙)').previousElementSibling).toHaveTextContent('1.2s');
-  expect(screen.getByText('最低 (甲)').previousElementSibling).toHaveTextContent('2.25s');
+it('labels the lowest cooldown first and rounds the average with its unit in the label', () => {
+  renderRanking('deformCooldown', { 甲: 2.25, 乙: 1.2, 丙: 1.5 });
+  expect(summaryExtremes()).toEqual([
+    ['最低 (乙)', '1.2s'],
+    ['最高 (甲)', '2.25s'],
+  ]);
   expect(screen.getByText('平均 (s)').previousElementSibling).toHaveTextContent(/^1\.7$/);
 });
 
+it('keeps the highest value first when higher is better', () => {
+  renderRanking('maxHp', { 甲: 100, 乙: 120 });
+  expect(summaryExtremes()).toEqual([
+    ['最高 (乙)', '120'],
+    ['最低 (甲)', '100'],
+  ]);
+});
+
 it('colors both tags by distinct place without renumbering tied ranks', () => {
-  renderCooldownRanking({ 甲: 1, 乙: 1, 丙: 2, 丁: 3, 戊: 4 });
+  renderRanking('deformCooldown', { 甲: 1, 乙: 1, 丙: 2, 丁: 3, 戊: 4 });
   const groups = screen.getAllByRole('group', { name: '角色排名信息' });
   expect(groups.map((group) => group.textContent)).toEqual([
     '第1名1s',
