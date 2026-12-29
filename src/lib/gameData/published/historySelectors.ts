@@ -3,17 +3,16 @@ import 'server-only';
 import type { PublishableEntityType } from '@/lib/gameData/publishableEntityTypes';
 import { getBuildGameDataArtifactPath } from '@/lib/supabase/buildSourceGuard';
 import {
+  selectHistoryEntries,
+  type PublishedRelatedEntityHistory,
+  type WikiHistoryEntry,
+} from '@/lib/wikiHistoryEntries';
+import {
   mergeWikiHistoryData,
   publicActionsToWikiHistory,
   type WikiHistoryConversionOptions,
 } from '@/lib/wikiHistoryFromActions';
-import type {
-  FactionId,
-  SingleItem,
-  SingleItemTypeName,
-  WikiChangeType,
-  WikiYearData,
-} from '@/data/types';
+import type { FactionId, SingleItem, SingleItemTypeName, WikiYearData } from '@/data/types';
 import { wikiHistoryData } from '@/data/wikiHistory';
 
 import { fetchPublicGameDataActionHistory } from '../publicActions';
@@ -50,23 +49,11 @@ export type PublishedEntityHistoryScope = {
   factionId?: FactionId;
 };
 
-export type PublishedEntityHistoryEntry = {
-  year: number;
-  date: string;
-  type: WikiChangeType;
-  description: string;
-};
-
 export type PublishedEntityHistoryReadModel = {
   revision: PublishedRevision;
   unavailable: boolean;
-  history: PublishedEntityHistoryEntry[];
+  history: WikiHistoryEntry[];
   relatedHistory: PublishedRelatedEntityHistory[];
-};
-
-export type PublishedRelatedEntityHistory = {
-  item: SingleItem;
-  history: PublishedEntityHistoryEntry[];
 };
 
 type PublishedEntityHistoryOptions = WikiHistoryConversionOptions & {
@@ -109,61 +96,6 @@ function snapshotToWikiHistory(
   return publicActionsToWikiHistory(mergeActionHistoryRows(snapshot, historyRows), options);
 }
 
-function matchesScope(item: SingleItem, scope: PublishedEntityHistoryScope): boolean {
-  return (
-    item.type === ENTITY_TYPE_TO_SINGLE_ITEM_TYPE[scope.entityType] &&
-    item.name === scope.entityId &&
-    (item.factionId === undefined ||
-      scope.factionId === undefined ||
-      item.factionId === scope.factionId)
-  );
-}
-
-function matchesItem(left: SingleItem, right: SingleItem): boolean {
-  return (
-    left.type === right.type &&
-    left.name === right.name &&
-    (left.factionId === undefined ||
-      right.factionId === undefined ||
-      left.factionId === right.factionId)
-  );
-}
-
-function selectHistoryEntries(
-  wikiHistory: readonly WikiYearData[],
-  matches: (item: SingleItem) => boolean
-): PublishedEntityHistoryEntry[] {
-  const result: PublishedEntityHistoryEntry[] = [];
-
-  for (const yearData of wikiHistory) {
-    for (const event of yearData.events) {
-      for (const change of event.details.data?.changes ?? []) {
-        if (!matches(change.item)) continue;
-        result.push({
-          year: yearData.year,
-          date: event.date,
-          type: change.changeType,
-          description: change.description || event.description,
-        });
-      }
-
-      for (const batch of event.details.data?.batchChanges ?? []) {
-        for (const change of batch.changes) {
-          if (!matches(change.item)) continue;
-          result.push({
-            year: yearData.year,
-            date: event.date,
-            type: change.changeType,
-            description: change.description || batch.description || event.description,
-          });
-        }
-      }
-    }
-  }
-
-  return result;
-}
-
 export function selectPublishedWikiHistory(
   snapshot: ApprovedActionSnapshot,
   historyRows: readonly PublicActionRow[] = [],
@@ -203,10 +135,14 @@ export async function getPublishedEntityHistoryReadModel(
       acquiredSnapshot
     ),
     unavailable,
-    history: selectHistoryEntries(wikiHistory, (item) => matchesScope(item, scope)),
+    history: selectHistoryEntries(wikiHistory, {
+      type: ENTITY_TYPE_TO_SINGLE_ITEM_TYPE[scope.entityType],
+      name: scope.entityId,
+      ...(scope.factionId !== undefined ? { factionId: scope.factionId } : {}),
+    }),
     relatedHistory: (options.relatedItems ?? []).map((item) => ({
       item,
-      history: selectHistoryEntries(wikiHistory, (candidate) => matchesItem(candidate, item)),
+      history: selectHistoryEntries(wikiHistory, item),
     })),
   };
 }

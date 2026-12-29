@@ -1,6 +1,11 @@
 'use client';
 
-export type DialogRequest = {
+type DialogAction = {
+  /** Destructive actions name the outcome on the final danger button. */
+  dangerLabel?: string;
+};
+
+export type DialogRequest = DialogAction & {
   id: number;
   kind: 'confirm' | 'prompt' | 'alert';
   message: string;
@@ -24,14 +29,14 @@ function requestDialog(request: Omit<DialogRequest, 'resolve' | 'id'>) {
   });
 }
 
-export async function confirmDialog(message: string): Promise<boolean> {
-  return (await requestDialog({ kind: 'confirm', message })) === true;
+export async function confirmDialog(message: string, options?: DialogAction): Promise<boolean> {
+  return (await requestDialog({ kind: 'confirm', message, ...options })) === true;
 }
 
 export async function promptDialog(
   message: string,
   defaultValue = '',
-  options?: { selectText?: boolean }
+  options?: DialogAction & { selectText?: boolean }
 ): Promise<string | null> {
   const result = await requestDialog({ kind: 'prompt', message, defaultValue, ...options });
   return typeof result === 'string' ? result : null;

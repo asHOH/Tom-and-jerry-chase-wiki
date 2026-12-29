@@ -1,27 +1,16 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-
 import { getFixtureSourceColors, getFixtureTypeColors } from '@/lib/design';
-import type { PublishedGameDataByType } from '@/lib/gameData/published/types';
-import { getSpecifyTypePositioningTagTooltipContent } from '@/lib/tooltipUtils';
-import { useEditableDomain } from '@/hooks/useEditableGameData';
 import { useMobile } from '@/hooks/useMediaQuery';
-import { usePublishedRevision } from '@/hooks/usePublishedRevision';
-import { fixtures } from '@/data/static';
-import type { Fixture, FixtureSourceList, FixtureTypeList } from '@/data/types';
-import { CatalogGrid, CatalogGridItem } from '@/components/ui/CatalogGrid';
+import type { FixtureSourceList, FixtureTypeList } from '@/data/types';
+import { catalogTagTooltip } from '@/features/shared/catalog/catalogTagTooltip';
+import { useCatalogData, type CatalogProps } from '@/features/shared/catalog/useCatalogData';
+import { useCatalogFilter } from '@/features/shared/catalog/useCatalogFilter';
+import { NamedCatalogGrid } from '@/components/ui/CatalogGrid';
 import CatalogPageShell from '@/components/ui/CatalogPageShell';
 import FilterRow from '@/components/ui/FilterRow';
-import Tooltip from '@/components/ui/Tooltip';
 
 import FixtureCardDisplay from './FixtureCardDisplay';
-
-type Props = {
-  description?: string;
-  data?: PublishedGameDataByType['fixtures'];
-  publishedRevision?: `v1:${string}`;
-};
 
 const FIXTURE_TYPE_OPTIONS: FixtureTypeList[] = [
   '平台类',
@@ -35,99 +24,51 @@ const FIXTURE_TYPE_OPTIONS: FixtureTypeList[] = [
 
 const FIXTURE_SOURCE_OPTIONS: FixtureSourceList[] = ['通用组件', '地图组件', '模式组件'];
 
-export default function FixtureClient({ description, data = fixtures, publishedRevision }: Props) {
-  usePublishedRevision('fixtures', publishedRevision);
-  const [selectedTypes, setSelectedTypes] = useState<FixtureTypeList[]>([]);
-  const [selectedSources, setSelectedSources] = useState<FixtureSourceList[]>([]);
+export default function FixtureClient({ description, model }: CatalogProps<'fixtures'>) {
+  const types = useCatalogFilter(FIXTURE_TYPE_OPTIONS);
+  const sources = useCatalogFilter(FIXTURE_SOURCE_OPTIONS);
   const isMobile = useMobile();
 
-  const [fixturesSnapshot] = useEditableDomain('fixtures', data);
-  const filteredFixtures = Object.values(fixturesSnapshot as Record<string, Fixture>).filter(
-    (fixture: Fixture) => {
-      let typeMatch = true;
-      if (selectedTypes.length > 0) {
-        if (Array.isArray(fixture.type)) {
-          typeMatch = fixture.type.some((type) => selectedTypes.includes(type));
-        } else {
-          typeMatch = selectedTypes.includes(fixture.type);
-        }
-      }
-
-      const sourceMatch =
-        selectedSources.length === 0 ||
-        (fixture.source && selectedSources.includes(fixture.source));
-
-      return typeMatch && sourceMatch;
-    }
+  const fixturesSnapshot = useCatalogData(model);
+  const all = Object.values(fixturesSnapshot);
+  const filteredFixtures = all.filter(
+    (fixture) => types.matches(fixture.type) && sources.matches(fixture.source)
   );
-
-  const fixtureCardNodes = useMemo(() => {
-    return filteredFixtures.map((fixture) => (
-      <CatalogGridItem key={fixture.name} clip>
-        <FixtureCardDisplay fixture={fixture} />
-      </CatalogGridItem>
-    ));
-  }, [filteredFixtures]);
 
   return (
     <CatalogPageShell
       title='地图组件'
       description={description}
+      results={{
+        noun: '地图组件',
+        count: filteredFixtures.length,
+        hasData: all.length > 0,
+        onClear: () => {
+          types.clear();
+          sources.clear();
+        },
+      }}
       filters={
         <>
-          <FilterRow<FixtureTypeList>
+          <FilterRow
             label='类型筛选:'
-            options={FIXTURE_TYPE_OPTIONS}
-            isActive={(type) => selectedTypes.includes(type)}
-            onToggle={(type) =>
-              setSelectedTypes((prev) =>
-                prev.includes(type) ? prev.filter((t) => t !== type) : [...prev, type]
-              )
-            }
+            {...types.rowProps}
             getOptionLabel={(opt) => (isMobile ? opt.slice(0, 3) : opt)}
             getOptionColors={getFixtureTypeColors}
-            renderOption={(tag, button) => (
-              <Tooltip
-                key={String(tag)}
-                content={getSpecifyTypePositioningTagTooltipContent(tag, 'fixture')}
-                className='cursor-pointer border-none'
-              >
-                {button}
-              </Tooltip>
-            )}
+            renderOption={catalogTagTooltip('fixture')}
           />
 
-          <FilterRow<FixtureSourceList>
+          <FilterRow
             label='来源筛选:'
-            options={FIXTURE_SOURCE_OPTIONS}
-            isActive={(source) => selectedSources.includes(source)}
-            onToggle={(source) =>
-              setSelectedSources((prev) =>
-                prev.includes(source) ? prev.filter((s) => s !== source) : [...prev, source]
-              )
-            }
+            {...sources.rowProps}
             getOptionLabel={(opt) => (isMobile ? opt.slice(0, 2) : opt)}
             getOptionColors={getFixtureSourceColors}
-            renderOption={(tag, button) => (
-              <Tooltip
-                key={String(tag)}
-                content={getSpecifyTypePositioningTagTooltipContent(tag, 'fixture')}
-                className='cursor-pointer border-none'
-              >
-                {button}
-              </Tooltip>
-            )}
+            renderOption={catalogTagTooltip('fixture')}
           />
         </>
       }
     >
-      <CatalogGrid
-        items={fixtureCardNodes}
-        minItemWidth={150}
-        mobileMinItemWidth={110}
-        estimatedRowHeight={240}
-        mobileEstimatedRowHeight={180}
-      />
+      <NamedCatalogGrid items={filteredFixtures} Card={FixtureCardDisplay} />
     </CatalogPageShell>
   );
 }

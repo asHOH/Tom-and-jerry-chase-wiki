@@ -1,5 +1,6 @@
 import { useSearchParams } from 'next/navigation';
 import { render, screen, waitFor } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 
 import type { EditRuntimeStatus } from '@/lib/edit/editRuntimeStatus';
 import type { PublishableEntityType } from '@/lib/gameData/publishableEntityTypes';
@@ -25,7 +26,7 @@ jest.mock('@/components/EditRuntime', () => ({
     useEffect(() => {
       onStatusChange('ready');
     }, [onStatusChange]);
-    return null;
+    return <div data-testid='edit-runtime' />;
   },
 }));
 
@@ -83,6 +84,26 @@ describe('EditModeContext', () => {
     });
 
     expect(window.localStorage.getItem(StorageKey.EditMode)).toBe('true');
+  });
+
+  it('hydrates a static page before mounting the requested edit runtime', async () => {
+    const page = <EditModeProvider>公开页面</EditModeProvider>;
+    mockUseSearchParams.mockReturnValueOnce(
+      new URLSearchParams() as ReturnType<typeof useSearchParams>
+    );
+    const container = document.body.appendChild(document.createElement('div'));
+    container.innerHTML = renderToString(page);
+    const onRecoverableError = jest.fn();
+    const dispatch = jest.spyOn(window, 'dispatchEvent');
+    const write = jest.spyOn(Storage.prototype, 'setItem');
+
+    render(page, { container, hydrate: true, onRecoverableError });
+
+    expect(await screen.findByTestId('edit-runtime')).toBeInTheDocument();
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    expect(write.mock.calls.find(([key]) => key === StorageKey.EditMode)?.[1]).toBe('true');
+    const event = dispatch.mock.calls.find(([event]) => event.type === 'editmode:changed')?.[0];
+    expect(event).toMatchObject({ detail: { isEditMode: true } });
   });
 
   it('tracks layout and page dependencies, preserving duplicate registrations on unmount', async () => {

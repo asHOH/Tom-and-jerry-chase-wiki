@@ -43,6 +43,7 @@ type GameDataActionModerationPanelProps = {
   currentPage?: number;
   totalPages?: number;
   isPageLoading?: boolean;
+  hasPageError?: boolean;
   onFirstPage?: () => void;
   onNextPage?: () => void;
   onPreviousPage?: () => void;
@@ -70,6 +71,7 @@ const GameDataActionModerationPanel = ({
   currentPage = 0,
   totalPages = 0,
   isPageLoading = false,
+  hasPageError = false,
   onFirstPage,
   onNextPage,
   onPreviousPage,
@@ -151,13 +153,16 @@ const GameDataActionModerationPanel = ({
     const confirmed = await confirmDialog(
       action === 'approve'
         ? `确认批准并公开 ${selectedPendingActions.length} 条待审核改动？`
-        : `确认拒绝 ${selectedPendingActions.length} 条待审核改动？`
+        : `确认拒绝 ${selectedPendingActions.length} 条待审核改动？`,
+      action === 'reject' ? { dangerLabel: '继续拒绝' } : undefined
     );
     if (!confirmed) return;
 
     let reason: string | null = null;
     if (action === 'reject') {
-      reason = await promptDialog('批量拒绝原因（可选，将应用于全部）');
+      reason = await promptDialog('批量拒绝原因（可选，将应用于全部）', '', {
+        dangerLabel: '批量拒绝',
+      });
       if (reason === null) return;
     }
 
@@ -217,6 +222,7 @@ const GameDataActionModerationPanel = ({
   const paginationDisabled = isModerating || isPageLoading;
   const canGoBackward = currentPage > 1;
   const canGoForward = totalPages > 0 && currentPage < totalPages;
+  const pageUnavailable = hasPageError && pendingActions.length === 0;
 
   return (
     <SWRConfig value={DETAIL_CACHE_CONFIG}>
@@ -316,10 +322,12 @@ const GameDataActionModerationPanel = ({
               <option value='split'>并排对比</option>
             </FormSelect>
 
-            <div className='flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400'>
-              <span>本页已加载 {pendingActions.length} 条</span>
-              <span>(已选 {selectedPendingActions.length} 条)</span>
-            </div>
+            {!pageUnavailable && !isPageLoading && (
+              <div className='flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400'>
+                <span>本页已加载 {pendingActions.length} 条</span>
+                <span>(已选 {selectedPendingActions.length} 条)</span>
+              </div>
+            )}
           </div>
 
           <div className='flex flex-wrap items-center gap-2'>
@@ -354,7 +362,7 @@ const GameDataActionModerationPanel = ({
               variant='secondary'
               size='sm'
             >
-              刷新
+              {hasPageError ? '重试' : '刷新'}
             </Button>
             {canApproveActions && (
               <Button
@@ -379,7 +387,7 @@ const GameDataActionModerationPanel = ({
           </div>
         </Card>
 
-        {isPageLoading && pendingActions.length === 0 ? (
+        {pageUnavailable ? null : isPageLoading && pendingActions.length === 0 ? (
           <Card className='rounded-md text-gray-600 dark:text-slate-300'>改动列表加载中…</Card>
         ) : pendingActions.length === 0 ? (
           <Card className='rounded-md text-gray-600 dark:text-slate-300'>
@@ -409,43 +417,45 @@ const GameDataActionModerationPanel = ({
           </div>
         )}
 
-        <div className='flex flex-wrap items-center justify-end gap-2' aria-live='polite'>
-          <span className='mr-1 text-sm text-gray-600 dark:text-slate-300'>
-            {isPageLoading ? '分页加载中…' : `第 ${currentPage} / ${totalPages} 页`}
-          </span>
-          <Button
-            disabled={!canGoBackward || paginationDisabled}
-            onClick={onFirstPage}
-            variant='secondary'
-            size='sm'
-          >
-            首页
-          </Button>
-          <Button
-            disabled={!canGoBackward || paginationDisabled}
-            onClick={onPreviousPage}
-            variant='secondary'
-            size='sm'
-          >
-            上一页
-          </Button>
-          <Button
-            disabled={!canGoForward || paginationDisabled}
-            onClick={onNextPage}
-            variant='secondary'
-            size='sm'
-          >
-            下一页
-          </Button>
-          <Button
-            disabled={!canGoForward || paginationDisabled}
-            onClick={onLastPage}
-            variant='secondary'
-            size='sm'
-          >
-            尾页
-          </Button>
-        </div>
+        {!pageUnavailable && (
+          <div className='flex flex-wrap items-center justify-end gap-2' aria-live='polite'>
+            <span className='mr-1 text-sm text-gray-600 dark:text-slate-300'>
+              {isPageLoading ? '分页加载中…' : `第 ${currentPage} / ${totalPages} 页`}
+            </span>
+            <Button
+              disabled={!canGoBackward || paginationDisabled}
+              onClick={onFirstPage}
+              variant='secondary'
+              size='sm'
+            >
+              首页
+            </Button>
+            <Button
+              disabled={!canGoBackward || paginationDisabled}
+              onClick={onPreviousPage}
+              variant='secondary'
+              size='sm'
+            >
+              上一页
+            </Button>
+            <Button
+              disabled={!canGoForward || paginationDisabled}
+              onClick={onNextPage}
+              variant='secondary'
+              size='sm'
+            >
+              下一页
+            </Button>
+            <Button
+              disabled={!canGoForward || paginationDisabled}
+              onClick={onLastPage}
+              variant='secondary'
+              size='sm'
+            >
+              尾页
+            </Button>
+          </div>
+        )}
 
         <ThankContributionDialog
           open={thankTarget !== null}

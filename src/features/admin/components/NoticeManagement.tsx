@@ -138,7 +138,8 @@ export default function NoticeManagement({ notices, mutateNotices }: Props) {
   };
 
   const unpublish = async (notice: AdminNotice) => {
-    if (!(await confirmDialog(`确认取消发布“${notice.title}”？`))) return;
+    if (!(await confirmDialog(`确认取消发布“${notice.title}”？`, { dangerLabel: '取消发布' })))
+      return;
     try {
       await request(`/api/admin/notices/${notice.id}`, 'PATCH', { operation: 'unpublish' });
       if (editingId === notice.id) reset();
@@ -150,7 +151,12 @@ export default function NoticeManagement({ notices, mutateNotices }: Props) {
   };
 
   const deleteNotice = async (notice: AdminNotice) => {
-    if (!(await confirmDialog(`确认永久删除“${notice.title}”？此操作无法恢复。`))) return;
+    if (
+      !(await confirmDialog(`确认永久删除“${notice.title}”？此操作无法恢复。`, {
+        dangerLabel: '永久删除',
+      }))
+    )
+      return;
     try {
       await request(`/api/admin/notices/${notice.id}`, 'DELETE');
       if (editingId === notice.id) reset();

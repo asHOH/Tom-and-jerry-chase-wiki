@@ -7,17 +7,13 @@ import {
   isFactionScopedGameDataEntityType,
   type FactionScopedGameDataEntityType,
 } from '@/lib/gameData/scopedEntityPaths';
+import type { PublishedRelatedEntityHistory, WikiHistoryEntry } from '@/lib/wikiHistoryEntries';
 import type { PublishedEntityHistory } from '@/context/PublishedEntityHistoryContext';
 import type { FactionId } from '@/data/types';
 
 import type { ApprovedActionSnapshot } from './approvedActionSnapshot';
 import { getApprovedActionSnapshot } from './getApprovedActionSnapshot';
-import {
-  getPublishedEntityHistoryReadModel,
-  hasPublishedEntityHistory,
-  type PublishedEntityHistoryEntry,
-  type PublishedRelatedEntityHistory,
-} from './historySelectors';
+import { getPublishedEntityHistoryReadModel, hasPublishedEntityHistory } from './historySelectors';
 import { getPublishedDomainReadModel } from './publishedSnapshot';
 import type { PublishedGameDataEntityByType } from './types';
 
@@ -83,7 +79,7 @@ async function readPublishedEntityRouteReadModel<EntityType extends PublishableE
     }
   }
 
-  let history: readonly PublishedEntityHistoryEntry[] = [];
+  let history: readonly WikiHistoryEntry[] = [];
   let historyUnavailable = false;
   let relatedHistory: readonly PublishedRelatedEntityHistory[] = [];
 

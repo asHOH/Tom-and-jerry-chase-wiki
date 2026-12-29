@@ -53,8 +53,6 @@ const COMMENT_SCOPES = [
   'list_pages',
 ] as const;
 
-export type CommentScope = (typeof COMMENT_SCOPES)[number];
-
 export const commentsListQuerySchema = z.object({
   scope: z.enum(COMMENT_SCOPES),
   targetId: z.string().trim().min(1),

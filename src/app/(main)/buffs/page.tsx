@@ -19,11 +19,5 @@ export const metadata: Metadata = generatePageMetadata({
 
 export default async function BuffsPage() {
   const readModel = await getPublishedDomainReadModel('buffs');
-  return (
-    <BuffClient
-      description={DESCRIPTION}
-      data={readModel.data}
-      publishedRevision={readModel.revision}
-    />
-  );
+  return <BuffClient description={DESCRIPTION} model={readModel} />;
 }

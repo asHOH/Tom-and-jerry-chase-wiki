@@ -64,7 +64,7 @@ type DisplayedActorAttribute =
       value: ActorProfile['attackCooldown'] | undefined;
     });
 
-const NUMBER_VALUE_CLASS = 'text-blue-500 dark:text-sky-300';
+const NUMBER_VALUE_CLASS = 'text-game-number';
 const RANKING_LINK_CLASS = 'cursor-pointer hover:underline focus-visible:underline';
 
 const OBJECT_SUMMARY_KEYS: readonly ActorAttributeKey[] = [
@@ -396,7 +396,7 @@ export default function ActorAttributesSection({
               {': '}
               {value}
               {presentation.suffix ? (
-                <span className='shrink-0 text-xs text-gray-400 dark:text-gray-500'>
+                <span className='text-muted-foreground shrink-0 text-xs'>
                   {presentation.suffix}
                 </span>
               ) : null}

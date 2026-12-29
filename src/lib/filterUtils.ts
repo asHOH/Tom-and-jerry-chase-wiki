@@ -1,17 +1,7 @@
-/**
- * Centralized filtering and state management utilities
- * Consolidates filter logic used across grid components
- */
-
 import { useCallback, useState } from 'react';
 
-/**
- * Generic filter state management hook
- * @param initialFilters - Initial set of selected filters
- * @returns Filter state and management functions
- */
-export function useFilterState<T extends string>(initialFilters: Set<T> = new Set()) {
-  const [selectedFilters, setSelectedFilters] = useState<Set<T>>(initialFilters);
+export function useFilterState<T extends string>() {
+  const [selectedFilters, setSelectedFilters] = useState<Set<T>>(() => new Set());
 
   const toggleFilter = useCallback((filter: T) => {
     setSelectedFilters((prev) => {
@@ -33,14 +23,7 @@ export function useFilterState<T extends string>(initialFilters: Set<T> = new Se
     setSelectedFilters(new Set(filters));
   }, []);
 
-  const hasFilter = useCallback(
-    (filter: T) => {
-      return selectedFilters.has(filter);
-    },
-    [selectedFilters]
-  );
-
-  const hasAnyFilters = selectedFilters.size > 0;
+  const hasFilter = useCallback((filter: T) => selectedFilters.has(filter), [selectedFilters]);
 
   return {
     selectedFilters,
@@ -48,22 +31,6 @@ export function useFilterState<T extends string>(initialFilters: Set<T> = new Se
     clearFilters,
     setFilters,
     hasFilter,
-    hasAnyFilters,
+    hasAnyFilters: selectedFilters.size > 0,
   };
 }
-
-/**
- * Create a rank filter function
- * @param selectedRanks - Set of selected ranks
- * @returns Filter function
- */
-export const createRankFilter =
-  (selectedRanks: Set<string>) =>
-  <T extends { rank: string }>(item: T): boolean => {
-    return selectedRanks.size === 0 || selectedRanks.has(item.rank);
-  };
-
-/**
- * Predefined rank options for UI components
- */
-export const RANK_OPTIONS = ['S', 'A', 'B', 'C'] as const;

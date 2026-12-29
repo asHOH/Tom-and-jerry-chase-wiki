@@ -26,12 +26,7 @@ export default async function RanksPage() {
 
   return (
     <PageShell width='maximum' className='space-y-6 py-6'>
-      <CharacterRankingGrid
-        description={DESCRIPTION}
-        initialProperty={DEFAULT_PROPERTY}
-        data={readModel.data}
-        publishedRevision={readModel.revision}
-      />
+      <CharacterRankingGrid initialProperty={DEFAULT_PROPERTY} model={readModel} />
     </PageShell>
   );
 }

@@ -24,7 +24,6 @@ export type FilterRowProps<T extends string | number> = {
   // Provide a custom label for each option; defaults to String(opt)
   getOptionLabel?: ((opt: T, active: boolean) => ReactNode) | undefined;
   renderOption?: ((opt: T, button: ReactNode) => ReactNode) | undefined;
-  getButtonClassName?: ((opt: T, active: boolean) => string) | undefined;
   // Used for selected colors and the unselected hover text color.
   getOptionColors?: ((opt: T) => FilterOptionColors | undefined) | undefined;
   activeTone?: FilterButtonTone | ((opt: T) => FilterButtonTone) | undefined;
@@ -45,9 +44,8 @@ export default function FilterRow<T extends string | number>(props: FilterRowPro
     onToggle,
     getOptionLabel,
     renderOption,
-    getButtonClassName,
     getOptionColors,
-    activeTone = 'default',
+    activeTone = 'blue',
     getButtonDisabled,
     className,
     innerClassName,
@@ -62,9 +60,6 @@ export default function FilterRow<T extends string | number>(props: FilterRowPro
       aria-labelledby={labelId}
     >
       <FilterLabel id={labelId} full={label} />
-      {/* <div className='w-full md:w-32 text-left'>
-        <div className='font-medium'>{label}</div>
-      </div> */}
       <div className='flex'>
         <div
           className={cn('flex flex-wrap gap-1 md:gap-2', innerClassName)}
@@ -72,17 +67,18 @@ export default function FilterRow<T extends string | number>(props: FilterRowPro
         >
           {options.map((opt) => {
             const active = isActive(opt);
+            const disabled = getButtonDisabled?.(opt, active) ?? false;
             const resolvedActiveTone =
               typeof activeTone === 'function' ? activeTone(opt) : activeTone;
             const colors = getOptionColors?.(opt);
             const buttonStyle: FilterButtonStyle | undefined = active
               ? colors
-              : colors?.color
+              : !disabled && colors?.color
                 ? { '--filter-button-hover-color': colors.color }
                 : undefined;
             const inactiveHoverTextClassName = colors?.color
-              ? 'hover:text-(--filter-button-hover-color)'
-              : 'hover:text-gray-900 dark:hover:text-gray-100';
+              ? 'enabled:hover:text-(--filter-button-hover-color)'
+              : 'enabled:hover:text-gray-900 dark:enabled:hover:text-gray-100';
             const labelNode = getOptionLabel ? getOptionLabel(opt, active) : String(opt);
             const button = (
               <MotionButton
@@ -92,18 +88,20 @@ export default function FilterRow<T extends string | number>(props: FilterRowPro
                 aria-pressed={active}
                 onClick={() => onToggle(opt)}
                 className={cn(
-                  'filter-button cursor-pointer rounded-lg border-none px-3 py-2 text-sm font-medium ease-in-out',
+                  'filter-button relative rounded-lg border-none px-3 py-2 text-sm font-medium ease-in-out enabled:cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
                   active
-                    ? getFilterButtonActiveToneClasses(resolvedActiveTone)
+                    ? cn(
+                        getFilterButtonActiveToneClasses(resolvedActiveTone),
+                        'after:absolute after:inset-x-2 after:bottom-1 after:h-0.5 after:rounded-full after:bg-current'
+                      )
                     : cn(
-                        'hover:bg-control bg-transparent text-gray-700 dark:text-gray-300',
+                        'enabled:hover:bg-control bg-transparent text-gray-700 dark:text-gray-300',
                         inactiveHoverTextClassName
-                      ),
-                  getButtonClassName?.(opt, active)
+                      )
                 )}
                 style={buttonStyle as MotionStyle}
-                disabled={getButtonDisabled?.(opt, active)}
-                whileTap={{ scale: 0.95 }}
+                disabled={disabled}
+                {...(!disabled && { whileTap: { scale: 0.95 } })}
               >
                 {labelNode}
               </MotionButton>

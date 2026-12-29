@@ -13,7 +13,15 @@ import {
 } from '@/components/ui/PendingActionWarning';
 import Tooltip from '@/components/ui/Tooltip';
 import GotoLink from '@/components/GotoLink';
+import {
+  ChevronDownIcon,
+  ChevronUpIcon,
+  PlusIcon,
+  SvgIcon,
+  type IconProps,
+} from '@/components/icons/CommonIcons';
 
+import { relationPresentation } from '../relationPresentation';
 import { getLegalRelationKinds } from './relationMatrixEditing';
 import {
   getRelationMatrixCell,
@@ -59,7 +67,7 @@ const createRelationMatrixSizing = (cellSize: number): RelationMatrixSizing => {
     MAX_RELATION_MATRIX_CELL_SIZE
   );
   const columnHeaderHeight = clamp(normalizedCellSize * 4, 96, 152);
-  const minorDotSize = clamp(Math.round(normalizedCellSize * 0.45), 10, 16);
+  const minorDotSize = clamp(Math.round(normalizedCellSize * 0.55), 14, 18);
 
   return {
     cell: { height: normalizedCellSize, minWidth: normalizedCellSize, width: normalizedCellSize },
@@ -74,19 +82,37 @@ const createRelationMatrixSizing = (cellSize: number): RelationMatrixSizing => {
   };
 };
 
-const RELATION_COLOR_CLASSES = {
-  collaborator: 'bg-green-500 dark:bg-green-500/90',
-  counter: 'bg-blue-500 dark:bg-blue-500/90',
-  counteredBy: 'bg-red-500 dark:bg-red-500/90',
-  counterEachOther: 'bg-amber-400 dark:bg-amber-500/90',
-} satisfies Record<RelationMatrixDisplayKind, string>;
+const relationSymbols = {
+  counter: ChevronUpIcon,
+  counteredBy: ChevronDownIcon,
+  collaborator: PlusIcon,
+  counterEachOther: (props: IconProps) => (
+    <SvgIcon {...props}>
+      <path strokeLinecap='round' d='M5 8h14M5 16h14' />
+    </SvgIcon>
+  ),
+} satisfies Record<RelationMatrixDisplayKind, (props: IconProps) => React.ReactNode>;
 
-const RELATION_LEGEND_ITEMS = [
-  { kind: 'counter', label: '克制' },
-  { kind: 'counteredBy', label: '被克制' },
-  { kind: 'counterEachOther', label: '互克' },
-  { kind: 'collaborator', label: '协作' },
-] satisfies readonly { kind: RelationMatrixDisplayKind; label: string }[];
+const getPresentation = (
+  kind: RelationMatrixDisplayKind,
+  category: RelationMatrixColumnCategory
+) => {
+  if (category === 'map' || category === 'mode') {
+    if (kind === 'counter') return relationPresentation.advantage;
+    if (kind === 'counteredBy') return relationPresentation.disadvantage;
+  }
+  return relationPresentation[kind];
+};
+
+const getLegendKinds = (
+  rowFaction: RelationMatrixRowFaction,
+  category: RelationMatrixColumnCategory
+): RelationMatrixDisplayKind[] => {
+  if (rowFaction === category) return rowFaction === 'mouse' ? ['collaborator'] : [];
+  if (category === 'mouse' || category === 'cat')
+    return ['counter', 'counteredBy', 'counterEachOther'];
+  return ['counter', 'counteredBy'];
+};
 
 const CHARACTER_CATEGORY_HINT_BY_FACTION = {
   mouse: '鼠角色',
@@ -157,18 +183,29 @@ const getColumnHeaderChunks = (label: string): string[] => {
   return compactChunks;
 };
 
-const CellMarker = ({ cell, dotStyle }: { cell: RelationMatrixCell; dotStyle: CSSProperties }) => {
+const CellMarker = ({
+  cell,
+  dotStyle,
+  category,
+}: {
+  cell: RelationMatrixCell;
+  dotStyle: CSSProperties;
+  category: RelationMatrixColumnCategory;
+}) => {
+  const SymbolIcon = relationSymbols[cell.displayKind];
   if (!cell.isMinor) {
-    return <span className='sr-only'>{cell.tooltipContent}</span>;
+    return <SymbolIcon size='75%' strokeWidth={4} className='max-h-5 max-w-5' />;
   }
 
   return (
     <span
       data-testid='relation-minor-dot'
       aria-hidden='true'
-      className={cn('block rounded-full', RELATION_COLOR_CLASSES[cell.displayKind])}
+      className={cn('flex rounded-full', getPresentation(cell.displayKind, category).marker)}
       style={dotStyle}
-    />
+    >
+      <SymbolIcon size='100%' strokeWidth={4} />
+    </span>
   );
 };
 
@@ -213,6 +250,11 @@ const MatrixCell = memo(function MatrixCell({
     }));
   }, [column.id, column.type, legalKinds, row.id]);
   const pendingSummary = usePendingFieldAwareness(pendingDescriptors);
+  const majorFill =
+    cell && !cell.isMinor && getPresentation(cell.displayKind, viewModel.columnCategory).marker;
+  const marker = cell ? (
+    <CellMarker cell={cell} dotStyle={sizing.minorDot} category={viewModel.columnCategory} />
+  ) : null;
   const trigger =
     !isEditableCell && (cell || !isEditMode) ? (
       <Button
@@ -222,12 +264,12 @@ const MatrixCell = memo(function MatrixCell({
         disabled={isEditMode}
         className={cn(
           'focus-visible:ring-focus flex cursor-pointer items-center justify-center border-0 p-0 transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset',
-          cell && !cell.isMinor && RELATION_COLOR_CLASSES[cell.displayKind]
+          majorFill
         )}
         style={sizing.cell}
         onClick={() => onCellClick(row.key, column.key)}
       >
-        {cell ? <CellMarker cell={cell} dotStyle={sizing.minorDot} /> : null}
+        {marker}
       </Button>
     ) : null;
 
@@ -254,12 +296,12 @@ const MatrixCell = memo(function MatrixCell({
           className={cn(
             'focus:ring-focus flex items-center justify-center border-0 p-0 transition-opacity hover:opacity-85 focus:ring-2 focus:outline-none',
             getPendingActionWarningClassName(pendingSummary),
-            cell && !cell.isMinor && RELATION_COLOR_CLASSES[cell.displayKind]
+            majorFill
           )}
           style={sizing.cell}
           onClick={() => onCellSelect?.({ row, column, cell })}
         >
-          {cell ? <CellMarker cell={cell} dotStyle={sizing.minorDot} /> : null}
+          {marker}
           <PendingActionWarningIndicator summary={pendingSummary} />
         </Button>
       ) : cell ? (
@@ -353,28 +395,18 @@ export const RelationMatrixLegend = ({
   columnCategory: RelationMatrixColumnCategory;
 }) => (
   <div className='flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600 dark:text-gray-300'>
-    {RELATION_LEGEND_ITEMS.filter((item) => {
-      if (columnCategory === 'mouse' || columnCategory === 'cat') {
-        return rowFaction === columnCategory
-          ? rowFaction === 'mouse' && item.kind === 'collaborator'
-          : item.kind !== 'collaborator';
-      }
-      return item.kind === 'counter' || item.kind === 'counteredBy';
-    }).map((item) => (
-      <span key={item.kind} className='inline-flex items-center gap-1'>
-        <span
-          aria-hidden='true'
-          className={cn('h-2.5 w-2.5 rounded-xs', RELATION_COLOR_CLASSES[item.kind])}
-        />
-        {columnCategory === 'map' || columnCategory === 'mode'
-          ? item.kind === 'counter'
-            ? '优势'
-            : item.kind === 'counteredBy'
-              ? '劣势'
-              : item.label
-          : item.label}
-      </span>
-    ))}
+    {getLegendKinds(rowFaction, columnCategory).map((kind) => {
+      const { label, marker } = getPresentation(kind, columnCategory);
+      const SymbolIcon = relationSymbols[kind];
+      return (
+        <span key={kind} className='inline-flex items-center gap-1'>
+          <span aria-hidden='true' className={cn('flex size-4 rounded-xs', marker)}>
+            <SymbolIcon size='100%' strokeWidth={4} />
+          </span>
+          {label}
+        </span>
+      );
+    })}
     <span className='inline-flex items-center gap-1'>
       <span aria-hidden='true' className='h-2.5 w-2.5 rounded-xs bg-gray-400' />
       主要关系为整格

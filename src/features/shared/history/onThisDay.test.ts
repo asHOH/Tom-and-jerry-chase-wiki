@@ -31,8 +31,8 @@ describe('getOnThisDayEvents', () => {
 
     const entries = getOnThisDayEvents(events, new Date(2026, 4, 13));
 
-    expect(entries.topTier.map((entry) => entry.description)).toEqual(['乙']);
-    expect(entries.others.map((entry) => entry.description)).toEqual(['甲', '丙', '测试期间']);
+    expect(entries.topTier.map((entry) => entry.description)).toEqual(['甲', '乙', '丙']);
+    expect(entries.others.map((entry) => entry.description)).toEqual(['测试期间']);
   });
 
   it('ranks the exact-date event above a milestone span', () => {

@@ -79,7 +79,12 @@ export default function LocalSettings() {
   };
 
   const clearDrafts = async () => {
-    if (!(await confirmDialog('确认删除此浏览器中的全部编辑草稿？此操作无法撤销。'))) return;
+    if (
+      !(await confirmDialog('确认删除此浏览器中的全部编辑草稿？此操作无法撤销。', {
+        dangerLabel: '删除全部草稿',
+      }))
+    )
+      return;
     resetWithFeedback(clearAllLocalEditDrafts, '本地编辑草稿已删除。');
   };
 

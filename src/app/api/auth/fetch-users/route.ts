@@ -7,12 +7,14 @@ export async function GET() {
   if ('error' in guard) return guard.error;
   const { supabase } = guard;
 
-  const [{ data: users, error }, { data: memberships }] = await Promise.all([
-    supabase.from('users').select('id, nickname'),
-    supabase.from('user_group_memberships').select('user_id, group_id'),
-  ]);
+  const [{ data: users, error }, { data: memberships, error: membershipError }] = await Promise.all(
+    [
+      supabase.from('users').select('id, nickname'),
+      supabase.from('user_group_memberships').select('user_id, group_id'),
+    ]
+  );
 
-  if (error) {
+  if (error || membershipError) {
     return NextResponse.json({ error: 'Failed to fetch users' }, { status: 500 });
   }
 

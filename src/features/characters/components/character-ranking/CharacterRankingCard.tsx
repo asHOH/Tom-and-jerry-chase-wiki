@@ -17,23 +17,12 @@ interface CharacterRankingCardProps {
 
 function CharacterRankingCard({
   rankedCharacter,
-  rankGroupIndex,
+  rankGroupIndex = rankedCharacter.rank,
   preload = false,
 }: CharacterRankingCardProps) {
   const { character, rank, formattedValue } = rankedCharacter;
 
-  // Get rank colors using design tokens - map ranks to card rank system
-  // We color by unique rank groups: group 1 -> S, group 2 -> A, group 3 -> B, others -> C
-  const getRankColorScheme = (groupIndex: number) => {
-    if (groupIndex === 1) return getCardRankColors('S', false);
-    if (groupIndex === 2) return getCardRankColors('A', false);
-    if (groupIndex === 3) return getCardRankColors('B', false);
-    return getCardRankColors('C', false);
-  };
-
-  const effectiveGroupIndex = rankGroupIndex ?? (rank <= 3 ? rank : 4); // Fallback keeps previous behavior
-  const rankColors = getRankColorScheme(effectiveGroupIndex);
-  const valueColors = rankColors;
+  const rankColors = getCardRankColors(['S', 'A', 'B'][rankGroupIndex - 1] ?? 'C', false);
 
   return (
     <EntityCardFrame
@@ -69,7 +58,7 @@ function CharacterRankingCard({
           <Tag colorStyles={rankColors} size='xs' margin='compact'>
             {getRankDisplayName(rank)}
           </Tag>
-          <Tag colorStyles={valueColors} size='xs' margin='compact'>
+          <Tag colorStyles={rankColors} size='xs' margin='compact'>
             {formattedValue}
           </Tag>
         </div>

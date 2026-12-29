@@ -2,7 +2,9 @@
 
 import PageDescription from '@/components/ui/PageDescription';
 
-import { mechanicsSections, mechanicsSectionsList, type SectionName } from './sections';
+import { mechanicsSectionsList, type SectionName } from './sections';
+import MechanicsArticle from './sections/ArticlesIndex';
+import TraitCollection from './sections/TraitCollection';
 import MechanicsNavigation from './shared/MechanicsNavigation';
 
 interface MechanicsSectionProps {
@@ -10,21 +12,22 @@ interface MechanicsSectionProps {
   description?: string;
 }
 
-export default function MechanicsSection({ sectionName, description }: MechanicsSectionProps) {
-  // 检查是否为有效的模块名称
-  const isEffectiveSection = sectionName && mechanicsSectionsList.includes(sectionName);
+function renderSection(name?: SectionName) {
+  if (!name || !mechanicsSectionsList.includes(name)) {
+    return (
+      <header className='space-y-2 p-2 text-center'>
+        <PageDescription>请在上方选择界面</PageDescription>
+      </header>
+    );
+  }
+  if (name === 'traitCollection') return <TraitCollection />;
+  return <MechanicsArticle key={name} name={name} />;
+}
 
-  // 根据 sectionName 获取对应的组件
-  const SectionComponent = sectionName && mechanicsSections[sectionName];
-
+export default function MechanicsSection({ sectionName, description = '' }: MechanicsSectionProps) {
   return (
-    <MechanicsNavigation description={description || ''}>
-      {!isEffectiveSection && (
-        <header className={'space-y-2 p-2 text-center'}>
-          <PageDescription>请在上方选择界面</PageDescription>
-        </header>
-      )}
-      {SectionComponent && <SectionComponent />}
+    <MechanicsNavigation description={description}>
+      {renderSection(sectionName)}
     </MechanicsNavigation>
   );
 }

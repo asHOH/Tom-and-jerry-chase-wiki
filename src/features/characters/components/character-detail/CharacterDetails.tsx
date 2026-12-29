@@ -21,6 +21,7 @@ import SingleItemTraitsText from '@/features/shared/components/SingleItemTraitsT
 import SingleItemWikiHistoryDisplay from '@/features/shared/components/SingleItemWikiHistoryDisplay';
 import EditableCheckboxGroup from '@/features/shared/detail-view/EditableCheckboxGroup';
 import EditableStringList from '@/features/shared/detail-view/EditableStringList';
+import MobileDetailHeading from '@/features/shared/detail-view/MobileDetailHeading';
 import { useRouteReferenceCard } from '@/features/shared/detail-view/RouteReferenceCard';
 import { filterTraitsBySingleItem } from '@/features/shared/traits/filterTraitsBySingleItem';
 import Card from '@/components/ui/Card';
@@ -165,7 +166,7 @@ export default function CharacterDetails({
                           className='inline'
                           data-tutorial-id='character-name-edit'
                         />{' '}
-                        <span className='text-xl font-normal text-gray-400 dark:text-gray-500'>
+                        <span className='text-muted-foreground text-xl font-normal'>
                           ({FACTION_FULL_NAMES[localCharacter.factionId]})
                         </span>
                       </PageTitle>
@@ -201,17 +202,11 @@ export default function CharacterDetails({
                         </div>
                       </div>
                       <div className='-mt-2'>
-                        <div className='flex items-start justify-between'>
-                          <div>
-                            <PageTitle className='py-0 text-2xl md:text-2xl'>
-                              {localCharacter.id}{' '}
-                            </PageTitle>
-                            <p className='text-lg font-normal text-gray-400 dark:text-gray-500'>
-                              ({FACTION_FULL_NAMES[localCharacter.factionId]})
-                            </p>
-                          </div>
-                          <DiscussEditButtons compact isEditMode={false} />
-                        </div>
+                        <MobileDetailHeading
+                          title={localCharacter.id}
+                          subtitle={`(${FACTION_FULL_NAMES[localCharacter.factionId]})`}
+                          isEditMode={false}
+                        />
                         <ContentWriterDisplay
                           characterId={localCharacter.id}
                           {...(contentWriters === undefined ? {} : { contentWriters })}

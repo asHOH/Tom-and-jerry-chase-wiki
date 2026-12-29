@@ -199,9 +199,13 @@ export default function GameDataActionRow({
                     <Button
                       disabled={isModerating}
                       onClick={async () => {
-                        const confirmed = await confirmDialog('确认拒绝该改动？');
+                        const confirmed = await confirmDialog('确认拒绝该改动？', {
+                          dangerLabel: '继续拒绝',
+                        });
                         if (!confirmed) return;
-                        const reason = await promptDialog('拒绝原因（可选）', '');
+                        const reason = await promptDialog('拒绝原因（可选）', '', {
+                          dangerLabel: '拒绝改动',
+                        });
                         if (reason === null) return;
                         void moderateAction(submission.action_id, 'reject', { reason });
                       }}
@@ -216,7 +220,8 @@ export default function GameDataActionRow({
                       disabled={isModerating}
                       onClick={async () => {
                         const confirmed = await confirmDialog(
-                          '确认撤销该已公开改动？撤销后将从公开数据中移除。'
+                          '确认撤销该已公开改动？撤销后将从公开数据中移除。',
+                          { dangerLabel: '撤销改动' }
                         );
                         if (!confirmed) return;
                         void moderateAction(submission.action_id, 'revoke');
@@ -251,8 +256,10 @@ export default function GameDataActionRow({
                 <Button
                   disabled={isModerating}
                   onClick={async () => {
-                    const confirmed =
-                      await confirmDialog('确认撤销该改动？撤销后将从公开数据中移除。');
+                    const confirmed = await confirmDialog(
+                      '确认撤销该改动？撤销后将从公开数据中移除。',
+                      { dangerLabel: '撤销改动' }
+                    );
                     if (!confirmed) return;
                     void moderateAction(submission.action_id, 'revoke');
                   }}

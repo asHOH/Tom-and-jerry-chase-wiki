@@ -26,6 +26,25 @@ jest.mock('@/components/ui/GameImage', () => {
   };
 });
 
+it('keeps the mobile title and category together before the actions', () => {
+  mockUseEditMode.mockReturnValue({ isEditMode: false });
+  mockUseMobile.mockReturnValue(true);
+  render(
+    <AttributesCardLayout
+      imageUrl='/test.png'
+      alt=''
+      title='盘子'
+      subtitle='(道具)'
+      attributes={null}
+    />
+  );
+  const title = screen.getByRole('heading', { name: '盘子' });
+  expect(title.nextElementSibling).toHaveTextContent('(道具)');
+  expect(title.parentElement?.nextElementSibling).toContainElement(
+    screen.getByRole('button', { name: '编辑按钮' })
+  );
+});
+
 describe.each([false, true])('AttributesCardLayout (mobile: %s)', (isMobile) => {
   beforeEach(() => {
     mockUseEditMode.mockReturnValue({ isEditMode: false });

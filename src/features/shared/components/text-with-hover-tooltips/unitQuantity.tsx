@@ -22,7 +22,7 @@ export default function UnitQuantity({ text, kind = 'length' }: UnitQuantityProp
     <Tooltip asChild content={buildUnitTooltip(text, kind)}>
       <Link
         href={kind === 'cheesePushSpeed' ? '/mechanics/object' : '/mechanics/move'}
-        className='text-blue-500 underline decoration-dotted decoration-1 underline-offset-2 dark:text-sky-300'
+        className='text-game-number underline decoration-dotted decoration-1 underline-offset-2'
       >
         {text}
       </Link>

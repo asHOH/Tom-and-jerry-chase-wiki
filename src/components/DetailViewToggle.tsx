@@ -49,7 +49,7 @@ export default function DetailViewToggle() {
         <div
           className={cn(
             'relative z-10 flex items-center justify-center px-2 py-1 text-xs font-medium whitespace-nowrap transition-colors duration-200 md:py-1.5 md:text-sm lg:py-2',
-            !isDetailedView ? 'text-blue-600 dark:text-blue-400' : 'text-foreground'
+            !isDetailedView ? 'text-blue-800 dark:text-blue-200' : 'text-foreground'
           )}
         >
           <span className='lg:hidden'>简</span>
@@ -59,7 +59,7 @@ export default function DetailViewToggle() {
         <div
           className={cn(
             'relative z-10 flex items-center justify-center px-2 py-1 text-xs font-medium whitespace-nowrap transition-colors duration-200 md:py-1.5 md:text-sm lg:py-2',
-            isDetailedView ? 'text-orange-600 dark:text-orange-400' : 'text-foreground'
+            isDetailedView ? 'text-orange-800 dark:text-orange-200' : 'text-foreground'
           )}
         >
           <span className='lg:hidden'>详</span>

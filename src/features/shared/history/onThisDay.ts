@@ -71,11 +71,10 @@ function matchesDay(range: DateRange, month: number, day: number): boolean {
   return range.wrapsYear ? today >= start || today <= end : today >= start && today <= end;
 }
 
-// Events dated exactly today are the headline, so they outrank spans even when
-// the span is a milestone; within each group, milestone entries come first.
+// Events dated exactly today are the headline, so they outrank spans.
 // Span events (tests, seasons) trail because they overlap many calendar days.
-function rankCandidate({ event, range }: Candidate): number {
-  return (range.end ? 2 : 0) + (event.milestone ? 0 : 1);
+function rankCandidate({ range }: Candidate): number {
+  return range.end ? 1 : 0;
 }
 
 function compareText(a: string, b: string): number {

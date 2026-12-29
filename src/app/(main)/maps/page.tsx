@@ -17,13 +17,7 @@ export const metadata: Metadata = generatePageMetadata({
   canonicalUrl: `${SITE_URL}/maps`,
 });
 
-export default async function ItemsPage() {
+export default async function MapsPage() {
   const readModel = await getPublishedDomainReadModel('maps');
-  return (
-    <MapClient
-      description={DESCRIPTION}
-      data={readModel.data}
-      publishedRevision={readModel.revision}
-    />
-  );
+  return <MapClient description={DESCRIPTION} model={readModel} />;
 }

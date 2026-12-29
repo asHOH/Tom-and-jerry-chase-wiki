@@ -41,12 +41,12 @@ export default function WinRatesDisplay({ characterName }: WinRatesDisplayProps)
   }
 
   return (
-    <div className='mt-2 text-xs text-gray-400 dark:text-gray-500'>
+    <div className='text-muted-foreground mt-2 text-xs'>
       <Button
         variant='unstyled'
         type='button'
         onClick={() => setIsExpanded(!isExpanded)}
-        className='flex items-center gap-1 transition-colors hover:text-gray-600 dark:hover:text-gray-300'
+        className='focus-visible:ring-focus hover:text-foreground flex min-h-6 cursor-pointer items-center gap-1 rounded-sm transition-colors focus-visible:ring-2 focus-visible:outline-none'
         aria-expanded={isExpanded}
       >
         <span>胜率数据</span>

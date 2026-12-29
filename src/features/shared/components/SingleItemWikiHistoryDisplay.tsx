@@ -76,7 +76,7 @@ export function WikiHistoryDisplay({ entries: history, unavailable }: PublishedE
   }
 
   return (
-    <div className='mt-2 text-xs text-gray-400 dark:text-gray-500'>
+    <div className='text-muted-foreground mt-2 text-xs'>
       {unavailable && (
         <p role='status' className='mb-1 text-amber-700 dark:text-amber-400'>
           {sortedHistory.length > 0 ? '部分更新记录未能加载' : '更新记录加载失败'}
@@ -95,7 +95,7 @@ export function WikiHistoryDisplay({ entries: history, unavailable }: PublishedE
           variant='unstyled'
           type='button'
           onClick={() => setIsExpanded(!isExpanded)}
-          className='flex items-center gap-1 transition-colors hover:text-gray-600 dark:hover:text-gray-300'
+          className='focus-visible:ring-focus hover:text-foreground flex min-h-6 cursor-pointer items-center gap-1 rounded-sm transition-colors focus-visible:ring-2 focus-visible:outline-none'
           aria-expanded={isExpanded}
         >
           <span>百科历史记录</span>

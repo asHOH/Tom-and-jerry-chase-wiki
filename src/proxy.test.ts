@@ -20,20 +20,46 @@ beforeAll(async () => {
   ({ proxy, config: proxyConfig } = await import('./proxy'));
 });
 
-it.each(['/', '/?from=nav', '/factions/cat/', '/characters/tom/', '/maps/house/interactive/'])(
-  'serves public wiki reads without session refresh: %s',
-  async (path) => {
-    const request = new NextRequest(`https://example.test${path}`, {
-      headers: { cookie: 'sb-session=expired-token' },
-    });
-    const response = await proxy(request);
+it.each([
+  '/',
+  '/?from=nav',
+  '/factions/cat/',
+  '/characters/tom/',
+  '/maps/house/interactive/',
+  '/ranks/',
+  '/ranks/?faction=&view=cards&layout=custom&column=sex',
+  '/ranks/?view=cards&view=table',
+  '/ranks/maxHp/?faction=cat&view=table',
+  '/ranks/moveSpeed/?view=table',
+])('serves public wiki reads without session refresh: %s', async (path) => {
+  const request = new NextRequest(`https://example.test${path}`, {
+    headers: { cookie: 'sb-session=expired-token' },
+  });
+  const response = await proxy(request);
 
-    expect(updateSession).not.toHaveBeenCalled();
-    expect(response.headers.get('x-middleware-next')).toBe('1');
-    expect(response.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');
-    expect(response.headers.has('set-cookie')).toBe(false);
-  }
-);
+  expect(updateSession).not.toHaveBeenCalled();
+  expect(response.headers.get('x-middleware-next')).toBe('1');
+  expect(response.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');
+  expect(response.headers.has('set-cookie')).toBe(false);
+});
+
+it.each([
+  ['/ranks/?view=table', 'GET'],
+  ['/ranks/?view=table&layout=custom&column=sex&column=character&edit=1', 'GET'],
+  ['/ranks/?faction=mouse', 'HEAD'],
+  ['/ranks?faction=cat&faction=mouse', 'GET'],
+  ['/ranks/?faction=unknown', 'GET'],
+])('redirects query-dependent ranking reads to the default property: %s', async (path, method) => {
+  const url = new URL(path, 'https://example.test');
+  expect(unstable_doesMiddlewareMatch({ config: proxyConfig, url: url.href })).toBe(true);
+  const response = await proxy(new NextRequest(url, { method }));
+
+  expect(response.status).toBe(307);
+  expect(response.headers.get('location')).toBe(`https://example.test/ranks/maxHp/${url.search}`);
+  expect(response.headers.get('cache-control')).toBe('no-store');
+  expect(response.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');
+  expect(updateSession).not.toHaveBeenCalled();
+});
 
 it.each(['GET', 'HEAD'])('skips refresh for logged-out homepage %s requests', async (method) => {
   const response = await proxy(new NextRequest('https://example.test/', { method }));
@@ -50,6 +76,7 @@ it.each([
   ['/characters-private/', 'GET'],
   ['/future-route/', 'GET'],
   ['/', 'POST'],
+  ['/ranks/?view=table', 'POST'],
 ])('preserves refresh and its response for %s (%s)', async (path, method) => {
   const request = new NextRequest(`https://example.test${path}`, { method });
   const refreshedResponse = NextResponse.next();

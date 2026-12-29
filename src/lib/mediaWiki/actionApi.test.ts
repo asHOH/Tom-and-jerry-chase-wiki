@@ -39,7 +39,6 @@ const catalog: MediaWikiCatalog = {
   pages: [page],
   articlePages: [page],
   pagesById: new Map([[1, page]]),
-  pagesByRoute: new Map([[page.route, page]]),
   pagesByTitle: new Map([[page.title, page]]),
   pagesByName: new Map([[page.title, [page]]]),
 };
@@ -257,15 +256,19 @@ describe('existing MediaWiki modules', () => {
     }
   });
 
-  it('preserves missing page responses', async () => {
-    jest.mocked(lookupMediaWikiPage).mockReturnValue(undefined);
-    const response = await request({ action: 'query', titles: '不存在' });
-    expect((await response.json()).query.pages['-1']).toEqual({
-      ns: 0,
-      title: '不存在',
-      missing: true,
-    });
-  });
+  it.each([{ titles: '不存在' }, { pageids: '999' }])(
+    'preserves missing page responses for %j',
+    async (params) => {
+      jest.mocked(lookupMediaWikiPage).mockReturnValue(undefined);
+      jest.mocked(getMediaWikiPageById).mockReturnValue(undefined);
+      const response = await request({ action: 'query', ...params });
+      expect((await response.json()).query.pages['-1']).toEqual({
+        ns: 0,
+        title: params.titles ?? params.pageids,
+        missing: true,
+      });
+    }
+  );
 
   it('preserves search results', async () => {
     jest

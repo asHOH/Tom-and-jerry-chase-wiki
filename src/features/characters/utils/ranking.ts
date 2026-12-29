@@ -7,28 +7,9 @@ import type { Character, FactionId } from '@/data/types';
 import type { ActorProfile } from '@/features/actor-profiles/schema';
 import { getActorJumpHeight, getOptionalActorProfile } from '@/features/actor-profiles/selectors';
 
-export type RankableProperty =
-  | 'maxHp'
-  | 'attackBoost'
-  | 'hpRecovery'
-  | 'moveSpeed'
-  | 'jumpHeight'
-  | 'jumpSpeed'
-  | 'climbSpeed'
-  | 'visionScale'
-  | 'gravity'
-  | 'clawKnifeCdHit'
-  | 'clawKnifeCdUnhit'
-  | 'clawKnifeRange'
-  | 'cheesePushSpeed'
-  | 'wallCrackDamageBoost'
-  | 'deformCooldown'
-  | 'shoppingDelay';
-
-export type PropertyInfo = {
-  key: RankableProperty;
+type PropertyDefinition = {
+  key: string;
   getValue: (profile: ActorProfile) => number | undefined;
-  formatValue: (value: number) => string;
   label: string;
   description: string;
   faction?: FactionId;
@@ -36,16 +17,10 @@ export type PropertyInfo = {
   higherIsBetter: boolean;
 };
 
-const createValueFormatter = (unit?: string) => (value: number) => {
-  const formattedNumber = Number(value.toFixed(2)).toString();
-  return unit ? `${formattedNumber}${unit}` : formattedNumber;
-};
-
-export const RANKABLE_PROPERTIES: readonly PropertyInfo[] = [
+const propertyDefinitions = [
   {
     key: 'maxHp',
     getValue: (profile) => profile.maxHp,
-    formatValue: createValueFormatter(),
     label: 'Hp上限',
     description: '角色的健康值上限',
     higherIsBetter: true,
@@ -53,7 +28,6 @@ export const RANKABLE_PROPERTIES: readonly PropertyInfo[] = [
   {
     key: 'attackBoost',
     getValue: (profile) => profile.attack,
-    formatValue: createValueFormatter(),
     label: '攻击增伤',
     description: '角色的攻击力加成',
     higherIsBetter: true,
@@ -61,7 +35,6 @@ export const RANKABLE_PROPERTIES: readonly PropertyInfo[] = [
   {
     key: 'hpRecovery',
     getValue: (profile) => profile.hpRecovery,
-    formatValue: createValueFormatter(),
     label: 'Hp恢复',
     description: '角色的健康值恢复速度',
     higherIsBetter: true,
@@ -69,7 +42,6 @@ export const RANKABLE_PROPERTIES: readonly PropertyInfo[] = [
   {
     key: 'moveSpeed',
     getValue: (profile) => profile.runSpeed,
-    formatValue: createValueFormatter(),
     label: '移速',
     description: '角色的移动速度',
     higherIsBetter: true,
@@ -77,7 +49,6 @@ export const RANKABLE_PROPERTIES: readonly PropertyInfo[] = [
   {
     key: 'jumpHeight',
     getValue: getActorJumpHeight,
-    formatValue: createValueFormatter(),
     label: '跳跃',
     description: '角色的跳跃高度',
     higherIsBetter: true,
@@ -85,7 +56,6 @@ export const RANKABLE_PROPERTIES: readonly PropertyInfo[] = [
   {
     key: 'jumpSpeed',
     getValue: (profile) => profile.jumpSpeed,
-    formatValue: createValueFormatter('/s'),
     label: '跳跃速度',
     description: '角色跳跃时的初速度',
     unit: '/s',
@@ -94,7 +64,6 @@ export const RANKABLE_PROPERTIES: readonly PropertyInfo[] = [
   {
     key: 'climbSpeed',
     getValue: (profile) => profile.climbSpeed,
-    formatValue: createValueFormatter('/s'),
     label: '攀爬速度',
     description: '角色持续交互攀爬梯子的速度',
     unit: '/s',
@@ -103,7 +72,6 @@ export const RANKABLE_PROPERTIES: readonly PropertyInfo[] = [
   {
     key: 'visionScale',
     getValue: (profile) => profile.visionScale,
-    formatValue: createValueFormatter(),
     label: '视野缩放',
     description: '角色的视野缩放倍率，数值越小实际视野越大',
     higherIsBetter: false,
@@ -111,7 +79,6 @@ export const RANKABLE_PROPERTIES: readonly PropertyInfo[] = [
   {
     key: 'gravity',
     getValue: (profile) => profile.gravity,
-    formatValue: createValueFormatter(),
     label: '重力参数',
     description: '角色受到的重力加速度',
     higherIsBetter: true,
@@ -119,7 +86,6 @@ export const RANKABLE_PROPERTIES: readonly PropertyInfo[] = [
   {
     key: 'clawKnifeCdHit',
     getValue: (profile) => profile.attackCooldown.hit,
-    formatValue: createValueFormatter('s'),
     label: '爪刀CD(命中)',
     description: '猫角色爪刀命中后的冷却时间',
     faction: 'cat',
@@ -129,7 +95,6 @@ export const RANKABLE_PROPERTIES: readonly PropertyInfo[] = [
   {
     key: 'clawKnifeCdUnhit',
     getValue: (profile) => profile.attackCooldown.miss,
-    formatValue: createValueFormatter('s'),
     label: '爪刀CD(未命中)',
     description: '猫角色爪刀未命中后的冷却时间',
     faction: 'cat',
@@ -139,7 +104,6 @@ export const RANKABLE_PROPERTIES: readonly PropertyInfo[] = [
   {
     key: 'clawKnifeRange',
     getValue: (profile) => profile.attackRange,
-    formatValue: createValueFormatter(),
     label: '爪刀范围',
     description: '猫角色爪刀的攻击范围',
     faction: 'cat',
@@ -148,7 +112,6 @@ export const RANKABLE_PROPERTIES: readonly PropertyInfo[] = [
   {
     key: 'cheesePushSpeed',
     getValue: (profile) => profile.pushCheeseSpeed,
-    formatValue: createValueFormatter('%/s'),
     label: '推速',
     description: '鼠角色推奶酪的速度',
     faction: 'mouse',
@@ -158,7 +121,6 @@ export const RANKABLE_PROPERTIES: readonly PropertyInfo[] = [
   {
     key: 'wallCrackDamageBoost',
     getValue: (profile) => profile.wallDamage,
-    formatValue: createValueFormatter(),
     label: '墙缝增伤',
     description: '鼠角色对墙缝的伤害加成',
     faction: 'mouse',
@@ -167,7 +129,6 @@ export const RANKABLE_PROPERTIES: readonly PropertyInfo[] = [
   {
     key: 'deformCooldown',
     getValue: (profile) => profile.deformCooldown,
-    formatValue: createValueFormatter('s'),
     label: '变形彩蛋CD',
     description: '部分角色特殊变形彩蛋的触发冷却时间',
     unit: 's',
@@ -176,14 +137,17 @@ export const RANKABLE_PROPERTIES: readonly PropertyInfo[] = [
   {
     key: 'shoppingDelay',
     getValue: (profile) => profile.shoppingDelay,
-    formatValue: createValueFormatter('s'),
     label: '购物到货时间',
     description: '猫角色开始购物至到货所需的时间',
     faction: 'cat',
     unit: 's',
     higherIsBetter: false,
   },
-];
+] as const satisfies readonly PropertyDefinition[];
+
+export type RankableProperty = (typeof propertyDefinitions)[number]['key'];
+export type PropertyInfo = PropertyDefinition & { key: RankableProperty };
+export const RANKABLE_PROPERTIES: readonly PropertyInfo[] = propertyDefinitions;
 
 export type RankedCharacter = {
   character: DeepReadonly<Character>;
@@ -213,27 +177,6 @@ const joinCharacterWithActorProfile = (
 
 export function getPropertyInfo(property: RankableProperty): PropertyInfo | undefined {
   return RANKABLE_PROPERTIES.find((candidate) => candidate.key === property);
-}
-
-export function getCharactersWithProperty(
-  characters: readonly DeepReadonly<Character>[],
-  property: RankableProperty,
-  factionId?: FactionId
-): readonly DeepReadonly<Character>[] {
-  const propertyInfo = getPropertyInfo(property);
-  if (!propertyInfo) return [];
-
-  return characters
-    .flatMap(joinCharacterWithActorProfile)
-    .filter(({ character }) => {
-      const characterFactionId = getRequiredFactionId(character);
-      return (
-        (propertyInfo.faction === undefined || propertyInfo.faction === characterFactionId) &&
-        (factionId === undefined || factionId === characterFactionId)
-      );
-    })
-    .filter(({ actorProfile }) => propertyInfo.getValue(actorProfile) !== undefined)
-    .map(({ character }) => character);
 }
 
 export function rankCharactersByProperty(
@@ -267,7 +210,7 @@ export function rankCharactersByProperty(
       character,
       rank: currentRank,
       value,
-      formattedValue: propertyInfo.formatValue(value),
+      formattedValue: `${Number(value.toFixed(2))}${propertyInfo.unit ?? ''}`,
     };
   });
 }

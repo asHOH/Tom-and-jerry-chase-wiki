@@ -17,11 +17,7 @@ import {
 
 import { resolveItemFaction } from './itemFaction';
 
-export {
-  compareSingleItem,
-  getSingleItemPrototype,
-  getSingleItemVariant,
-} from './singleItemIdentity';
+export { getSingleItemPrototype, getSingleItemVariant } from './singleItemIdentity';
 
 const findAchievement = (singleItem: SingleItem) => {
   if (singleItem.factionId) return achievements[singleItem.factionId][singleItem.name];

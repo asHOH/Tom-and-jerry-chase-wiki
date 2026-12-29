@@ -29,7 +29,7 @@ export default function ContentWriterDisplay({
   }
 
   const editorLine = hasExtraEditors ? (
-    <div className='text-xs text-gray-400 dark:text-gray-500'>
+    <div className='text-muted-foreground text-xs'>
       文案编辑：
       <span>
         {contentEditors.map((editor, index) => (
@@ -37,7 +37,7 @@ export default function ContentWriterDisplay({
             <span className='whitespace-nowrap'>
               <a
                 href={`/users/${encodeURIComponent(editor.name)}`}
-                className='no-underline transition-colors hover:text-gray-600 dark:hover:text-gray-300'
+                className='hover:text-foreground no-underline transition-colors'
               >
                 {editor.name}
               </a>
@@ -56,9 +56,7 @@ export default function ContentWriterDisplay({
 
   return (
     <>
-      <div
-        className={cn('text-xs text-gray-400 dark:text-gray-500', type !== 'isMobile' && 'mt-2')}
-      >
+      <div className={cn('text-muted-foreground text-xs', type !== 'isMobile' && 'mt-2')}>
         文案撰写：
         <span>
           {staticContentWriters.map((writer, index) => {
@@ -70,7 +68,7 @@ export default function ContentWriterDisplay({
                   {contributor?.nickname ? (
                     <a
                       href={`/users/${encodeURIComponent(contributor.nickname)}`}
-                      className='no-underline transition-colors hover:text-gray-600 dark:hover:text-gray-300'
+                      className='hover:text-foreground no-underline transition-colors'
                     >
                       {writer}
                     </a>
@@ -89,7 +87,7 @@ export default function ContentWriterDisplay({
             variant='unstyled'
             type='button'
             onClick={() => setIsExpanded((expanded) => !expanded)}
-            className='ml-1 cursor-pointer transition-colors hover:text-gray-600 dark:hover:text-gray-300'
+            className='hover:text-foreground ml-1 cursor-pointer transition-colors'
             aria-expanded={isExpanded}
             aria-label='展开文案编辑者'
           >

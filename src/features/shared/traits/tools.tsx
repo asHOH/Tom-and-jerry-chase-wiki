@@ -1,24 +1,7 @@
-import {
-  compareSingleItem,
-  getSingleItemFactionId,
-  getSingleItemPrototype,
-} from '@/lib/singleItemTools';
+import { compareFactionId, compareSingleItem } from '@/lib/singleItemComparison';
+import { getSingleItemFactionId, getSingleItemPrototype } from '@/lib/singleItemTools';
 import { FactionId, SingleItem, SingleItemOrGroup, Trait } from '@/data/types';
 import { buffs, itemGroups } from '@/data';
-
-// 导出-辅助函数：判断两个factionId是否相同，默认会将undefined视作任意一种factionId，若采用严格模式则双方必须均不为undefined
-const compareFactionId = (
-  factionId1: FactionId | undefined,
-  factionId2: FactionId | undefined,
-  checkMode: 'default' | 'hard' = 'default'
-): boolean => {
-  // 如果任一factionId为undefined，根据模式返回内容
-  if (factionId1 === undefined || factionId2 === undefined) {
-    return checkMode === 'default' ? true : false;
-  }
-  // 如果都有实际值，则比较是否相等
-  return factionId1 === factionId2;
-};
 
 // 导出-辅助函数：检查某个SingleItem的factionId是否在需要排除的范围内
 const shouldExcludeItemGroupItem = (

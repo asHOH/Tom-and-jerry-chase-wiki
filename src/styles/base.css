@@ -19,6 +19,7 @@ body {
 
 html {
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
 }
 
 /* Focus styles for elements that do not provide their own Tailwind ring or outline */

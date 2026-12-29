@@ -17,13 +17,7 @@ export const metadata: Metadata = generatePageMetadata({
   canonicalUrl: `${SITE_URL}/entities`,
 });
 
-export default async function EntitysPage() {
+export default async function EntitiesPage() {
   const readModel = await getPublishedDomainReadModel('entities');
-  return (
-    <EntityClient
-      description={DESCRIPTION}
-      data={readModel.data}
-      publishedRevision={readModel.revision}
-    />
-  );
+  return <EntityClient description={DESCRIPTION} model={readModel} />;
 }

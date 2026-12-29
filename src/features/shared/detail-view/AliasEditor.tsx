@@ -23,7 +23,7 @@ export default function AliasEditor({
 }: AliasEditorProps) {
   return (
     <div className={cn('flex items-center gap-1', className)}>
-      <span className='text-xs text-gray-400 dark:text-gray-500'>别名：</span>
+      <span className='text-muted-foreground text-xs'>别名：</span>
       {aliases.length > 0 ? (
         aliases.map((alias, index) => (
           <span key={`${alias}-${index}`} className='inline-flex items-center'>

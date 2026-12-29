@@ -1,28 +1,5 @@
-import type { FactionId, SingleItem } from '@/data/types';
+import type { SingleItem } from '@/data/types';
 import { variantEdges } from '@/data/variants';
-
-export const compareSingleItem = (
-  singleItem1: SingleItem,
-  singleItem2: SingleItem,
-  checkMode: 'default' | 'hard' = 'default'
-): boolean => {
-  const compareFactionId = (
-    factionId1: FactionId | undefined,
-    factionId2: FactionId | undefined,
-    currentCheckMode: 'default' | 'hard'
-  ): boolean => {
-    if (factionId1 === undefined || factionId2 === undefined) {
-      return currentCheckMode === 'default';
-    }
-    return factionId1 === factionId2;
-  };
-
-  return (
-    singleItem1.type === singleItem2.type &&
-    singleItem1.name === singleItem2.name &&
-    compareFactionId(singleItem1.factionId, singleItem2.factionId, checkMode)
-  );
-};
 
 /*getSingleItemVariant相关构建内容*/
 

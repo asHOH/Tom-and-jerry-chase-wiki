@@ -107,7 +107,7 @@ export const TEXT_TABLE_PROPERTIES = [
   getValue: (character: DeepReadonly<Character>) => string | undefined;
 }[];
 
-export type TableProperty = RankableProperty | (typeof TEXT_TABLE_PROPERTIES)[number]['key'];
+type TableProperty = RankableProperty | (typeof TEXT_TABLE_PROPERTIES)[number]['key'];
 
 export type TableColumn = TableProperty | 'rank' | 'character' | 'rankingValue';
 

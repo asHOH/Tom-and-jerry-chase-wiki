@@ -58,7 +58,7 @@ export default function SpecifyTypeNavigationButtons({
       {/* Target Counter */}
       <div className='text-muted-foreground flex items-baseline gap-1 text-sm'>
         <span className='font-medium'>{currentIndex + 1}</span>
-        <span className='text-xs text-gray-400 dark:text-gray-500'>/{totals}</span>
+        <span className='text-muted-foreground text-xs'>/{totals}</span>
       </div>
 
       {/* Next Target Button */}

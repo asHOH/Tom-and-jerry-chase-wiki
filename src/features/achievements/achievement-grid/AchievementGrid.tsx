@@ -3,62 +3,49 @@
 import { useMemo, useState } from 'react';
 
 import { getFactionButtonColors } from '@/lib/design';
-import type { PublishedGameDataByType } from '@/lib/gameData/published/types';
-import { useEditableDomain } from '@/hooks/useEditableGameData';
-import { usePublishedRevision } from '@/hooks/usePublishedRevision';
 import { FACTION_FULL_NAMES } from '@/constants/factions';
-import { achievements } from '@/data/static';
-import type { Achievement, FactionId } from '@/data/types';
+import type { FactionId } from '@/data/types';
+import { useCatalogData, type CatalogProps } from '@/features/shared/catalog/useCatalogData';
 import { CatalogGrid, CatalogGridItem } from '@/components/ui/CatalogGrid';
 import CatalogPageShell from '@/components/ui/CatalogPageShell';
 import FilterRow from '@/components/ui/FilterRow';
 
 import AchievementCardDisplay from './AchievementCardDisplay';
 
-type AchievementGridProps = {
-  data?: PublishedGameDataByType['achievements'];
-  publishedRevision?: `v1:${string}`;
-};
+export default function AchievementGrid({ model }: CatalogProps<'achievements'>) {
+  const [selectedFaction, setSelectedFaction] = useState<FactionId | null>(null);
 
-export default function AchievementGridClient({
-  data = achievements,
-  publishedRevision,
-}: AchievementGridProps) {
-  usePublishedRevision('achievements', publishedRevision);
-  const [selectedFactions, setSelectedFactions] = useState<FactionId[]>([]);
-
-  const [achievementsSnapshot] = useEditableDomain('achievements', data);
-  const allAchievements = [
-    ...Object.values(achievementsSnapshot.cat),
-    ...Object.values(achievementsSnapshot.mouse),
-  ] as unknown as Achievement[];
-  const filteredAchievements = allAchievements.filter((achievement) => {
-    if (selectedFactions.length === 0) return true;
-    return selectedFactions.includes(achievement.factionId);
-  });
-
+  const achievementsSnapshot = useCatalogData(model);
   const achievementCardNodes = useMemo(() => {
+    const filteredAchievements = selectedFaction
+      ? Object.values(achievementsSnapshot[selectedFaction])
+      : [...Object.values(achievementsSnapshot.cat), ...Object.values(achievementsSnapshot.mouse)];
     return filteredAchievements.map((achievement) => (
-      <CatalogGridItem key={`${achievement.factionId}-${achievement.name}`} clip>
+      <CatalogGridItem key={`${achievement.factionId}-${achievement.name}`}>
         <AchievementCardDisplay achievement={achievement} />
       </CatalogGridItem>
     ));
-  }, [filteredAchievements]);
+  }, [achievementsSnapshot, selectedFaction]);
 
   return (
     <CatalogPageShell
       title='对局成就'
       description='获取对局评分的方式'
+      results={{
+        noun: '对局成就',
+        count: achievementCardNodes.length,
+        hasData:
+          Object.keys(achievementsSnapshot.cat).length +
+            Object.keys(achievementsSnapshot.mouse).length >
+          0,
+        onClear: () => setSelectedFaction(null),
+      }}
       filters={
         <FilterRow<FactionId>
           label='阵营筛选:'
           options={['cat', 'mouse']}
-          isActive={(f) => selectedFactions.includes(f)}
-          onToggle={(f) =>
-            setSelectedFactions((prev) =>
-              prev.includes(f) ? prev.filter((x) => x !== f) : [...prev, f]
-            )
-          }
+          isActive={(f) => selectedFaction === f}
+          onToggle={(f) => setSelectedFaction(selectedFaction === f ? null : f)}
           getOptionLabel={(f) => FACTION_FULL_NAMES[f]}
           getOptionColors={getFactionButtonColors}
         />
@@ -68,8 +55,8 @@ export default function AchievementGridClient({
         items={achievementCardNodes}
         minItemWidth={120}
         mobileMinItemWidth={100}
-        estimatedRowHeight={200}
-        mobileEstimatedRowHeight={170}
+        estimatedRowHeight={100}
+        mobileEstimatedRowHeight={96}
       />
     </CatalogPageShell>
   );

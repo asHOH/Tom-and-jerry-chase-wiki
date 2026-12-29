@@ -7,7 +7,7 @@ import { invalidateCache } from '@/lib/cacheTags';
 import { requireSupabaseAdminClient } from '@/lib/supabase/adminClient';
 
 import { PATCH, PUT } from './[groupId]/route';
-import { POST } from './route';
+import { GET, POST } from './route';
 
 jest.mock('server-only', () => ({}));
 jest.mock('@/lib/auth/requirePermission', () => ({ requirePermission: jest.fn() }));
@@ -47,6 +47,42 @@ beforeEach(() => {
   maybeSingle.mockResolvedValue({ data: { id: 'article-1' }, error: null });
   jest.mocked(requirePermission).mockResolvedValue({ supabase: { rpc } } as never);
   jest.mocked(requireSupabaseAdminClient).mockReturnValue({ from } as never);
+});
+
+describe('GET permission groups', () => {
+  const loadGroups = (failedTable?: string) => {
+    const client = {
+      from: (table: string) => {
+        const result =
+          table === failedTable
+            ? { data: null, error: { message: 'unavailable' } }
+            : { data: table === 'user_groups' ? [{ id: 'group-1' }] : [], error: null };
+        return { select: () => ({ ...result, order: () => result }) };
+      },
+    };
+    jest.mocked(requirePermission).mockResolvedValue({ supabase: client } as never);
+    jest.mocked(requireSupabaseAdminClient).mockReturnValue(client as never);
+    return GET();
+  };
+
+  it.each([
+    'user_groups',
+    'group_permission_grants',
+    'user_group_memberships',
+    'permission_catalog',
+  ])('does not expose incomplete groups when %s fails', async (table) => {
+    const response = await loadGroups(table);
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({ error: 'Failed to fetch groups' });
+  });
+
+  it('allows a confirmed empty grant list and membership list', async () => {
+    const response = await loadGroups();
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      groups: [{ id: 'group-1', memberCount: 0, grants: [], inheritedGrants: [] }],
+    });
+  });
 });
 
 describe.each([

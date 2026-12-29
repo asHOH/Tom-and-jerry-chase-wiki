@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 
 import { cn } from '@/lib/design';
 import { useMobile } from '@/hooks/useMediaQuery';
@@ -26,7 +26,7 @@ type CatalogCardProps = {
   tagsClassName?: string;
   className?: string;
   preload?: boolean;
-  truncateTitle?: boolean;
+  twoLineTitle?: boolean;
   titleLengthForCompact?: number;
 };
 
@@ -34,6 +34,23 @@ const defaultImageClassName = 'h-32 w-auto hover:scale-105 md:h-auto';
 const defaultContentClassName = 'w-full pt-1 pb-3 text-center md:px-3';
 const defaultTagsClassName =
   'flex flex-wrap items-center justify-center gap-1.5 text-sm text-gray-600 dark:text-gray-300';
+
+const titleWords =
+  typeof Intl.Segmenter === 'function'
+    ? new Intl.Segmenter('zh-CN', { granularity: 'word' })
+    : null;
+
+// A hyphen already separates a map from its variant. Otherwise prefer Chinese word boundaries.
+function titleWithBreaks(title: string) {
+  if (title.includes('-') || !titleWords) return title;
+
+  return Array.from(titleWords.segment(title), ({ segment, index }) => (
+    <Fragment key={index}>
+      {index > 0 && <wbr />}
+      {segment}
+    </Fragment>
+  ));
+}
 
 export default function CatalogCard({
   title,
@@ -52,7 +69,7 @@ export default function CatalogCard({
   tagsClassName,
   className,
   preload = false,
-  truncateTitle = false,
+  twoLineTitle = false,
   titleLengthForCompact = 6,
 }: CatalogCardProps) {
   const isMobile = useMobile();
@@ -84,15 +101,27 @@ export default function CatalogCard({
       <div className={cn(defaultContentClassName, contentClassName)}>
         <h3
           className={cn(
-            truncateTitle
-              ? 'h-6 truncate overflow-hidden font-bold whitespace-nowrap text-gray-800 dark:text-white'
-              : 'h-6 font-bold whitespace-pre text-gray-800 dark:text-white',
+            'h-6 font-bold text-gray-800 dark:text-white',
+            twoLineTitle ? 'flex items-end justify-center' : 'whitespace-pre',
             shouldUseCompactTitle ? 'text-base' : 'mb-1 text-lg',
             titleClassName
           )}
-          title={truncateTitle ? title : undefined}
+          aria-label={twoLineTitle ? title : undefined}
+          title={twoLineTitle ? title : undefined}
         >
-          {title}
+          {twoLineTitle ? (
+            // Grow upward into the gap above the fixed-height heading, never toward the tags.
+            <span
+              className={cn(
+                'line-clamp-2 w-full text-balance wrap-anywhere break-keep',
+                shouldUseCompactTitle ? 'min-h-6 content-center leading-4.5' : 'leading-5'
+              )}
+            >
+              {title.length >= titleLengthForCompact ? titleWithBreaks(title) : title}
+            </span>
+          ) : (
+            title
+          )}
         </h3>
         {tags && (
           <div

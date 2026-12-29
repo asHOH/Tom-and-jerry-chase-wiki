@@ -3,12 +3,7 @@ import { actorProfilesByName } from '@/features/actor-profiles/data';
 import { getActorJumpHeight, getActorProfile } from '@/features/actor-profiles/selectors';
 import { createActorProfileFixture } from '@/testUtils/actorProfiles';
 
-import {
-  getCharactersWithProperty,
-  getPropertyInfo,
-  rankCharactersByProperty,
-  type RankableProperty,
-} from './ranking';
+import { getPropertyInfo, rankCharactersByProperty, type RankableProperty } from './ranking';
 
 jest.mock('@/features/actor-profiles/pendingProfiles', () => ({
   PENDING_ACTOR_PROFILE_NAMES: new Set(['待补充角色']),
@@ -34,6 +29,7 @@ beforeEach(() => {
   const profiles = [
     createActorProfileFixture({
       name: '测试猫',
+      hpRecovery: 3.456,
       attackRange: 250,
       deformCooldown: 12,
       shoppingDelay: 1.25,
@@ -56,9 +52,8 @@ const selectCharacters = (...ids: string[]): Character[] =>
   });
 
 describe('character ranking utilities', () => {
-  it('excludes pending profiles from rankings and property filters', () => {
+  it('excludes pending profiles from rankings', () => {
     const candidates = selectCharacters('待补充角色', '测试鼠');
-    expect(getCharactersWithProperty(candidates, 'maxHp').map(({ id }) => id)).toEqual(['测试鼠']);
     expect(
       rankCharactersByProperty(candidates, 'maxHp').map(({ character }) => character.id)
     ).toEqual(['测试鼠']);
@@ -86,6 +81,16 @@ describe('character ranking utilities', () => {
     expect(propertyInfo).toBeDefined();
     expect(propertyInfo?.getValue(getActorProfile('测试猫'))).toBe(getExpectedValue('测试猫'));
     expect(propertyInfo?.getValue(getActorProfile('测试鼠'))).toBe(getExpectedValue('测试鼠'));
+  });
+
+  it.each<[string, RankableProperty, string]>([
+    ['测试猫', 'hpRecovery', '3.46'],
+    ['测试猫', 'shoppingDelay', '1.25s'],
+    ['测试鼠', 'jumpSpeed', '16/s'],
+    ['测试鼠', 'cheesePushSpeed', '3.5%/s'],
+  ])('formats %s %s with its declared unit', (name, property, expected) => {
+    const [ranked] = rankCharactersByProperty(selectCharacters(name), property);
+    expect(ranked?.formattedValue).toBe(expected);
   });
 
   it('sorts lower cooldowns first', () => {
@@ -128,18 +133,13 @@ describe('character ranking utilities', () => {
     ]);
   });
 
-  it('uses Character.factionId for property and query restrictions', () => {
-    const catAndMouse = selectCharacters('测试猫', '测试鼠');
-
-    expect(getCharactersWithProperty(catAndMouse, 'clawKnifeRange').map(({ id }) => id)).toEqual([
-      '测试猫',
-    ]);
-    expect(getCharactersWithProperty(catAndMouse, 'cheesePushSpeed').map(({ id }) => id)).toEqual([
-      '测试鼠',
-    ]);
-    expect(getCharactersWithProperty(catAndMouse, 'maxHp', 'mouse').map(({ id }) => id)).toEqual([
-      '测试鼠',
-    ]);
+  it.each<[RankableProperty, string]>([
+    ['clawKnifeRange', '测试猫'],
+    ['clawKnifeCdHit', '测试猫'],
+    ['cheesePushSpeed', '测试鼠'],
+  ])('uses Character.factionId to restrict %s rankings', (property, expected) => {
+    const ranked = rankCharactersByProperty(selectCharacters('测试猫', '测试鼠'), property);
+    expect(ranked.map(({ character }) => character.id)).toEqual([expected]);
   });
 
   it('rejects characters without the required playable faction metadata', () => {

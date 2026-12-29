@@ -1,8 +1,13 @@
 import { useMemo } from 'react';
 
 import { cn, getTypeLabelColors } from '@/lib/design';
-import { getSingleItemHref, getSingleItemImageUrl } from '@/lib/singleItemTools';
-import { SingleItemOrGroup } from '@/data/types';
+import {
+  getSingleItemFactionId,
+  getSingleItemHref,
+  getSingleItemImageUrl,
+} from '@/lib/singleItemTools';
+import { FACTION_NAMES } from '@/constants/factions';
+import type { SingleItemOrGroup } from '@/data/types';
 import Image from '@/components/Image';
 
 interface SingleItemButtonProps {
@@ -11,18 +16,11 @@ interface SingleItemButtonProps {
 }
 
 export default function SingleItemButton({ singleItem, size = 'default' }: SingleItemButtonProps) {
-  function getSingleItemButtonColor(singleItem: SingleItemOrGroup) {
-    const getOriginalKey = (key: string): string => {
-      const SpecificKeyMap: Record<string, string> = {
-        skill: 'character-skill',
-        knowledgeCard: 'card',
-        specialSkill: 'special-skill-cat',
-      };
-      return SpecificKeyMap[key] || key;
-    };
-    const typeColorStyles = getTypeLabelColors(getOriginalKey(singleItem.type));
-    return { ...typeColorStyles, borderColor: typeColorStyles.color };
-  }
+  const skillFaction =
+    singleItem.type === 'specialSkill'
+      ? (singleItem.factionId ?? getSingleItemFactionId(singleItem))
+      : undefined;
+  const colors = getTypeLabelColors(singleItem.type, skillFaction);
 
   // 根据 size 计算样式类名
   const sizeClasses = useMemo(() => {
@@ -54,7 +52,7 @@ export default function SingleItemButton({ singleItem, size = 'default' }: Singl
         'flex items-center overflow-hidden rounded-lg transition-all hover:-translate-y-1',
         sizeClasses.li
       )}
-      style={getSingleItemButtonColor(singleItem)}
+      style={colors}
     >
       <a
         href={getSingleItemHref(singleItem)}
@@ -68,7 +66,10 @@ export default function SingleItemButton({ singleItem, size = 'default' }: Singl
           width={size === 'small' ? 64 : 90} // 根据 size 调整图片宽度
           height={size === 'small' ? 64 : 90} // 根据 size 调整图片高度
         />
-        <span className={cn('truncate dark:text-white', sizeClasses.text)}>{singleItem.name}</span>
+        <span className={cn('truncate', sizeClasses.text)}>
+          {skillFaction && `${FACTION_NAMES[skillFaction]}‐`}
+          {singleItem.name}
+        </span>
       </a>
     </li>
   );

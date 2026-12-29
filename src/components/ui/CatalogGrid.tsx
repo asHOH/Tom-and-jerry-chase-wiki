@@ -1,11 +1,18 @@
 'use client';
 
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { ComponentType, HTMLAttributes, ReactNode } from 'react';
 
 import { cn } from '@/lib/design';
 import { useMobile } from '@/hooks/useMediaQuery';
 
 import { VirtualGrid, type VirtualGridProps } from './VirtualGrid';
+
+export const STANDARD_CATALOG_LAYOUT = {
+  minItemWidth: 150,
+  mobileMinItemWidth: 110,
+  estimatedRowHeight: 240,
+  mobileEstimatedRowHeight: 180,
+} as const;
 
 export type CatalogGridProps = Omit<VirtualGridProps, 'gapPx' | 'rowClassName'> & {
   mobileEstimatedRowHeight?: number | undefined;
@@ -19,20 +26,6 @@ export type CatalogGridItemProps = HTMLAttributes<HTMLDivElement> & {
 
 export function getCatalogGridRowClassName(rowClassName?: string | undefined) {
   return cn('auto-fit-grid grid-container grid', rowClassName);
-}
-
-export function getCatalogGridItemClassName({
-  clip,
-  className,
-}: {
-  clip?: boolean | undefined;
-  className?: string | undefined;
-} = {}) {
-  return cn(
-    'character-card transform transition-transform hover:-translate-y-1',
-    clip && 'overflow-hidden rounded-lg',
-    className
-  );
 }
 
 export function CatalogGrid({
@@ -69,8 +62,30 @@ export function CatalogGridItem({
   ...props
 }: CatalogGridItemProps & { children?: ReactNode }) {
   return (
-    <div className={getCatalogGridItemClassName({ clip, className })} {...props}>
+    <div
+      className={cn(
+        'character-card transform transition-transform hover:-translate-y-1',
+        clip && 'overflow-hidden rounded-lg',
+        className
+      )}
+      {...props}
+    >
       {children}
     </div>
   );
+}
+
+export function NamedCatalogGrid<T extends { name: string }>({
+  items,
+  Card,
+}: {
+  items: readonly T[];
+  Card: ComponentType<{ entry: T }>;
+}) {
+  const cards = items.map((entry) => (
+    <CatalogGridItem key={entry.name} clip>
+      <Card entry={entry} />
+    </CatalogGridItem>
+  ));
+  return <CatalogGrid items={cards} {...STANDARD_CATALOG_LAYOUT} />;
 }

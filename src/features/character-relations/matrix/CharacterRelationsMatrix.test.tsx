@@ -105,6 +105,42 @@ describe('CharacterRelationsMatrix', () => {
     }
   );
 
+  it.each([
+    ['map', '塔拉', '经典之家I', '雪夜古堡III'],
+    ['mode', '斯飞', '疯狂奶酪赛', '黄金钥匙赛'],
+  ] as const)(
+    'pairs the %s markers with the detail colors and matching non-color symbols',
+    (columnCategory, character, advantage, disadvantage) => {
+      const model = buildRelationMatrixViewModel({ rowFaction: 'cat', columnCategory });
+      const viewModel = {
+        ...model,
+        rows: model.rows.filter((row) => row.id === character),
+        columns: model.columns.filter(({ id }) => id === advantage || id === disadvantage),
+      };
+      render(
+        <>
+          <RelationMatrixLegend rowFaction='cat' columnCategory={columnCategory} />
+          <CharacterRelationsMatrix viewModel={viewModel} cellSize={22} />
+        </>
+      );
+      const symbols = new Set();
+      for (const [column, label, fill] of [
+        [advantage, '优势', 'bg-orange-500'],
+        [disadvantage, '劣势', 'bg-purple-600'],
+      ] as const) {
+        const cell = screen.getByTestId(getCellTestId(viewModel, character, column));
+        const legend = screen.getByText(label);
+        expect(legend.querySelector('[aria-hidden]')).toHaveClass(fill);
+        expect(cell.querySelector(`.${fill}`)).toBeInTheDocument();
+        const symbol = legend.querySelector('svg path')?.getAttribute('d');
+        expect(symbol).toBeTruthy();
+        expect(cell.querySelector('svg path')?.getAttribute('d')).toBe(symbol);
+        symbols.add(symbol);
+      }
+      expect(symbols.size).toBe(2);
+    }
+  );
+
   it('should render row and column headers as detail links', () => {
     const viewModel = buildRelationMatrixViewModel({
       rowFaction: 'mouse',
@@ -208,6 +244,13 @@ describe('CharacterRelationsMatrix', () => {
 
     const counterEachOtherLegendMarker = screen.getByText('互克').querySelector('[aria-hidden]');
     expect(counterEachOtherLegendMarker).toHaveClass('bg-amber-400', 'dark:bg-amber-500/90');
+    const symbols = ['克制', '被克制', '互克'].map((label) =>
+      screen.getByText(label).querySelector('svg path')?.getAttribute('d')
+    );
+    expect(symbols.every(Boolean)).toBe(true);
+    expect(new Set(symbols).size).toBe(3);
+    expect(majorTrigger.querySelector('svg path')?.getAttribute('d')).toBe(symbols[1]);
+    expect(minorDot.querySelector('svg path')?.getAttribute('d')).toBe(symbols[2]);
   });
 
   it('should render legal empty cells as edit buttons in edit mode', () => {

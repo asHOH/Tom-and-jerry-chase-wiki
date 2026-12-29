@@ -31,8 +31,8 @@ export async function GET() {
   const { supabase } = guard;
 
   const [
-    { data: groups, error },
-    { data: grants },
+    { data: allGroups },
+    { data: allGrants },
     { data: memberships },
     { data: catalog },
     { data: articles },
@@ -54,9 +54,10 @@ export async function GET() {
     requireSupabaseAdminClient().from('categories').select('id, name').order('name'),
   ]);
 
-  if (error) return NextResponse.json({ error: 'Failed to fetch groups' }, { status: 500 });
-  const allGroups = groups ?? [];
-  const allGrants = grants ?? [];
+  // A group save replaces its grants, even when only the name was edited.
+  if (!allGroups || !allGrants || !memberships || !catalog) {
+    return NextResponse.json({ error: 'Failed to fetch groups' }, { status: 500 });
+  }
   const groupById = new Map(allGroups.map((group) => [group.id, group]));
   const inheritedGrantsFor = (groupId: string) => {
     const inherited = [];
@@ -84,7 +85,7 @@ export async function GET() {
   };
 
   return NextResponse.json({
-    catalog: catalog ?? [],
+    catalog,
     resourceOptions: {
       ...getAllStaticPermissionResourceOptions(),
       articles: (articles ?? []).map((article) => ({ id: article.id, label: article.title })),
@@ -104,8 +105,7 @@ export async function GET() {
       isDefault: group.is_default,
       isProtected: PROTECTED_GROUP_IDS.has(group.id),
       parentGroupId: group.parent_group_id,
-      memberCount: (memberships ?? []).filter((membership) => membership.group_id === group.id)
-        .length,
+      memberCount: memberships.filter((membership) => membership.group_id === group.id).length,
       grants: allGrants
         .filter((grant) => grant.group_id === group.id)
         .map((grant): PermissionGrant => ({

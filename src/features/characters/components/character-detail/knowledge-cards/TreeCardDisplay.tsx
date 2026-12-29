@@ -119,7 +119,7 @@ const OrGroupDisplay: React.FC<
             >
               ←
             </Button>
-            <span className='text-muted-foreground text-xs font-medium'>
+            <span className='text-foreground text-xs font-medium'>
               {validSelectedIndex + 1} / {childrenCount}
             </span>
             <Button

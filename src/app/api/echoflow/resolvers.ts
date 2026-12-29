@@ -27,18 +27,9 @@ import { getCharacterRelation } from '@/features/characters/utils/relations';
 import itemGroups from '@/features/items/data/itemGroups';
 import { resolveSpecialSkill } from '@/features/special-skills/resolveSpecialSkill';
 
-let updateLookup: Map<string, { date: string; description?: string }> | null = null;
+let updateLookup: Map<string, string> | null = null;
 let updateLookupTimestamp: number | null = null;
-let supabaseHistoryCache: Map<
-  string,
-  {
-    updatedAt: string;
-    message: string | null;
-    actionId: string;
-    createdBy: string | null;
-    status: string;
-  }
-> | null = null;
+let supabaseHistoryCache: Map<string, string> | null = null;
 let supabaseHistoryTimestamp: number | null = null;
 
 const CACHE_TTL_MS = 10 * 60 * 1000;
@@ -48,103 +39,53 @@ function isCacheExpired(timestamp: number | null): boolean {
   return Date.now() - timestamp > CACHE_TTL_MS;
 }
 
-function getUpdateLookup(): Map<string, { date: string; description?: string }> {
+function getUpdateLookup(): Map<string, string> {
   if (updateLookup && !isCacheExpired(updateLookupTimestamp)) return updateLookup;
 
-  updateLookup = new Map();
-  updateLookupTimestamp = Date.now();
+  const dates = new Map<string, string>();
   for (const yearData of wikiHistoryData) {
     for (const event of yearData.events) {
-      const changes = event.details.data?.changes || [];
-      const batchChanges = event.details.data?.batchChanges || [];
-      const allChanges = [
-        ...changes.map((c) => ({
-          change: c,
-          date: `${yearData.year}-${event.date}`,
-        })),
-        ...batchChanges.flatMap((batch) =>
-          batch.changes.map((c) => ({
-            change: c,
-            date: `${yearData.year}-${event.date}`,
-          }))
-        ),
+      const data = event.details.data;
+      if (!data) continue;
+      const changes = [
+        ...(data.changes ?? []),
+        ...(data.batchChanges ?? []).flatMap((batch) => batch.changes),
       ];
-      for (const { change, date } of allChanges) {
-        if (change.changeType === WikiChangeType.UPDATE && !updateLookup.has(change.item.name)) {
-          const entry: { date: string; description?: string } = { date };
-          if (change.description) entry.description = change.description;
-          updateLookup.set(change.item.name, entry);
+      for (const change of changes) {
+        if (change.changeType === WikiChangeType.UPDATE && !dates.has(change.item.name)) {
+          dates.set(change.item.name, `${yearData.year}-${event.date}`);
         }
       }
     }
   }
-  return updateLookup;
+  updateLookup = dates;
+  updateLookupTimestamp = Date.now();
+  return dates;
 }
 
-async function getSupabaseHistory(): Promise<
-  Map<
-    string,
-    {
-      updatedAt: string;
-      message: string | null;
-      actionId: string;
-      createdBy: string | null;
-      status: string;
-    }
-  >
-> {
+async function getSupabaseHistory(): Promise<Map<string, string>> {
   if (supabaseHistoryCache && !isCacheExpired(supabaseHistoryTimestamp)) {
     return supabaseHistoryCache;
   }
 
   const { getEntityUpdateHistory } = await import('@/lib/gameData/publicActions');
-  const historyMap = await getEntityUpdateHistory();
-  supabaseHistoryCache = new Map();
+  const history = await getEntityUpdateHistory();
+  const dates = new Map<string, string>();
+  for (const [key, entry] of history) dates.set(key, entry.updatedAt);
+  supabaseHistoryCache = dates;
   supabaseHistoryTimestamp = Date.now();
-
-  for (const [key, history] of historyMap) {
-    const existing = supabaseHistoryCache.get(key);
-    if (!existing || new Date(history.updatedAt) > new Date(existing.updatedAt)) {
-      supabaseHistoryCache.set(key, {
-        updatedAt: history.updatedAt,
-        message: history.message,
-        actionId: history.actionId,
-        createdBy: history.createdBy,
-        status: history.status,
-      });
-    }
-  }
-
-  return supabaseHistoryCache;
+  return dates;
 }
 
 async function getMergedUpdateTime(
   entityType: string,
   itemName: string
-): Promise<{ date: string; description?: string } | undefined> {
-  const wikiUpdate = getUpdateLookup().get(itemName);
-  const supabaseHistory = await getSupabaseHistory();
-  const supabaseUpdate = supabaseHistory.get(`${entityType}:${itemName}`);
-
-  if (!wikiUpdate && !supabaseUpdate) return undefined;
-  if (!wikiUpdate && supabaseUpdate) {
-    const result: { date: string; description?: string } = { date: supabaseUpdate.updatedAt };
-    if (supabaseUpdate.message) result.description = supabaseUpdate.message;
-    return result;
-  }
-  if (wikiUpdate && !supabaseUpdate) return wikiUpdate;
-  if (wikiUpdate && supabaseUpdate) {
-    const wikiDate = new Date(wikiUpdate.date);
-    const supabaseDate = new Date(supabaseUpdate.updatedAt);
-
-    if (supabaseDate > wikiDate) {
-      const result: { date: string; description?: string } = { date: supabaseUpdate.updatedAt };
-      if (supabaseUpdate.message) result.description = supabaseUpdate.message;
-      return result;
-    }
-    return wikiUpdate;
-  }
-  return undefined;
+): Promise<string | undefined> {
+  const wikiDate = getUpdateLookup().get(itemName);
+  const onlineDate = (await getSupabaseHistory()).get(`${entityType}:${itemName}`);
+  if (wikiDate === undefined) return onlineDate;
+  if (onlineDate !== undefined && new Date(onlineDate) > new Date(wikiDate)) return onlineDate;
+  return wikiDate;
 }
 
 export type ResolverResult = {
@@ -269,6 +210,22 @@ async function readDomain<T extends keyof PublishedGameDataByType>(domain: T) {
   return (await getPublishedDomainReadModel(domain)).data;
 }
 
+function getOptionalRelations(characters: PublishedGameDataByType['characters'], id: string) {
+  const relations = getCharacterRelation(characters, id);
+  return Object.values(relations).some((items) => items.length > 0) ? relations : undefined;
+}
+
+async function getRecommendedCharacters() {
+  const characters = await readDomain('characters');
+  return Object.entries(characters).map(([id, character]) => ({
+    id,
+    name: id,
+    factionId: character.faction?.id,
+    description: character.description,
+    relations: getCharacterRelation(characters, id),
+  }));
+}
+
 export async function getResolvers(): Promise<Record<string, PathResolver>> {
   return {
     characters: {
@@ -287,59 +244,28 @@ export async function getResolvers(): Promise<Record<string, PathResolver>> {
         const character = characters[decodedId];
         if (!character) return null;
 
-        const relations = getCharacterRelation(characters, decodedId);
-        const updateInfo = await getMergedUpdateTime('characters', decodedId);
+        const relations = getOptionalRelations(characters, decodedId);
+        const updatedAt = await getMergedUpdateTime('characters', decodedId);
 
         return createDetailResult(
           {
             ...character,
             id: decodedId,
             ...createActorProfilePayload(decodedId),
-            relations:
-              relations.counters.length > 0 ||
-              relations.counteredBy.length > 0 ||
-              relations.counterEachOther.length > 0 ||
-              relations.collaborators.length > 0 ||
-              relations.countersKnowledgeCards.length > 0 ||
-              relations.counteredByKnowledgeCards.length > 0 ||
-              relations.countersSpecialSkills.length > 0 ||
-              relations.counteredBySpecialSkills.length > 0 ||
-              relations.advantageMaps.length > 0 ||
-              relations.advantageModes.length > 0 ||
-              relations.disadvantageMaps.length > 0 ||
-              relations.disadvantageModes.length > 0
-                ? relations
-                : undefined,
+            relations,
           },
           'Character',
           `/characters/${decodedId}`,
-          updateInfo?.date
+          updatedAt
         );
       },
       fullData: async () => {
         const characters = await readDomain('characters');
-        const fullCharacters = Object.entries(characters).map(([id, character]) => {
-          const relations = getCharacterRelation(characters, id);
-          return {
-            ...character,
-            id,
-            relations:
-              relations.counters.length > 0 ||
-              relations.counteredBy.length > 0 ||
-              relations.counterEachOther.length > 0 ||
-              relations.collaborators.length > 0 ||
-              relations.countersKnowledgeCards.length > 0 ||
-              relations.counteredByKnowledgeCards.length > 0 ||
-              relations.countersSpecialSkills.length > 0 ||
-              relations.counteredBySpecialSkills.length > 0 ||
-              relations.advantageMaps.length > 0 ||
-              relations.advantageModes.length > 0 ||
-              relations.disadvantageMaps.length > 0 ||
-              relations.disadvantageModes.length > 0
-                ? relations
-                : undefined,
-          };
-        });
+        const fullCharacters = Object.entries(characters).map(([id, character]) => ({
+          ...character,
+          id,
+          relations: getOptionalRelations(characters, id),
+        }));
         return createFullDataResult(fullCharacters, 'Character', '/characters');
       },
     },
@@ -356,12 +282,12 @@ export async function getResolvers(): Promise<Record<string, PathResolver>> {
         const decodedId = safeDecode(id);
         const card = cards[decodedId];
         if (!card) return null;
-        const updateInfo = await getMergedUpdateTime('cards', decodedId);
+        const updatedAt = await getMergedUpdateTime('cards', decodedId);
         return createDetailResult(
           { ...card, id: decodedId },
           'Card',
           `/cards/${decodedId}`,
-          updateInfo?.date
+          updatedAt
         );
       },
       fullData: async () => {
@@ -382,8 +308,8 @@ export async function getResolvers(): Promise<Record<string, PathResolver>> {
         const items = await readDomain('items');
         const item = findByKey(items, id);
         if (!item) return null;
-        const updateInfo = await getMergedUpdateTime('items', item.name);
-        return createDetailResult(item, 'Item', `/items/${item.name}`, updateInfo?.date);
+        const updatedAt = await getMergedUpdateTime('items', item.name);
+        return createDetailResult(item, 'Item', `/items/${item.name}`, updatedAt);
       },
       fullData: async () => {
         const items = await readDomain('items');
@@ -403,8 +329,8 @@ export async function getResolvers(): Promise<Record<string, PathResolver>> {
         const entities = await readDomain('entities');
         const entity = findByKey(entities, id);
         if (!entity) return null;
-        const updateInfo = await getMergedUpdateTime('entities', entity.name);
-        return createDetailResult(entity, 'Entity', `/entities/${entity.name}`, updateInfo?.date);
+        const updatedAt = await getMergedUpdateTime('entities', entity.name);
+        return createDetailResult(entity, 'Entity', `/entities/${entity.name}`, updatedAt);
       },
       fullData: async () => {
         const entities = await readDomain('entities');
@@ -424,8 +350,8 @@ export async function getResolvers(): Promise<Record<string, PathResolver>> {
         const buffs = await readDomain('buffs');
         const buff = findByKey(buffs, id);
         if (!buff) return null;
-        const updateInfo = await getMergedUpdateTime('buffs', buff.name);
-        return createDetailResult(buff, 'Buff', `/buffs/${buff.name}`, updateInfo?.date);
+        const updatedAt = await getMergedUpdateTime('buffs', buff.name);
+        return createDetailResult(buff, 'Buff', `/buffs/${buff.name}`, updatedAt);
       },
       fullData: async () => {
         const buffs = await readDomain('buffs');
@@ -445,8 +371,8 @@ export async function getResolvers(): Promise<Record<string, PathResolver>> {
         const maps = await readDomain('maps');
         const map = findByKey(maps, id);
         if (!map) return null;
-        const updateInfo = await getMergedUpdateTime('maps', map.name);
-        return createDetailResult(map, 'Map', `/maps/${map.name}`, updateInfo?.date);
+        const updatedAt = await getMergedUpdateTime('maps', map.name);
+        return createDetailResult(map, 'Map', `/maps/${map.name}`, updatedAt);
       },
       fullData: async () => {
         const maps = await readDomain('maps');
@@ -466,13 +392,8 @@ export async function getResolvers(): Promise<Record<string, PathResolver>> {
         const fixtures = await readDomain('fixtures');
         const fixture = findByKey(fixtures, id);
         if (!fixture) return null;
-        const updateInfo = await getMergedUpdateTime('fixtures', fixture.name);
-        return createDetailResult(
-          fixture,
-          'Fixture',
-          `/fixtures/${fixture.name}`,
-          updateInfo?.date
-        );
+        const updatedAt = await getMergedUpdateTime('fixtures', fixture.name);
+        return createDetailResult(fixture, 'Fixture', `/fixtures/${fixture.name}`, updatedAt);
       },
       fullData: async () => {
         const fixtures = await readDomain('fixtures');
@@ -492,8 +413,8 @@ export async function getResolvers(): Promise<Record<string, PathResolver>> {
         const modes = await readDomain('modes');
         const mode = findByKey(modes, id);
         if (!mode) return null;
-        const updateInfo = await getMergedUpdateTime('modes', mode.name);
-        return createDetailResult(mode, 'Mode', `/modes/${mode.name}`, updateInfo?.date);
+        const updatedAt = await getMergedUpdateTime('modes', mode.name);
+        return createDetailResult(mode, 'Mode', `/modes/${mode.name}`, updatedAt);
       },
       fullData: async () => {
         const modes = await readDomain('modes');
@@ -530,7 +451,7 @@ export async function getResolvers(): Promise<Record<string, PathResolver>> {
               : 'mouse';
         const achievement = achievements[factionId][achievementName];
         if (!achievement) return null;
-        const updateInfo = await getMergedUpdateTime(
+        const updatedAt = await getMergedUpdateTime(
           'achievements',
           `${factionId}.${achievementName}`
         );
@@ -538,7 +459,7 @@ export async function getResolvers(): Promise<Record<string, PathResolver>> {
           achievement,
           'Achievement',
           `/achievements/${factionId}/${achievementName}`,
-          updateInfo?.date
+          updatedAt
         );
       },
       fullData: async () => {
@@ -577,7 +498,7 @@ export async function getResolvers(): Promise<Record<string, PathResolver>> {
         if (factionId !== undefined && factionId !== 'cat' && factionId !== 'mouse') return null;
         const skill = resolveSpecialSkill(specialSkills, skillName, factionId);
         if (!skill) return null;
-        const updateInfo = await getMergedUpdateTime(
+        const updatedAt = await getMergedUpdateTime(
           'specialSkills',
           `${skill.factionId}.${skillName}`
         );
@@ -585,7 +506,7 @@ export async function getResolvers(): Promise<Record<string, PathResolver>> {
           skill,
           'SpecialSkill',
           `/special-skills/${skill.factionId}/${skillName}`,
-          updateInfo?.date
+          updatedAt
         );
       },
       fullData: async () => {
@@ -647,13 +568,8 @@ export async function getResolvers(): Promise<Record<string, PathResolver>> {
       detail: async (id: string) => {
         const group = findByKey(itemGroups, id);
         if (!group) return null;
-        const updateInfo = await getMergedUpdateTime('itemGroups', group.name);
-        return createDetailResult(
-          group,
-          'ItemGroup',
-          `/itemGroups/${group.name}`,
-          updateInfo?.date
-        );
+        const updatedAt = await getMergedUpdateTime('itemGroups', group.name);
+        return createDetailResult(group, 'ItemGroup', `/itemGroups/${group.name}`, updatedAt);
       },
       fullData: () => {
         const fullItemGroups = recordToArray(itemGroups, 'name');
@@ -700,31 +616,11 @@ export async function getResolvers(): Promise<Record<string, PathResolver>> {
     recommended: {
       description: '角色推荐信息（关系、地图适配等）',
       list: async () => {
-        const characters = await readDomain('characters');
-        const recommendedData = Object.entries(characters).map(([id, char]) => {
-          const relations = getCharacterRelation(characters, id);
-          return {
-            id,
-            name: id,
-            factionId: char.faction?.id,
-            description: char.description,
-            relations,
-          };
-        });
+        const recommendedData = await getRecommendedCharacters();
         return createListResult(recommendedData, 'RecommendedCharacter', '/recommended', false);
       },
       fullData: async () => {
-        const characters = await readDomain('characters');
-        const recommendedData = Object.entries(characters).map(([id, char]) => {
-          const relations = getCharacterRelation(characters, id);
-          return {
-            id,
-            name: id,
-            factionId: char.faction?.id,
-            description: char.description,
-            relations,
-          };
-        });
+        const recommendedData = await getRecommendedCharacters();
         return createFullDataResult(recommendedData, 'RecommendedCharacter', '/recommended');
       },
     },

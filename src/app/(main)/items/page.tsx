@@ -19,11 +19,5 @@ export const metadata: Metadata = generatePageMetadata({
 
 export default async function ItemsPage() {
   const readModel = await getPublishedDomainReadModel('items');
-  return (
-    <ItemClient
-      description={DESCRIPTION}
-      data={readModel.data}
-      publishedRevision={readModel.revision}
-    />
-  );
+  return <ItemClient description={DESCRIPTION} model={readModel} />;
 }

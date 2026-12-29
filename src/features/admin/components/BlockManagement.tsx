@@ -40,8 +40,8 @@ type BlockLog = {
 type Props = {
   blocks: BlockRow[];
   logs: BlockLog[];
-  users: BlockUser[];
-  resourceOptions: Record<string, ResourceOption[]>;
+  users: BlockUser[] | null;
+  resourceOptions: Record<string, ResourceOption[] | null>;
   canManage: boolean;
   mutateBlocks: () => Promise<unknown> | unknown;
 };
@@ -91,7 +91,13 @@ export default function BlockManagement({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  const resourceIds = resourceOptions[resourceType] ?? [];
+  const resourceIds = resourceOptions[resourceType];
+  const missingOptions =
+    !editingId && targetType === 'account' && users === null
+      ? '账号列表'
+      : scope === 'partial' && resourceIds === null
+        ? '资源列表'
+        : null;
   const activeBlocks = blocks.filter((block) => block.active);
   const historyBlocks = blocks.filter((block) => !block.active);
   const eventLabels: Record<string, string> = {
@@ -225,6 +231,7 @@ export default function BlockManagement({
           </div>
           <div className='space-y-3'>
             <FormSelect
+              disabled={!!editingId}
               value={targetType}
               onChange={(event) => setTargetType(event.target.value as typeof targetType)}
             >
@@ -234,11 +241,17 @@ export default function BlockManagement({
             </FormSelect>
             {targetType === 'account' ? (
               <FormSelect
+                disabled={!!editingId || users === null}
                 value={targetUserId}
                 onChange={(event) => setTargetUserId(event.target.value)}
               >
                 <option value=''>选择账号</option>
-                {users.map((user) => (
+                {editingId && targetUserId && !users?.some((user) => user.id === targetUserId) && (
+                  <option value={targetUserId}>
+                    {blocks.find((block) => block.id === editingId)?.targetNickname ?? targetUserId}
+                  </option>
+                )}
+                {users?.map((user) => (
                   <option key={user.id} value={user.id}>
                     {user.nickname}
                   </option>
@@ -246,6 +259,7 @@ export default function BlockManagement({
               </FormSelect>
             ) : (
               <FormInput
+                disabled={!!editingId}
                 value={targetCidr}
                 onChange={(event) => setTargetCidr(event.target.value)}
                 placeholder={targetType === 'ip' ? '例如 203.0.113.10' : '例如 203.0.113.0/24'}
@@ -286,11 +300,12 @@ export default function BlockManagement({
                   ))}
                 </FormSelect>
                 <FormSelect
+                  disabled={resourceIds === null}
                   value={resourceId}
                   onChange={(event) => setResourceId(event.target.value)}
                 >
                   <option value=''>选择资源</option>
-                  {resourceIds.map((resource) => (
+                  {resourceIds?.map((resource) => (
                     <option key={resource.id} value={resource.id}>
                       {resource.label}
                     </option>
@@ -329,7 +344,18 @@ export default function BlockManagement({
               placeholder='封禁理由'
               rows={4}
             />
-            <Button fullWidth onClick={() => void submit()}>
+            {missingOptions && (
+              <Notice
+                variant='warning'
+                className='flex flex-wrap items-center justify-between gap-2'
+              >
+                <span>{missingOptions}加载失败。</span>
+                <Button variant='secondary' size='sm' onClick={() => void mutateBlocks()}>
+                  重试
+                </Button>
+              </Notice>
+            )}
+            <Button fullWidth disabled={!!missingOptions} onClick={() => void submit()}>
               {editingId ? '保存修改' : '创建封禁'}
             </Button>
             {message && <Notice variant={message.type}>{message.text}</Notice>}

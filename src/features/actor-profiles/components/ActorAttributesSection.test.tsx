@@ -189,7 +189,7 @@ describe('ActorAttributesSection', () => {
     ]);
     expect(attackRow).toHaveClass('text-amber-600', 'dark:text-amber-400');
     expect(attackLink).toHaveTextContent('15');
-    expect(attackLink).toHaveClass('text-blue-500', 'dark:text-sky-300');
+    expect(attackLink).toHaveClass('text-game-number');
   });
 
   it('should link ordinary cooldowns independently and keep special cooldowns unlinked', () => {

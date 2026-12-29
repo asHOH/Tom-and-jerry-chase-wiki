@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import some from 'lodash-es/some';
 
 import type { DeepReadonly } from '@/types/deep-readonly';
 import { cn, getKnowledgeCardGroupMetaColors } from '@/lib/design';
@@ -13,12 +12,12 @@ import { isHiddenContributorNickname } from '@/data/hiddenContributorNicknames';
 import type { CardGroup } from '@/data/types';
 import {
   buildTreeStructure,
-  calculateKnowledgeCardCosts,
   calculateMaxCostForTree,
   flattenCardGroup,
   getKnowledgeCardCostStyles,
-  isCardOptional,
+  OPTIONAL_CARD_ID,
 } from '@/features/knowledge-cards/utils/sections';
+import type { KnowledgeCardViewMode } from '@/features/settings/localPreferences';
 import { editable } from '@/components/ui/editable';
 import IconButton, { getIconButtonIconClassName } from '@/components/ui/IconButton';
 import Tag from '@/components/ui/Tag';
@@ -26,7 +25,6 @@ import Tooltip from '@/components/ui/Tooltip';
 import { PencilSquareIcon, PlusIcon, TrashIcon } from '@/components/icons/CommonIcons';
 
 import { usePublishedCharacter } from '../PublishedCharacterContext';
-import KnowledgeCardLinkDisplay from './KnowledgeCardLinkDisplay';
 import TreeCardDisplay from './TreeCardDisplay';
 
 function useCharacterSnapshot(characterId: string) {
@@ -72,26 +70,14 @@ const useShouldShowPriorityWarnings = () =>
     () => false
   );
 
-export type ViewMode = 'compact' | 'tree' | 'hybrid';
-
-type WarningMessagesInput = {
-  warnTieXue: boolean;
-  warnJiuJiuWo: boolean;
-  warnRescue: boolean;
-};
-
-const buildWarningMessages = ({ warnTieXue, warnJiuJiuWo, warnRescue }: WarningMessagesInput) => {
-  const missingWarnings: string[] = [];
-  if (warnTieXue) missingWarnings.push('无铁血');
-  if (warnJiuJiuWo) missingWarnings.push('无救救我');
-  if (warnRescue) missingWarnings.push('无救援卡');
-
-  const missingWarningMessage = missingWarnings.length
-    ? `该卡组${missingWarnings.join('、')}，慎用`
-    : null;
-
-  return { missingWarningMessage };
-};
+function getMissingCardWarning(combinations: readonly (readonly string[])[]): string | null {
+  const warnings: string[] = [];
+  if (combinations.some((cards) => !cards.includes('S-铁血'))) warnings.push('无铁血');
+  if (combinations.some((cards) => !cards.includes('C-救救我'))) warnings.push('无救救我');
+  if (combinations.some((cards) => !cards.includes('S-舍己') && !cards.includes('S-无畏')))
+    warnings.push('无救援卡');
+  return warnings.length ? '该卡组' + warnings.join('、') + '，慎用' : null;
+}
 
 const getPriorityWarningMessage = (
   cardId: string,
@@ -162,34 +148,12 @@ type GroupDescriptionBlockProps = {
   descriptionPath: string;
 };
 
-type KnowledgeCardGroupFlatProps = {
-  cards: readonly string[];
-  index: number;
-  description: string | undefined;
-  isEditMode: boolean;
-  isSqueezedView: boolean;
-  handleSelectCard: (cardName: string, characterId: string) => void;
-  characterId: string;
-  handleEditClick: (index: number) => void;
-  onRemoveGroup: (index: number) => void;
-  getCardCost: (cardId: string) => number;
-  getCardRank: (cardId: string) => string;
-  imageBasePath: string;
-  descriptionPath: string;
-  contributor: string | undefined;
-  contributorInformation: Contributor | undefined;
-  getCardPriority: (cardId: string) => string | undefined;
-  shouldShowPriorityWarnings: boolean;
-  onConvertToGroupSet?: (index: number) => void;
-  isGeneral?: boolean;
-};
-
 type KnowledgeCardGroupDisplayProps = {
   group: DeepReadonly<CardGroup[]>;
   index: number;
   description: string | undefined;
   isEditMode: boolean;
-  viewMode: ViewMode;
+  viewMode: KnowledgeCardViewMode;
   handleSelectCard: (cardName: string, characterId: string) => void;
   characterId: string;
   handleEditClick: (index: number) => void;
@@ -227,13 +191,12 @@ const GroupDescriptionBlock = ({
   );
 };
 
-/** Flat knowledge card group component - renders a simple string[] group */
-function KnowledgeCardGroupFlat({
-  cards,
+export function KnowledgeCardGroupDisplay({
+  group,
   index,
   description,
   isEditMode,
-  isSqueezedView,
+  viewMode,
   handleSelectCard,
   characterId,
   handleEditClick,
@@ -243,52 +206,36 @@ function KnowledgeCardGroupFlat({
   imageBasePath,
   descriptionPath,
   contributor,
-  contributorInformation,
   getCardPriority,
-  shouldShowPriorityWarnings,
   onConvertToGroupSet,
   isGeneral = false,
-}: KnowledgeCardGroupFlatProps) {
+}: KnowledgeCardGroupDisplayProps) {
   const charSnap = useCharacterSnapshot(characterId);
+  const [isDarkMode] = useDarkMode();
+  const shouldShowPriorityWarnings = useShouldShowPriorityWarnings();
+  const normalizedGroup = group as unknown as readonly CardGroup[];
+  const isSqueezedView = viewMode === 'compact';
+  const isHybridMode = viewMode === 'hybrid';
+
+  const isMobile = useMobile();
+  const isMouseFaction = charSnap?.factionId === 'mouse';
+  const contributorInformation = contributors.find(
+    (item) => item.id === contributor || item.name === contributor
+  );
   const canEdit = isEditMode && !isGeneral;
 
-  if (cards.length === 0 && !canEdit) {
-    return null;
-  }
+  const treeStructure = buildTreeStructure(normalizedGroup);
+  const combinations = flattenCardGroup(normalizedGroup);
+  const maxCost = calculateMaxCostForTree(combinations, getCardCost);
+  const hasAnyOptional = combinations.some((combo) => combo.includes(OPTIONAL_CARD_ID));
+  const missingWarningMessage =
+    !canEdit && isMouseFaction ? getMissingCardWarning(combinations) : null;
 
-  const costInfo = calculateKnowledgeCardCosts(cards, getCardCost);
-  const { containerClass, tooltipContent } = getKnowledgeCardCostStyles(
-    costInfo.displayCost,
-    costInfo.hasOptionalCard,
-    costInfo.totalCost
-  );
-  const isMouseFaction = charSnap?.factionId === 'mouse';
-  const hasJiuJiuWo = cards.includes('C-救救我');
-  const hasRescueSkill = cards.includes('S-舍己') || cards.includes('S-无畏');
-  const hasTieXue = cards.includes('S-铁血');
-  const shouldWarnMissingRescueSkill = !canEdit && isMouseFaction && !hasRescueSkill;
-  const shouldWarnMissingJiuJiuWo = !canEdit && isMouseFaction && !hasJiuJiuWo;
-  const shouldWarnMissingTieXue = !canEdit && isMouseFaction && !hasTieXue;
-
-  const { missingWarningMessage } = buildWarningMessages({
-    warnTieXue: shouldWarnMissingTieXue,
-    warnJiuJiuWo: shouldWarnMissingJiuJiuWo,
-    warnRescue: shouldWarnMissingRescueSkill,
-  });
+  const { containerClass, tooltipContent } = getKnowledgeCardCostStyles(maxCost);
 
   return (
-    <div
-      className={cn(
-        'flex flex-col transition-all duration-300 ease-in-out',
-        isSqueezedView ? 'space-y-1' : 'space-y-2'
-      )}
-    >
-      <div
-        className={cn(
-          'flex gap-0.5 sm:gap-1 md:gap-2 lg:gap-4',
-          isSqueezedView ? 'items-center' : 'items-start'
-        )}
-      >
+    <div className='flex flex-col space-y-2'>
+      <div className='flex items-start gap-0.5 sm:gap-1 md:gap-2 lg:gap-4'>
         <Tooltip content={tooltipContent} className='border-none'>
           <div
             className={cn(
@@ -296,43 +243,34 @@ function KnowledgeCardGroupFlat({
               containerClass
             )}
           >
-            {costInfo.displayCost}
+            {maxCost}
           </div>
         </Tooltip>
 
-        <div
-          className={cn(
-            'flex min-w-0 flex-1',
-            isSqueezedView
-              ? 'flex-wrap gap-x-2 gap-y-1.5'
-              : 'flex-wrap gap-0 sm:gap-0.5 md:gap-1 lg:gap-2'
-          )}
-        >
-          {cards.map((cardId) => {
-            const isOptional = isCardOptional(cardId, costInfo.hasOptionalCard, costInfo.totalCost);
-            const priorityWarning = getPriorityWarningMessage(
-              cardId,
-              getCardPriority,
-              canEdit,
-              shouldShowPriorityWarnings
-            );
-
-            return (
-              <KnowledgeCardLinkDisplay
-                key={cardId}
-                cardId={cardId}
-                variant={isSqueezedView ? 'tag' : 'image'}
-                imageBasePath={imageBasePath}
-                isOptional={isOptional}
-                isEditMode={canEdit}
-                characterId={characterId}
-                getCardRank={getCardRank}
-                handleSelectCard={handleSelectCard}
-                priorityWarning={priorityWarning}
-              />
-            );
-          })}
+        <div className='flex min-w-0 flex-1'>
+          <TreeCardDisplay
+            tree={treeStructure}
+            isEditMode={canEdit}
+            isSqueezedView={isSqueezedView}
+            handleSelectCard={handleSelectCard}
+            characterId={characterId}
+            getCardRank={getCardRank}
+            imageBasePath={imageBasePath}
+            isOptionalCard={(cardId) => cardId === OPTIONAL_CARD_ID && hasAnyOptional}
+            isFoldedMode={isMobile}
+            isDarkMode={isDarkMode}
+            isHybridMode={isHybridMode}
+            getCardPriorityWarning={(cardId) =>
+              getPriorityWarningMessage(
+                cardId,
+                getCardPriority,
+                canEdit,
+                shouldShowPriorityWarnings
+              )
+            }
+          />
         </div>
+
         {canEdit && (
           <div className='flex flex-col gap-2'>
             <IconButton
@@ -380,198 +318,4 @@ function KnowledgeCardGroupFlat({
       />
     </div>
   );
-}
-
-/** Wrapper component that handles both tree and flat rendering */
-export function KnowledgeCardGroupDisplay({
-  group,
-  index,
-  description,
-  isEditMode,
-  viewMode,
-  handleSelectCard,
-  characterId,
-  handleEditClick,
-  onRemoveGroup,
-  getCardCost,
-  getCardRank,
-  imageBasePath,
-  descriptionPath,
-  contributor,
-  getCardPriority,
-  onConvertToGroupSet,
-  isGeneral = false,
-}: KnowledgeCardGroupDisplayProps) {
-  const charSnap = useCharacterSnapshot(characterId);
-  const [isDarkMode] = useDarkMode();
-  const shouldShowPriorityWarnings = useShouldShowPriorityWarnings();
-  const normalizedGroup = group as unknown as readonly CardGroup[];
-  const isSqueezedView = viewMode === 'compact';
-  const isTreeView =
-    viewMode === 'tree' ||
-    viewMode === 'compact' ||
-    // viewMode === 'tree-folded' ||
-    viewMode === 'hybrid';
-  // const isFoldedMode = viewMode === 'tree-folded';
-  const isHybridMode = viewMode === 'hybrid';
-
-  const isMobile = useMobile();
-  const isMouseFaction = charSnap?.factionId === 'mouse';
-  const contributorInformation = contributors.find(
-    (item) => item.id === contributor || item.name === contributor
-  );
-  const canEdit = isEditMode && !isGeneral;
-
-  if (isTreeView) {
-    // Tree mode: show tree structure with max cost
-    const maxCost = calculateMaxCostForTree(normalizedGroup, getCardCost);
-    const treeStructure = buildTreeStructure(normalizedGroup);
-
-    // For optional card handling in tree view
-    const allFlatCombinations = flattenCardGroup(normalizedGroup);
-    const hasAnyOptional = some(allFlatCombinations, (combo) => combo.includes('C-狡诈'));
-    const lacksRescueSkill = some(
-      allFlatCombinations,
-      (combo) => !combo.includes('S-舍己') && !combo.includes('S-无畏')
-    );
-    const lacksJiuJiuWo = some(allFlatCombinations, (combo) => !combo.includes('C-救救我'));
-    const lacksTieXue = some(allFlatCombinations, (combo) => !combo.includes('S-铁血'));
-    const shouldWarnMissingRescueSkill = !canEdit && isMouseFaction && lacksRescueSkill;
-    const shouldWarnMissingJiuJiuWo = !canEdit && isMouseFaction && lacksJiuJiuWo;
-    const shouldWarnMissingTieXue = !canEdit && isMouseFaction && lacksTieXue;
-
-    const { missingWarningMessage } = buildWarningMessages({
-      warnTieXue: shouldWarnMissingTieXue,
-      warnJiuJiuWo: shouldWarnMissingJiuJiuWo,
-      warnRescue: shouldWarnMissingRescueSkill,
-    });
-
-    const { containerClass, tooltipContent } = getKnowledgeCardCostStyles(
-      maxCost,
-      hasAnyOptional,
-      maxCost
-    );
-
-    return (
-      <div className='flex flex-col space-y-2'>
-        <div className='flex items-start gap-0.5 sm:gap-1 md:gap-2 lg:gap-4'>
-          <Tooltip content={tooltipContent} className='border-none'>
-            <div
-              className={cn(
-                'flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 text-sm font-bold',
-                containerClass
-              )}
-            >
-              {maxCost}
-            </div>
-          </Tooltip>
-
-          <div className='flex min-w-0 flex-1'>
-            <TreeCardDisplay
-              tree={treeStructure}
-              isEditMode={canEdit}
-              isSqueezedView={isSqueezedView}
-              handleSelectCard={handleSelectCard}
-              characterId={characterId}
-              getCardRank={getCardRank}
-              imageBasePath={imageBasePath}
-              isOptionalCard={(cardId) => cardId === 'C-狡诈' && hasAnyOptional}
-              isFoldedMode={isMobile}
-              isDarkMode={isDarkMode}
-              isHybridMode={isHybridMode}
-              getCardPriorityWarning={(cardId) =>
-                getPriorityWarningMessage(
-                  cardId,
-                  getCardPriority,
-                  canEdit,
-                  shouldShowPriorityWarnings
-                )
-              }
-            />
-          </div>
-
-          {canEdit && (
-            <div className='flex flex-col gap-2'>
-              <IconButton
-                type='button'
-                aria-label='编辑知识卡组'
-                onClick={() => handleEditClick(index)}
-                variant='edit'
-                size='md'
-              >
-                <PencilSquareIcon className={getIconButtonIconClassName('md')} aria-hidden='true' />
-              </IconButton>
-              <IconButton
-                type='button'
-                aria-label='添加内部卡组'
-                onClick={() => onConvertToGroupSet?.(index)}
-                variant='add'
-                size='md'
-              >
-                <PlusIcon className={getIconButtonIconClassName('md')} aria-hidden='true' />
-              </IconButton>
-              <IconButton
-                type='button'
-                aria-label='移除知识卡组'
-                onClick={() => onRemoveGroup(index)}
-                variant='delete'
-                size='md'
-              >
-                <TrashIcon className={getIconButtonIconClassName('md')} aria-hidden='true' />
-              </IconButton>
-            </div>
-          )}
-        </div>
-
-        <GroupMetaRow
-          contributor={contributor}
-          contributorInformation={contributorInformation}
-          isEditMode={canEdit}
-          missingWarningMessage={missingWarningMessage}
-        />
-
-        <GroupDescriptionBlock
-          description={description}
-          isEditMode={canEdit}
-          descriptionPath={descriptionPath}
-        />
-      </div>
-    );
-  } else {
-    // Flat mode: flatten and render multiple groups
-    const flattenedCombinations = flattenCardGroup(normalizedGroup);
-
-    return (
-      <>
-        {flattenedCombinations.map((cards, subIndex) => (
-          <React.Fragment key={subIndex}>
-            <KnowledgeCardGroupFlat
-              cards={cards}
-              index={index}
-              description={description}
-              isEditMode={canEdit}
-              isSqueezedView={isSqueezedView}
-              handleSelectCard={handleSelectCard}
-              characterId={characterId}
-              handleEditClick={handleEditClick}
-              onRemoveGroup={onRemoveGroup}
-              getCardCost={getCardCost}
-              getCardRank={getCardRank}
-              imageBasePath={imageBasePath}
-              descriptionPath={descriptionPath}
-              contributor={contributor}
-              contributorInformation={contributorInformation}
-              getCardPriority={getCardPriority}
-              shouldShowPriorityWarnings={shouldShowPriorityWarnings}
-              {...(onConvertToGroupSet ? { onConvertToGroupSet } : {})}
-              isGeneral={isGeneral}
-            />
-            {subIndex < flattenedCombinations.length - 1 && (
-              <div className='border-border my-2 border-t'></div>
-            )}
-          </React.Fragment>
-        ))}
-      </>
-    );
-  }
 }

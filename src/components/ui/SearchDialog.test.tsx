@@ -108,6 +108,28 @@ describe('SearchDialog', () => {
     }
   });
 
+  it('keeps distinct faction labels and colors for shared special-skill names', async () => {
+    jest.mocked(performSearch).mockResolvedValue(
+      (['cat', 'mouse'] as const).map((factionId) => ({
+        type: 'specialSkill',
+        key: factionId,
+        title: '应急治疗',
+        factionId,
+        href: `/special-skills/${factionId}/应急治疗`,
+        matchContext: '',
+        highlightRanges: [],
+        priority: 1,
+        isPinyinMatch: false,
+      }))
+    );
+    render(<SearchDialog open onClose={jest.fn()} isMobile />);
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '应急治疗' } });
+    expect((await screen.findByText('鼠特技')).style.backgroundColor).toBe(
+      'var(--game-violet-background)'
+    );
+    expect(screen.getByText('猫特技').style.backgroundColor).toBe('var(--game-pink-background)');
+  });
+
   it.each([true, false])(
     'waits for the committed query when the IME input flag is %s',
     async (isComposing) => {
@@ -251,6 +273,34 @@ describe('SearchDialog', () => {
     expect(screen.getByRole('button', { name: '汤姆 角色' })).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('已显示 2 / 共 2 条');
   });
+
+  it.each([false, true])(
+    'shows matching titles once, using only the supplied highlight ranges (pinyin %s)',
+    async (isPinyinMatch) => {
+      const title = '侦探杰瑞';
+      jest.mocked(performSearch).mockResolvedValue([
+        {
+          type: 'character',
+          key: 'character:detective',
+          title,
+          href: '/characters/侦探杰瑞',
+          matchContext: title,
+          highlightRanges: isPinyinMatch ? [] : [[2, 4]],
+          priority: 1,
+          isPinyinMatch,
+        },
+      ]);
+      render(<SearchDialog open onClose={jest.fn()} isMobile />);
+      fireEvent.change(screen.getByRole('textbox'), {
+        target: { value: isPinyinMatch ? 'jierui' : '杰瑞' },
+      });
+      const row = await screen.findByRole('button', { name: /侦探/ });
+      expect(row).toHaveTextContent(/^侦探杰瑞角色$/);
+      expect(row.querySelector('.bg-yellow-300')?.textContent).toBe(
+        isPinyinMatch ? undefined : '杰瑞'
+      );
+    }
+  );
 
   it('renders the supplied excerpt and highlights without reinterpreting the input', async () => {
     jest.mocked(performSearch).mockResolvedValueOnce([

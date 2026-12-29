@@ -70,6 +70,15 @@ export async function proxy(request: NextRequest) {
     (request.method === 'GET' || request.method === 'HEAD') &&
     PUBLIC_WIKI_ROUTE_ROOTS.has(url.pathname.split('/')[1] ?? '')
   ) {
+    // The static ranking index only renders all characters in card view.
+    if (
+      /^\/ranks\/?$/.test(url.pathname) &&
+      (url.searchParams.get('view') === 'table' || url.searchParams.get('faction'))
+    ) {
+      url.pathname = '/ranks/maxHp/';
+      return applyNoIndex(NextResponse.redirect(url, { headers: { 'Cache-Control': 'no-store' } }));
+    }
+
     return applyNoIndex(NextResponse.next({ request }));
   }
 

@@ -2,6 +2,9 @@
 import { render, screen, waitFor } from '@testing-library/react';
 
 import { StorageKey } from '@/lib/localStorage';
+import { CardGroupType } from '@/data/types';
+import { getKnowledgeCardCostStyles } from '@/features/knowledge-cards/utils/sections';
+import { readLocalPreference } from '@/features/settings/localPreferences';
 
 import { KnowledgeCardGroupDisplay } from './KnowledgeCardGroupDisplay';
 import KnowledgeCardSection from './KnowledgeCardSection';
@@ -110,6 +113,35 @@ describe('KnowledgeCardGroupDisplay', () => {
     );
   });
 
+  it('uses images for hybrid roots and tags for branches, with the highest non-optional cost', () => {
+    const props = {
+      ...defaultProps,
+      characterId: '杰瑞',
+      viewMode: 'hybrid',
+      group: [
+        'S-绝地反击',
+        [CardGroupType.Or, 'C-飞跃', [CardGroupType.And, 'S-铁血', 'S-无畏', 'C-狡诈']],
+      ],
+    } as const;
+    const { rerender } = render(<KnowledgeCardGroupDisplay {...props} />);
+    expect(screen.getByRole('img', { name: 'S-绝地反击' })).toBeInTheDocument();
+    expect(screen.getByText('飞跃')).not.toHaveClass('opacity-50');
+    expect(screen.getByText('狡诈')).toHaveClass('opacity-50');
+    expect(screen.getByText('15')).toBeInTheDocument();
+    const warning = '该卡组无铁血、无救救我、无救援卡，慎用';
+    expect(screen.getByText(warning)).toBeInTheDocument();
+    rerender(<KnowledgeCardGroupDisplay {...props} isEditMode />);
+    expect(screen.queryByText(warning)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [20, '知识量：20点'],
+    [21, '知识量：21点 (需开启+1知识量上限)'],
+    [22, '知识量：22点 (超出游戏限制)'],
+  ] as const)('describes the displayed cost of %i', (cost, expected) => {
+    expect(getKnowledgeCardCostStyles(cost).tooltipContent).toBe(expected);
+  });
+
   it('uses the knowledge card category hint for squeezed links', () => {
     render(<KnowledgeCardGroupDisplay {...defaultProps} viewMode='compact' />);
 
@@ -138,6 +170,7 @@ describe('KnowledgeCardSection', () => {
     'normalizes unsupported stored view mode "%s" to tree',
     async (storedViewMode) => {
       localStorage.setItem(StorageKey.KnowledgeCardViewMode, storedViewMode);
+      expect(readLocalPreference('knowledgeCardViewMode')).toBe('tree');
 
       render(
         <KnowledgeCardSection

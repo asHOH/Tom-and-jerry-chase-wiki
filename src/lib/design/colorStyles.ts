@@ -69,8 +69,15 @@ export const getCardCostColors = (cost: number, includeBorder: boolean) => {
   };
 };
 
-// Type label utility (for preview badges like 角色/知识卡)
-export const getTypeLabelColors = (type: string) => {
+// Search and reference rows use domain names, while previews already carry a label key.
+const getTypeLabelKey = (type: string, factionId?: FactionId) => {
+  if (type === 'knowledgeCard') return 'card';
+  if (type === 'skill') return 'character-skill';
+  if (type === 'specialSkill' && factionId) return `special-skill-${factionId}`;
+  return type;
+};
+
+export const getTypeLabelColors = (type: string, factionId?: FactionId) => {
   const map: Record<string, keyof typeof sharedPositioningTagPalettes> = {
     character: 'azure',
     card: 'amber',
@@ -88,7 +95,7 @@ export const getTypeLabelColors = (type: string) => {
     achievement: 'indigo',
   };
 
-  const paletteKey = map[type] || 'deepGray';
+  const paletteKey = map[getTypeLabelKey(type, factionId)] || 'deepGray';
   const palette = sharedPositioningTagPalettes[paletteKey];
 
   return {

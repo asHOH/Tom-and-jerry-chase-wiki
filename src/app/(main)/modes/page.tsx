@@ -19,11 +19,5 @@ export const metadata: Metadata = generatePageMetadata({
 
 export default async function ModesPage() {
   const readModel = await getPublishedDomainReadModel('modes');
-  return (
-    <ModeClient
-      description={DESCRIPTION}
-      data={readModel.data}
-      publishedRevision={readModel.revision}
-    />
-  );
+  return <ModeClient description={DESCRIPTION} model={readModel} />;
 }

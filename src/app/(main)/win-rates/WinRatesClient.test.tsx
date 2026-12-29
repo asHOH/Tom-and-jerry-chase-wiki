@@ -1,11 +1,13 @@
 import type { AnchorHTMLAttributes } from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 
+import { useMobile } from '@/hooks/useMediaQuery';
 import type { WinRatesEntry } from '@/data/winRates';
 import { buildWinRateCharacterLookup } from '@/data/winRates/characterLookup';
 
 import WinRatesClient from './WinRatesClient';
 
+jest.mock('@/hooks/useMediaQuery', () => ({ useMobile: jest.fn(() => false) }));
 jest.mock('@/context/DarkModeContext', () => ({ useDarkMode: () => [false] }));
 jest.mock('@/components/Link', () => ({
   __esModule: true,
@@ -94,6 +96,31 @@ const characterNames = () =>
     .getAllByRole('link')
     .map((link) => link.textContent);
 
+it('keeps the character and a visible metric first on phones, including historical seasons', () => {
+  jest.mocked(useMobile).mockReturnValue(true);
+  try {
+    render(<WinRatesClient description='胜率数据' characterLookup={characterLookup} />);
+    const firstHeaders = () =>
+      table()
+        .getAllByRole('columnheader')
+        .slice(0, 3)
+        .map((h) => h.textContent);
+    expect(firstHeaders()).toEqual(['No.', '角色', expect.stringContaining('胜率')]);
+    expect(
+      table().getByRole('link', { name: '表演者▪杰瑞' }).closest('tr')?.children[2]
+    ).toHaveTextContent('70.00%');
+    clickOption('胜率');
+    expect(firstHeaders()).toEqual(['No.', '角色', expect.stringContaining('登场率')]);
+    clickOption('S24 (2025.4.30-5.25)');
+    expect(table().queryByRole('columnheader', { name: '禁用率' })).not.toBeInTheDocument();
+    clickOption('登场率');
+    expect(firstHeaders()).toEqual(['No.', '角色', '段位']);
+    expect(screen.queryByText(/左右滑动/)).not.toBeInTheDocument();
+  } finally {
+    jest.mocked(useMobile).mockReturnValue(false);
+  }
+});
+
 describe('WinRatesClient', () => {
   beforeEach(() => {
     render(<WinRatesClient description='胜率数据' characterLookup={characterLookup} />);
@@ -122,6 +149,16 @@ describe('WinRatesClient', () => {
       'aria-pressed',
       'true'
     );
+  });
+
+  it('switches factions and clears the active faction when selected again', () => {
+    clickOption('S24 (2025.4.30-5.25)');
+    clickOption('猫');
+    clickOption('鼠');
+    expect(characterNames()).toEqual(['海盗杰瑞']);
+    expect(screen.getByRole('button', { name: '猫' })).toHaveAttribute('aria-pressed', 'false');
+    clickOption('鼠');
+    expect(characterNames()).toEqual(['海盗杰瑞', '蓝猫']);
   });
 
   it('clears rank and faction filters while preserving season, sorting and columns', () => {

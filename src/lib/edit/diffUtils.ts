@@ -104,51 +104,38 @@ function parsePath(path: string): string[] {
 }
 
 function ensureContainer(current: unknown, nextKey: string): Record<string, unknown> | unknown[] {
-  const shouldBeArray = isArrayIndex(nextKey);
-  if (shouldBeArray) {
-    return isArray(current) ? current : [];
-  }
-  if (isRecord(current)) return current;
   if (isArray(current)) return current;
-  return {};
+  if (isArrayIndex(nextKey)) return [];
+  return isRecord(current) ? current : {};
 }
 
-function setAtPath(target: Record<string, unknown>, path: string, value: unknown): void {
-  const parts = parsePath(path);
-  if (parts.length === 0) {
-    // Setting the root object isn't supported in-place (valtio proxy root),
-    // so we do nothing. Callers should apply at a child path.
-    return;
-  }
+function applyAction(target: Record<string, unknown>, action: Action): void {
+  if (action.op === 'add' && action.newValue === undefined) return;
+
+  const parts = parsePath(action.path);
+  // The proxy root cannot be replaced in place.
+  if (parts.length === 0) return;
 
   let current: unknown = target;
   for (let i = 0; i < parts.length - 1; i++) {
+    if (!isRecord(current) && !isArray(current)) return;
     const key = parts[i]!;
-    const nextKey = parts[i + 1] ?? '';
-
-    if (!isRecord(current) && !isArray(current)) {
-      return;
-    }
-
     const container = current as Record<string, unknown>;
-    const existing = container[key];
-
-    if (existing === undefined || existing === null) {
-      container[key] = isArrayIndex(nextKey) ? [] : {};
-    } else {
-      container[key] = ensureContainer(existing, nextKey);
+    // A set creates parents even if its undefined value removes the leaf.
+    if (action.op !== 'delete') {
+      container[key] = ensureContainer(container[key], parts[i + 1]!);
     }
-
+    // A store may wrap the assigned value in a proxy.
     current = container[key];
   }
 
-  const last = parts[parts.length - 1]!;
   if (!isRecord(current) && !isArray(current)) return;
-  if (value === undefined) {
+  const last = parts[parts.length - 1]!;
+  if (action.op === 'delete' || action.newValue === undefined) {
     if (isArray(current) && isArrayIndex(last)) {
-      const idx = Number(last);
-      if (Number.isInteger(idx)) {
-        current.splice(idx, 1);
+      const index = Number(last);
+      if (Number.isInteger(index)) {
+        current.splice(index, 1);
         return;
       }
     }
@@ -156,90 +143,14 @@ function setAtPath(target: Record<string, unknown>, path: string, value: unknown
     return;
   }
 
-  (current as Record<string, unknown>)[last] = value;
-}
-
-function deleteAtPath(target: Record<string, unknown>, path: string): void {
-  const parts = parsePath(path);
-  if (parts.length === 0) return;
-
-  let current: unknown = target;
-  for (let i = 0; i < parts.length - 1; i++) {
-    const key = parts[i]!;
-    if (!isRecord(current) && !isArray(current)) return;
-    current = (current as Record<string, unknown>)[key];
-  }
-
-  const last = parts[parts.length - 1]!;
-  if (!isRecord(current) && !isArray(current)) return;
-
-  if (isArray(current) && isArrayIndex(last)) {
-    const idx = Number(last);
-    if (Number.isInteger(idx)) {
-      current.splice(idx, 1);
-      return;
-    }
-  }
-
-  delete (current as Record<string, unknown>)[last];
-}
-
-function applyAction(target: Record<string, unknown>, action: Action): void {
-  if (!action.path) return;
-
-  if (action.op === 'delete') {
-    deleteAtPath(target, action.path);
+  if (action.op === 'add' && isArray(current) && isArrayIndex(last)) {
+    const index = Number(last);
+    if (!Number.isInteger(index)) return;
+    current.splice(Math.min(index, current.length), 0, action.newValue);
     return;
   }
 
-  if (action.op === 'add') {
-    addAtPath(target, action.path, action.newValue);
-    return;
-  }
-
-  // add/set both become assignments
-  setAtPath(target, action.path, action.newValue);
-}
-
-function addAtPath(target: Record<string, unknown>, path: string, value: unknown): void {
-  if (value === undefined) return;
-
-  const parts = parsePath(path);
-  if (parts.length === 0) return;
-
-  let current: unknown = target;
-  for (let i = 0; i < parts.length - 1; i++) {
-    const key = parts[i]!;
-    const nextKey = parts[i + 1] ?? '';
-
-    if (!isRecord(current) && !isArray(current)) {
-      return;
-    }
-
-    const container = current as Record<string, unknown>;
-    const existing = container[key];
-
-    if (existing === undefined || existing === null) {
-      container[key] = isArrayIndex(nextKey) ? [] : {};
-    } else {
-      container[key] = ensureContainer(existing, nextKey);
-    }
-
-    current = container[key];
-  }
-
-  const last = parts[parts.length - 1]!;
-  if (!isRecord(current) && !isArray(current)) return;
-
-  if (isArray(current) && isArrayIndex(last)) {
-    const idx = Number(last);
-    if (!Number.isInteger(idx) || idx < 0) return;
-    const insertIndex = Math.min(idx, current.length);
-    current.splice(insertIndex, 0, value);
-    return;
-  }
-
-  (current as Record<string, unknown>)[last] = value;
+  (current as Record<string, unknown>)[last] = action.newValue;
 }
 
 export function applyActionEntry(target: Record<string, unknown>, entry: ActionHistoryEntry): void {

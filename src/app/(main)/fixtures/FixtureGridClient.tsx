@@ -2,17 +2,10 @@
 
 import dynamic from 'next/dynamic';
 
-import type { PublishedGameDataByType } from '@/lib/gameData/published/types';
 import { LOADING_COUNTS } from '@/constants/loadingCounts';
 import { CatalogPageLoadingState } from '@/components/ui/LoadingState';
 
-type Props = {
-  description?: string;
-  data: PublishedGameDataByType['fixtures'];
-  publishedRevision: `v1:${string}`;
-};
-
-const FixtureGridClient = dynamic<Props>(
+const FixtureGridClient = dynamic(
   () => import('@/features/fixtures/components/fixture-grid/FixtureGrid'),
   {
     loading: () => (

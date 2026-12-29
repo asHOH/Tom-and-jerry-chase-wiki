@@ -1,28 +1,11 @@
-import type { Action } from '@/lib/edit/diffUtils';
-
 import {
   areActionDependencyDescriptorsOrderDependent,
-  toActionDependencyDescriptor,
   type ActionDependencyDescriptor,
 } from './actionDependencies';
 import type {
   PendingActionOverlapSummary,
   PendingActionTarget,
 } from './pendingActionAwarenessTypes';
-
-function pendingTargetAffectsDescriptor(
-  target: ActionDependencyDescriptor,
-  descriptor: ActionDependencyDescriptor
-): boolean {
-  return areActionDependencyDescriptorsOrderDependent(target, descriptor);
-}
-
-export function pendingTargetAffectsAction(
-  target: ActionDependencyDescriptor,
-  action: Readonly<Action>
-): boolean {
-  return pendingTargetAffectsDescriptor(target, toActionDependencyDescriptor(action));
-}
 
 export function summarizePendingActionTargets(
   targets: readonly PendingActionTarget[],
@@ -49,6 +32,8 @@ export function findPendingTargetsForDescriptors(
   descriptors: readonly ActionDependencyDescriptor[]
 ): PendingActionTarget[] {
   return targets.filter((target) =>
-    descriptors.some((descriptor) => pendingTargetAffectsDescriptor(target, descriptor))
+    descriptors.some((descriptor) =>
+      areActionDependencyDescriptorsOrderDependent(target, descriptor)
+    )
   );
 }

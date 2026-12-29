@@ -2,23 +2,13 @@
 
 import { createContext, useContext, type ReactNode } from 'react';
 
-import type { SingleItem, WikiChangeType } from '@/data/types';
-
-type PublishedEntityHistoryEntry = Readonly<{
-  year: number;
-  date: string;
-  type: WikiChangeType;
-  description: string;
-}>;
+import { compareSingleItem } from '@/lib/singleItemComparison';
+import type { PublishedRelatedEntityHistory, WikiHistoryEntry } from '@/lib/wikiHistoryEntries';
+import type { SingleItem } from '@/data/types';
 
 export type PublishedEntityHistory = Readonly<{
-  entries: readonly PublishedEntityHistoryEntry[];
+  entries: readonly WikiHistoryEntry[];
   unavailable: boolean;
-}>;
-
-export type PublishedRelatedEntityHistory = Readonly<{
-  item: SingleItem;
-  history: readonly PublishedEntityHistoryEntry[];
 }>;
 
 type PublishedEntityHistoryContextValue = Readonly<{
@@ -30,16 +20,6 @@ type PublishedEntityHistoryContextValue = Readonly<{
 const PublishedEntityHistoryContext = createContext<PublishedEntityHistoryContextValue | null>(
   null
 );
-
-function matchesItem(left: SingleItem, right: SingleItem): boolean {
-  return (
-    left.type === right.type &&
-    left.name === right.name &&
-    (left.factionId === undefined ||
-      right.factionId === undefined ||
-      left.factionId === right.factionId)
-  );
-}
 
 export function PublishedEntityHistoryProvider({
   children,
@@ -63,9 +43,11 @@ export function usePublishedEntityHistory(item: SingleItem): PublishedEntityHist
   const publishedHistory = useContext(PublishedEntityHistoryContext);
   if (!publishedHistory) return null;
 
-  if (matchesItem(publishedHistory.item, item)) return publishedHistory.history;
+  if (compareSingleItem(publishedHistory.item, item)) return publishedHistory.history;
 
-  const related = publishedHistory.relatedHistory.find((entry) => matchesItem(entry.item, item));
+  const related = publishedHistory.relatedHistory.find((entry) =>
+    compareSingleItem(entry.item, item)
+  );
   return related
     ? { entries: related.history, unavailable: publishedHistory.history.unavailable }
     : null;

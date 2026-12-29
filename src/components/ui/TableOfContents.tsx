@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/design';
 
-export type TableOfContentsItem = {
+type TableOfContentsItem = {
   id: string;
   label: ReactNode;
   depth: number;

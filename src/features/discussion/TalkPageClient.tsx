@@ -11,6 +11,7 @@ import { useUser } from '@/hooks/useUser';
 import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import Notice from '@/components/ui/Notice';
 import PageShell from '@/components/ui/PageShell';
 import { CommentPageButton } from '@/components/comments/CommentPageButton';
 import { useCommentPages } from '@/components/comments/useCommentPages';
@@ -112,12 +113,12 @@ function Discussion({
   // Error state
   if (pages.error && !pages.hasData) {
     return (
-      <div className='rounded-lg border border-red-200 bg-red-50 p-6 text-center dark:border-red-800 dark:bg-red-950'>
-        <p className='text-red-600 dark:text-red-400'>讨论加载失败</p>
-        <Button variant='danger' size='sm' className='mt-3' onClick={() => void mutate()}>
+      <Notice variant='error' className='p-6 text-center'>
+        <p>讨论加载失败</p>
+        <Button variant='secondary' size='sm' className='mt-3' onClick={handleMutate}>
           重试
         </Button>
-      </div>
+      </Notice>
     );
   }
 

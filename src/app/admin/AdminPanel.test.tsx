@@ -20,6 +20,7 @@ jest.mock('next/navigation', () => ({
 
 const mockUseSWR = useSWR as jest.MockedFunction<typeof useSWR>;
 const mockModerationPanel = jest.fn();
+const mockUserManagement = jest.fn();
 
 let currentProfile: 'contributor' | 'reviewer' | 'coordinator' | null = null;
 let mockBlockSummary: BlockedUserSummary[] = [];
@@ -63,14 +64,20 @@ jest.mock('@/features/admin/components/CategoryManagement', () => {
 });
 
 jest.mock('@/features/admin/components/UserManagement', () => {
-  return function MockUserManagement() {
+  return function MockUserManagement(props: unknown) {
+    mockUserManagement(props);
     return <div>User Management</div>;
   };
 });
 
 jest.mock('@/features/admin/components/NoticeManagement', () => {
   return function MockNoticeManagement() {
-    return <div>Notice Management</div>;
+    return (
+      <div>
+        Notice Management
+        <input aria-label='公告标题' />
+      </div>
+    );
   };
 });
 
@@ -137,12 +144,12 @@ const mutateUsers = jest.fn();
 const mutateCategories = jest.fn();
 const mutatePendingActions = jest.fn().mockResolvedValue(undefined);
 
-const createSWRResponse = <T,>(data: T, mutate: jest.Mock) =>
+const createSWRResponse = <T,>(data: T, mutate: jest.Mock, error?: unknown) =>
   ({
     data,
-    error: undefined,
-    isLoading: false,
-    isValidating: false,
+    error,
+    isLoading: data === undefined && !error,
+    isValidating: data === undefined && !error,
     mutate,
   }) as never;
 
@@ -161,7 +168,7 @@ describe('AdminPanel', () => {
     currentSearchParams = new URLSearchParams();
 
     mockUseSWR.mockImplementation((key) => {
-      if (key === 'users') {
+      if (key === 'admin-users' || key === 'admin-users-with-groups') {
         return createSWRResponse([], mutateUsers);
       }
 
@@ -187,6 +194,86 @@ describe('AdminPanel', () => {
 
   afterEach(() => {
     global.fetch = originalFetch;
+  });
+
+  it.each([
+    ['users', 'admin-users', 'user.read', '用户列表'],
+    ['groups', 'permission-groups', 'group.manage', '用户组'],
+    ['categories', 'categories', 'category.update', '分类列表'],
+    ['blocks', 'admin-blocks', 'block.view', '封禁记录'],
+    ['notices', 'admin-notices', 'notice.manage', '公告列表'],
+  ])(
+    'distinguishes loading from failure and retries the active %s request',
+    (tab, key, permission, label) => {
+      permissionOverrides = new Set([permission]);
+      currentSearchParams = new URLSearchParams({ tab });
+      const retry = jest.fn();
+      let error: Error | undefined = undefined;
+      mockUseSWR.mockImplementation((requestKey) =>
+        requestKey === key
+          ? createSWRResponse(undefined, retry, error)
+          : createSWRResponse(undefined, jest.fn())
+      );
+      const { rerender } = renderAdminPanel(null);
+      expect(screen.getByRole('status')).toHaveTextContent(`正在加载${label}`);
+      error = new Error('offline');
+      rerender(<AdminPanel />);
+      expect(screen.getByRole('alert')).toHaveTextContent(`${label}加载失败`);
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+      expect(screen.queryByText(/暂无活动封禁|暂无用户组|Management/)).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: '重试' }));
+      expect(retry).toHaveBeenCalledTimes(1);
+    }
+  );
+
+  it('shows a successful empty notice list and keeps its form mounted if a refresh fails', () => {
+    permissionOverrides = new Set(['notice.manage']);
+    let error: Error | undefined = undefined;
+    mockUseSWR.mockImplementation((key) =>
+      key === 'admin-notices'
+        ? createSWRResponse({ notices: [] }, jest.fn(), error)
+        : createSWRResponse(undefined, jest.fn())
+    );
+    const { rerender } = renderAdminPanel(null);
+    const title = screen.getByLabelText('公告标题');
+    fireEvent.change(title, { target: { value: '草稿' } });
+    error = new Error('offline');
+    rerender(<AdminPanel />);
+    expect(screen.getByRole('status')).toHaveTextContent('公告列表刷新失败');
+    expect(screen.getByLabelText('公告标题')).toHaveValue('草稿');
+  });
+
+  it('keeps users visible without enabling assignment when the group request fails', () => {
+    permissionOverrides = new Set(['group.assign']);
+    currentSearchParams = new URLSearchParams('tab=users');
+    const retryGroups = jest.fn();
+    const users = [{ id: '1', nickname: 'Alice', groupIds: ['g'] }];
+    mockUseSWR.mockImplementation((key) =>
+      key === 'permission-groups'
+        ? createSWRResponse(undefined, retryGroups, new Error('offline'))
+        : createSWRResponse(users, jest.fn())
+    );
+    const { rerender } = renderAdminPanel(null);
+    expect(screen.getByRole('alert')).toHaveTextContent('用户组加载失败');
+    expect(mockUserManagement).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        users,
+        groups: undefined,
+        canViewGroups: true,
+        canAssignGroups: false,
+      })
+    );
+    fireEvent.click(screen.getByRole('button', { name: '重试' }));
+    expect(retryGroups).toHaveBeenCalledTimes(1);
+    permissionOverrides = new Set(['user.read']);
+    rerender(<AdminPanel />);
+    expect(mockUseSWR).toHaveBeenCalledWith('admin-users', expect.any(Function));
+    expect(mockUserManagement).toHaveBeenLastCalledWith(
+      expect.objectContaining({ groups: undefined, canViewGroups: false, canAssignGroups: false })
+    );
+    expect(screen.getByText('User Management')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
   it('renders the action moderation tab by default for reviewers without user access', () => {
@@ -223,7 +310,7 @@ describe('AdminPanel', () => {
     expect(screen.queryByText('Category Management')).not.toBeInTheDocument();
     expect(screen.queryByText('User Management')).not.toBeInTheDocument();
     expect(mockUseSWR.mock.calls.slice(0, 6)).toEqual([
-      ['users', expect.any(Function)],
+      ['admin-users-with-groups', expect.any(Function)],
       ['categories', expect.any(Function)],
       ['permission-groups', expect.any(Function)],
       [null, expect.any(Function)],
@@ -267,6 +354,7 @@ describe('AdminPanel', () => {
       currentPage: 1,
       totalPages: 1,
       isPageLoading: false,
+      hasPageError: false,
       onFirstPage: expect.any(Function),
       onNextPage: expect.any(Function),
       onPreviousPage: expect.any(Function),

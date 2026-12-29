@@ -3,6 +3,32 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { DialogHost } from './DialogHost';
 import { alertDialog, confirmDialog, promptDialog } from './dialogs';
 
+it('keeps destructive labels and styling through confirmation and reason prompts only', async () => {
+  render(<DialogHost />);
+  let confirmation!: Promise<boolean>;
+  let reason!: Promise<string | null>;
+  let ordinary!: Promise<boolean>;
+  act(() => {
+    confirmation = confirmDialog('确认删除？', { dangerLabel: '删除全部草稿' });
+    reason = promptDialog('拒绝原因', '', { dangerLabel: '拒绝改动' });
+    ordinary = confirmDialog('确认保存？');
+  });
+
+  const remove = screen.getByRole('button', { name: '删除全部草稿' });
+  expect(remove).toHaveClass('bg-action-danger');
+  fireEvent.click(remove);
+  await expect(confirmation).resolves.toBe(true);
+  const reject = screen.getByRole('button', { name: '拒绝改动' });
+  expect(reject).toHaveClass('bg-action-danger');
+  fireEvent.change(screen.getByLabelText('拒绝原因'), { target: { value: '缺少来源' } });
+  fireEvent.click(reject);
+  await expect(reason).resolves.toBe('缺少来源');
+
+  expect(screen.getByRole('button', { name: '确定' })).toHaveClass('bg-action-primary');
+  fireEvent.click(screen.getByRole('button', { name: '取消' }));
+  await expect(ordinary).resolves.toBe(false);
+});
+
 it('queues confirmation and prompt requests and preserves their distinct results', async () => {
   render(<DialogHost />);
   let confirmation!: Promise<boolean>;

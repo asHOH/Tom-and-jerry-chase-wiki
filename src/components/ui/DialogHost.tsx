@@ -68,7 +68,9 @@ function ActiveDialog({ request }: { request: DialogRequest }) {
               取消
             </Button>
           )}
-          <Button type='submit'>确定</Button>
+          <Button type='submit' variant={request.dangerLabel ? 'danger' : 'primary'}>
+            {request.dangerLabel ?? '确定'}
+          </Button>
         </div>
       </form>
     </BaseDialog>

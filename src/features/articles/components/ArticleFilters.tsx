@@ -41,7 +41,6 @@ const ArticleFilters: React.FC<ArticleFiltersProps> = ({
             label='分类筛选:'
             options={categoryOptions}
             isActive={(id) => hasCategoryFilter(String(id))}
-            activeTone='blue'
             onToggle={(id) => {
               handleCategoryToggle(String(id));
             }}
@@ -74,7 +73,6 @@ const ArticleFilters: React.FC<ArticleFiltersProps> = ({
           'view_count-asc',
         ]}
         isActive={(opt) => `${sortBy}-${sortOrder}` === opt}
-        activeTone='green'
         onToggle={(opt) => {
           const [newSortBy, newSortOrder] = opt.split('-') as [
             'created_at' | 'title' | 'view_count',

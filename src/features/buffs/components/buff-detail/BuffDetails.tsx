@@ -20,6 +20,7 @@ import RouteReferenceCard from '@/features/shared/detail-view/RouteReferenceCard
 import SingleItemListEditor from '@/features/shared/detail-view/SingleItemListEditor';
 import AccordionCard from '@/components/ui/AccordionCard';
 import { editable } from '@/components/ui/editable';
+import Notice from '@/components/ui/Notice';
 import SingleItemButton from '@/components/ui/SingleItemButton';
 
 import BuffAttributesCard from './BuffAttributesCard';
@@ -176,9 +177,7 @@ export default function BuffDetailClient({
                 enabled={traceDerivativeSources}
                 onToggle={() => setTraceDerivativeSources((prev) => !prev)}
               />
-              <span className='text-lg font-bold text-blue-600'>
-                （注意：以下只列举由“角色状态”导致的效果的来源）
-              </span>
+              <Notice className='w-full'>这里只列出由“角色状态”产生的效果来源。</Notice>
               {traceDerivativeSources ? (
                 <span className='text-xs text-gray-500 dark:text-gray-400'>
                   {tracedOwnerCount > 0

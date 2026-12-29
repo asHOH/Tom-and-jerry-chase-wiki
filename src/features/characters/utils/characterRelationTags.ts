@@ -27,7 +27,7 @@ export const characterRelationTags = [
   '大视野',
 ] as const;
 
-export type CharacterRelationTagName = (typeof characterRelationTags)[number];
+type CharacterRelationTagName = (typeof characterRelationTags)[number];
 
 const counteringFactionByTag: Record<CharacterRelationTagName, FactionId | 'both'> = {
   拉扯: 'mouse',
@@ -213,8 +213,3 @@ export const getCharacterRelationTagLabels = (
       .filter(Boolean);
   return [];
 };
-
-export const getItemCharacterRelationTagLabels = (
-  item: Pick<CharacterRelationItem, 'tags'>,
-  kind: TraitRelationKind
-): string[] => getCharacterRelationTagLabels(item.tags, kind);

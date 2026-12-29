@@ -66,7 +66,7 @@ export default function ActionTile({
   };
 
   const tileClasses = cn(
-    'group overflow-hidden shadow-md transition-all duration-300 focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none',
+    'group/action-tile overflow-hidden shadow-md transition-all duration-300 focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none',
     layout === 'inline'
       ? 'flex items-center rounded-lg'
       : 'flex flex-col items-center justify-center rounded-md text-center',
@@ -91,14 +91,16 @@ export default function ActionTile({
     layout === 'inline'
       ? cn('truncate', size === 'sm' ? 'text-xs' : 'text-sm')
       : cn('font-bold whitespace-nowrap', size === 'sm' ? 'text-xl' : 'text-2xl'),
-    allowHoverAccent && 'group-hover:text-action-primary-foreground',
+    allowHoverAccent && 'group-hover/action-tile:text-action-primary-foreground',
     titleClassName
   );
 
   const descriptionClasses = cn(
     'mt-1 text-sm',
-    tone === 'active' ? 'text-blue-700 dark:text-blue-300' : 'text-gray-500 dark:text-gray-400',
-    allowHoverAccent && 'group-hover:text-action-primary-foreground',
+    tone === 'active'
+      ? 'text-blue-700 dark:text-blue-300'
+      : 'text-muted-foreground dark:text-gray-300',
+    allowHoverAccent && 'group-hover/action-tile:text-action-primary-foreground',
     descriptionClassName
   );
 

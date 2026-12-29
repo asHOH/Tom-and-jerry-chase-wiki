@@ -9,6 +9,8 @@ import EntityCardFrame from '@/components/ui/EntityCardFrame';
 import GameImage from '@/components/ui/GameImage';
 import PageTitle from '@/components/ui/PageTitle';
 
+import MobileDetailHeading from './MobileDetailHeading';
+
 interface AttributesCardLayoutProps {
   imageUrl: string;
   alt: string;
@@ -57,21 +59,15 @@ export default function AttributesCardLayout({
                   height: '6rem',
                 }}
               />
-              <div>
-                <PageTitle className='py-0 pt-2 text-2xl md:text-2xl'>{title} </PageTitle>
-                <DiscussEditButtons compact isEditMode={isEditMode} className='mt-1' />
-                {subtitle && (
-                  <p className='text-lg font-normal text-gray-400 dark:text-gray-500'>{subtitle}</p>
-                )}
+              <div className='min-w-0 pt-2 pr-4'>
+                <MobileDetailHeading title={title} subtitle={subtitle} isEditMode={isEditMode} />
                 {aliasList.length > 0 && (
-                  <p className='text-xs text-gray-400 dark:text-gray-500'>
+                  <p className='text-muted-foreground text-xs'>
                     {aliasLabel}: {aliasList.join('、')}
                   </p>
                 )}
                 {aliasesContent && (
-                  <div className='mt-1 text-xs text-gray-400 dark:text-gray-500'>
-                    {aliasesContent}
-                  </div>
+                  <div className='text-muted-foreground mt-1 text-xs'>{aliasesContent}</div>
                 )}
                 {wikiHistory}
               </div>
@@ -84,24 +80,20 @@ export default function AttributesCardLayout({
               <PageTitle className='py-0 text-3xl md:text-3xl'>
                 {title}{' '}
                 {subtitle && (
-                  <span className='text-xl font-normal text-gray-400 dark:text-gray-500'>
-                    {subtitle}
-                  </span>
+                  <span className='text-muted-foreground text-xl font-normal'>{subtitle}</span>
                 )}
               </PageTitle>
               <DiscussEditButtons compact isEditMode={isEditMode} className='mt-2' />
             </div>
             {aliasList.length > 0 && (
-              <div className='mx-4 text-sm text-gray-400 dark:text-gray-500'>
+              <div className='text-muted-foreground mx-4 text-sm'>
                 {aliasLabel}: {aliasList.join('、')}
               </div>
             )}
             {aliasesContent && (
-              <div className='mx-4 mt-1 text-sm text-gray-400 dark:text-gray-500'>
-                {aliasesContent}
-              </div>
+              <div className='text-muted-foreground mx-4 mt-1 text-sm'>{aliasesContent}</div>
             )}
-            <div className='mx-4 text-sm text-gray-400 dark:text-gray-500'>{wikiHistory}</div>
+            <div className='text-muted-foreground mx-4 text-sm'>{wikiHistory}</div>
           </div>
         )}
 
