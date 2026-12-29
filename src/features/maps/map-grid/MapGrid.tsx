@@ -1,16 +1,14 @@
 'use client';
 
-import { useMemo } from 'react';
-
 import { getMapLevelColors, getMapSizeColors, getMapTypeColors } from '@/lib/design';
 import type { PublishedGameDataByType } from '@/lib/gameData/published/types';
 import { useEditableDomain } from '@/hooks/useEditableGameData';
 import { usePublishedRevision } from '@/hooks/usePublishedRevision';
 import { maps } from '@/data/static';
-import { type Map, type MapSize, type mapTypes, type studyLevel } from '@/data/types';
+import type { MapSize, mapTypes, studyLevel } from '@/data/types';
 import { catalogTagTooltip } from '@/features/shared/catalog/catalogTagTooltip';
 import { useCatalogFilter } from '@/features/shared/catalog/useCatalogFilter';
-import { CatalogGrid, CatalogGridItem } from '@/components/ui/CatalogGrid';
+import { NamedCatalogGrid } from '@/components/ui/CatalogGrid';
 import CatalogPageShell from '@/components/ui/CatalogPageShell';
 import FilterRow from '@/components/ui/FilterRow';
 
@@ -39,20 +37,12 @@ export default function MapClient({ description, data = maps, publishedRevision 
   const levels = useCatalogFilter(MAP_LEVEL_OPTIONS);
 
   const [mapsSnapshot] = useEditableDomain('maps', data);
-  const filteredMaps = Object.values(mapsSnapshot as Record<string, Map>).filter(
+  const filteredMaps = Object.values(mapsSnapshot).filter(
     (map) =>
       types.matches(map.type) &&
       sizes.matches(map.size) &&
       levels.matches(map.studyLevelUnlock || '其它')
   );
-
-  const mapCardNodes = useMemo(() => {
-    return filteredMaps.map((map) => (
-      <CatalogGridItem key={map.name} clip>
-        <MapCardDisplay map={map} />
-      </CatalogGridItem>
-    ));
-  }, [filteredMaps]);
 
   return (
     <CatalogPageShell
@@ -73,13 +63,7 @@ export default function MapClient({ description, data = maps, publishedRevision 
         </>
       }
     >
-      <CatalogGrid
-        items={mapCardNodes}
-        minItemWidth={150}
-        mobileMinItemWidth={110}
-        estimatedRowHeight={240}
-        mobileEstimatedRowHeight={180}
-      />
+      <NamedCatalogGrid items={filteredMaps} Card={MapCardDisplay} />
     </CatalogPageShell>
   );
 }

@@ -6,6 +6,7 @@ import {
 } from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 
+import { useMobile } from '@/hooks/useMediaQuery';
 import {
   achievements,
   buffs,
@@ -49,7 +50,7 @@ jest.mock('@/context/EditModeContext', () => ({
     runtimeStatus: 'ready',
   }),
 }));
-jest.mock('@/hooks/useMediaQuery', () => ({ useMobile: () => false }));
+jest.mock('@/hooks/useMediaQuery', () => ({ useMobile: jest.fn(() => false) }));
 jest.mock('@/components/ui/VirtualGrid', () => ({
   VirtualGrid: ({ items }: { items: ReactNode[] }) => <>{items}</>,
 }));
@@ -192,7 +193,6 @@ it.each([
         rank='A'
         cost={5}
         imageUrl='/test.png'
-        onClick={jest.fn()}
       />
     ),
     label: '查看测试知识卡知识卡详情，A级，5费',
@@ -216,6 +216,35 @@ it.each([
   expect(container.querySelector('a a')).not.toBeInTheDocument();
   expect(within(link).getByRole('presentation')).toHaveAttribute('alt', '');
   expect(within(link).queryByRole('img')).not.toBeInTheDocument();
+});
+
+it('keeps fixture labels and clipping for single and multiple types', () => {
+  render(
+    <FixtureGrid
+      data={{
+        A: { ...fixture, name: 'A', type: '可交互' },
+        B: { ...fixture, name: 'B', type: ['NPC', '可交互', '平台类'] },
+      }}
+    />
+  );
+  const [single, multiple] = screen.getAllByRole('group', { name: '物件属性' });
+  expect(single).toHaveTextContent(/^交互$/);
+  expect(multiple).toHaveTextContent(/^NPC交互平台$/);
+  expect(multiple!.closest('.character-card')).toHaveClass('overflow-hidden', 'rounded-lg');
+});
+
+it('retains full-size long knowledge-card titles and padding on mobile', () => {
+  jest.mocked(useMobile).mockReturnValue(true);
+  try {
+    const id = '六字知识卡名';
+    render(<KnowledgeCardGrid data={{ [id]: { ...cards['回家']!, id } }} />);
+    const title = screen.getByRole('heading', { name: id });
+    expect(title).toHaveClass('mb-1', 'text-lg');
+    expect(title.parentElement).toHaveClass('px-3');
+    expect(title.closest('.character-card')).not.toHaveClass('overflow-hidden');
+  } finally {
+    jest.mocked(useMobile).mockReturnValue(false);
+  }
 });
 
 describe('catalog multi-select filters', () => {

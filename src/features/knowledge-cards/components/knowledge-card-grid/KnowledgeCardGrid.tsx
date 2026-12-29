@@ -7,13 +7,12 @@ import type { PublishedGameDataByType } from '@/lib/gameData/published/types';
 import { sortCardsByRank } from '@/lib/sortingUtils';
 import { useEditableDomain } from '@/hooks/useEditableGameData';
 import { usePublishedRevision } from '@/hooks/usePublishedRevision';
-import { useAppContext } from '@/context/AppContext';
 import { useEditMode } from '@/context/EditModeContext';
 import { FACTION_FULL_NAMES } from '@/constants/factions';
 import { cards } from '@/data/static';
 import type { FactionId } from '@/data/types';
 import { useCatalogFilter } from '@/features/shared/catalog/useCatalogFilter';
-import { CatalogGrid, CatalogGridItem } from '@/components/ui/CatalogGrid';
+import { CatalogGrid, CatalogGridItem, STANDARD_CATALOG_LAYOUT } from '@/components/ui/CatalogGrid';
 import CatalogPageShell from '@/components/ui/CatalogPageShell';
 import ClearFiltersButton from '@/components/ui/ClearFiltersButton';
 import FilterLabel from '@/components/ui/FilterLabel';
@@ -40,7 +39,6 @@ export default function KnowledgeCardGrid({ description, data = cards, published
   const [selectedFaction, setSelectedFaction] = useState<FactionId | null>(null);
   const costLabelId = useId();
   const lowerInputRef = useRef<HTMLInputElement>(null);
-  const { handleSelectCard } = useAppContext();
 
   const sourceCards = Object.values(isEditMode ? cardsEditSnapshot : data);
   const filteredCards = sourceCards.filter(
@@ -62,11 +60,9 @@ export default function KnowledgeCardGrid({ description, data = cards, published
     <CatalogGridItem key={card.id}>
       <KnowledgeCardDisplay
         id={card.id}
-        name={card.id}
         rank={card.rank}
         cost={card.cost}
         imageUrl={card.imageUrl}
-        onClick={handleSelectCard}
         preload={index < 6}
       />
     </CatalogGridItem>
@@ -128,13 +124,7 @@ export default function KnowledgeCardGrid({ description, data = cards, published
           {sourceCards.length > 0 && <ClearFiltersButton onClick={clearFilters} />}
         </div>
       ) : (
-        <CatalogGrid
-          items={cardNodes}
-          minItemWidth={150}
-          mobileMinItemWidth={110}
-          estimatedRowHeight={240}
-          mobileEstimatedRowHeight={180}
-        />
+        <CatalogGrid items={cardNodes} {...STANDARD_CATALOG_LAYOUT} />
       )}
     </CatalogPageShell>
   );

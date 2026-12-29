@@ -1,19 +1,16 @@
 import { getCardCostColors, getCardRankColors } from '@/lib/design';
-import { KnowledgeCardDisplayProps } from '@/lib/types';
+import type { KnowledgeCardDisplayProps } from '@/lib/types';
 import CatalogCard from '@/components/ui/CatalogCard';
 import Tag from '@/components/ui/Tag';
 
 export default function KnowledgeCardDisplay({
   id,
-  name,
+  name = id,
   rank,
   cost,
   imageUrl,
   preload = false,
-}: KnowledgeCardDisplayProps & { preload?: boolean }) {
-  const rankColors = getCardRankColors(rank, false);
-  const costColors = getCardCostColors(cost, false);
-
+}: KnowledgeCardDisplayProps) {
   return (
     <CatalogCard
       title={name}
@@ -23,16 +20,15 @@ export default function KnowledgeCardDisplay({
       ariaLabel={`查看${name}知识卡详情，${rank}级，${cost}费`}
       imageSize='KNOWLEDGECARD_CARD'
       preload={preload}
-      contentClassName='px-3 pt-1 pb-3 text-center'
+      contentClassName='px-3'
       titleClassName='mb-1 text-lg'
       tagsAriaLabel='卡片属性'
-      tagsClassName='flex items-center justify-center gap-1.5 text-sm text-gray-600 dark:text-gray-300'
       tags={
         <>
-          <Tag colorStyles={rankColors} size='xs' margin='compact'>
+          <Tag colorStyles={getCardRankColors(rank, false)} size='xs' margin='compact'>
             {rank}级
           </Tag>
-          <Tag colorStyles={costColors} size='xs' margin='compact'>
+          <Tag colorStyles={getCardCostColors(cost, false)} size='xs' margin='compact'>
             {cost}费
           </Tag>
         </>

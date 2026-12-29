@@ -1,11 +1,18 @@
 'use client';
 
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { ComponentType, HTMLAttributes, ReactNode } from 'react';
 
 import { cn } from '@/lib/design';
 import { useMobile } from '@/hooks/useMediaQuery';
 
 import { VirtualGrid, type VirtualGridProps } from './VirtualGrid';
+
+export const STANDARD_CATALOG_LAYOUT = {
+  minItemWidth: 150,
+  mobileMinItemWidth: 110,
+  estimatedRowHeight: 240,
+  mobileEstimatedRowHeight: 180,
+} as const;
 
 export type CatalogGridProps = Omit<VirtualGridProps, 'gapPx' | 'rowClassName'> & {
   mobileEstimatedRowHeight?: number | undefined;
@@ -66,4 +73,19 @@ export function CatalogGridItem({
       {children}
     </div>
   );
+}
+
+export function NamedCatalogGrid<T extends { name: string }>({
+  items,
+  Card,
+}: {
+  items: readonly T[];
+  Card: ComponentType<{ entry: T }>;
+}) {
+  const cards = items.map((entry) => (
+    <CatalogGridItem key={entry.name} clip>
+      <Card entry={entry} />
+    </CatalogGridItem>
+  ));
+  return <CatalogGrid items={cards} {...STANDARD_CATALOG_LAYOUT} />;
 }

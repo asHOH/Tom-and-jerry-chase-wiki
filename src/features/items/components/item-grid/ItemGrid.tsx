@@ -1,7 +1,5 @@
 'use client';
 
-import { useMemo } from 'react';
-
 import { getFactionButtonColors, getItemSourceColors, getItemTypeColors } from '@/lib/design';
 import type { PublishedGameDataByType } from '@/lib/gameData/published/types';
 import { useEditableDomain } from '@/hooks/useEditableGameData';
@@ -9,10 +7,10 @@ import { useMobile } from '@/hooks/useMediaQuery';
 import { usePublishedRevision } from '@/hooks/usePublishedRevision';
 import { FACTION_FULL_NAMES, FACTION_NAMES } from '@/constants/factions';
 import { items } from '@/data/static';
-import type { FactionId, Item, Itemsourcelist, Itemtypelist } from '@/data/types';
+import type { FactionId, Itemsourcelist, Itemtypelist } from '@/data/types';
 import { catalogTagTooltip } from '@/features/shared/catalog/catalogTagTooltip';
 import { useCatalogFilter } from '@/features/shared/catalog/useCatalogFilter';
-import { CatalogGrid, CatalogGridItem } from '@/components/ui/CatalogGrid';
+import { NamedCatalogGrid } from '@/components/ui/CatalogGrid';
 import CatalogPageShell from '@/components/ui/CatalogPageShell';
 import FilterRow from '@/components/ui/FilterRow';
 
@@ -42,20 +40,12 @@ export default function ItemClient({ description, data = items, publishedRevisio
   const isMobile = useMobile();
 
   const [itemsSnapshot] = useEditableDomain('items', data);
-  const filteredItems = Object.values(itemsSnapshot as Record<string, Item>).filter(
+  const filteredItems = Object.values(itemsSnapshot).filter(
     (item) =>
       types.matches(item.itemtype) &&
       sources.matches(item.itemsource) &&
       factions.matches(item.factionId ?? 'none')
   );
-
-  const itemCardNodes = useMemo(() => {
-    return filteredItems.map((item) => (
-      <CatalogGridItem key={item.name} clip>
-        <ItemCardDisplay item={item} />
-      </CatalogGridItem>
-    ));
-  }, [filteredItems]);
 
   return (
     <CatalogPageShell
@@ -91,13 +81,7 @@ export default function ItemClient({ description, data = items, publishedRevisio
         </>
       }
     >
-      <CatalogGrid
-        items={itemCardNodes}
-        minItemWidth={150}
-        mobileMinItemWidth={110}
-        estimatedRowHeight={240}
-        mobileEstimatedRowHeight={180}
-      />
+      <NamedCatalogGrid items={filteredItems} Card={ItemCardDisplay} />
     </CatalogPageShell>
   );
 }

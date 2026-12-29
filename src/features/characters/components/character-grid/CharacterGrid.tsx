@@ -110,7 +110,7 @@ export default function CharacterGrid({ factionId, characters }: FactionCharacte
         if (!entry) continue;
         nodes.push(
           <CatalogGridItem key={`${entry.id}-entry`}>
-            <CharacterDisplay {...entry} name={entry.id} factionId={factionId} isEntryCard />
+            <CharacterDisplay {...entry} factionId={factionId} isEntryCard />
           </CatalogGridItem>
         );
       }
@@ -119,12 +119,7 @@ export default function CharacterGrid({ factionId, characters }: FactionCharacte
     filteredCharacters.forEach((character, index) => {
       nodes.push(
         <CatalogGridItem key={character.id}>
-          <CharacterDisplay
-            {...character}
-            name={character.id}
-            factionId={factionId}
-            preload={index < 4}
-          />
+          <CharacterDisplay {...character} factionId={factionId} preload={index < 4} />
         </CatalogGridItem>
       );
     });

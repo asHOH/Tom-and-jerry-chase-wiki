@@ -1,15 +1,13 @@
 'use client';
 
-import { useMemo } from 'react';
-
 import { getModeTypeColors } from '@/lib/design';
 import type { PublishedGameDataByType } from '@/lib/gameData/published/types';
 import { useEditableDomain } from '@/hooks/useEditableGameData';
 import { usePublishedRevision } from '@/hooks/usePublishedRevision';
 import { modes } from '@/data/static';
-import type { Mode, ModeTypeList } from '@/data/types';
+import type { ModeTypeList } from '@/data/types';
 import { useCatalogFilter } from '@/features/shared/catalog/useCatalogFilter';
-import { CatalogGrid, CatalogGridItem } from '@/components/ui/CatalogGrid';
+import { NamedCatalogGrid } from '@/components/ui/CatalogGrid';
 import CatalogPageShell from '@/components/ui/CatalogPageShell';
 import FilterRow from '@/components/ui/FilterRow';
 
@@ -28,17 +26,7 @@ export default function ModeClient({ description, data = modes, publishedRevisio
   const types = useCatalogFilter(MODE_TYPE_OPTIONS);
 
   const [modesSnapshot] = useEditableDomain('modes', data);
-  const filteredModes = Object.values(modesSnapshot as Record<string, Mode>).filter((mode) =>
-    types.matches(mode.type)
-  );
-
-  const modeCardNodes = useMemo(() => {
-    return filteredModes.map((mode) => (
-      <CatalogGridItem key={mode.name} clip>
-        <ModeCardDisplay mode={mode} />
-      </CatalogGridItem>
-    ));
-  }, [filteredModes]);
+  const filteredModes = Object.values(modesSnapshot).filter((mode) => types.matches(mode.type));
 
   return (
     <CatalogPageShell
@@ -49,13 +37,7 @@ export default function ModeClient({ description, data = modes, publishedRevisio
         <FilterRow label='类型筛选:' {...types.rowProps} getOptionColors={getModeTypeColors} />
       }
     >
-      <CatalogGrid
-        items={modeCardNodes}
-        minItemWidth={150}
-        mobileMinItemWidth={110}
-        estimatedRowHeight={240}
-        mobileEstimatedRowHeight={180}
-      />
+      <NamedCatalogGrid items={filteredModes} Card={ModeCardDisplay} />
     </CatalogPageShell>
   );
 }

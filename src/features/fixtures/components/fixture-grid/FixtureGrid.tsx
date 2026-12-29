@@ -1,17 +1,15 @@
 'use client';
 
-import { useMemo } from 'react';
-
 import { getFixtureSourceColors, getFixtureTypeColors } from '@/lib/design';
 import type { PublishedGameDataByType } from '@/lib/gameData/published/types';
 import { useEditableDomain } from '@/hooks/useEditableGameData';
 import { useMobile } from '@/hooks/useMediaQuery';
 import { usePublishedRevision } from '@/hooks/usePublishedRevision';
 import { fixtures } from '@/data/static';
-import type { Fixture, FixtureSourceList, FixtureTypeList } from '@/data/types';
+import type { FixtureSourceList, FixtureTypeList } from '@/data/types';
 import { catalogTagTooltip } from '@/features/shared/catalog/catalogTagTooltip';
 import { useCatalogFilter } from '@/features/shared/catalog/useCatalogFilter';
-import { CatalogGrid, CatalogGridItem } from '@/components/ui/CatalogGrid';
+import { NamedCatalogGrid } from '@/components/ui/CatalogGrid';
 import CatalogPageShell from '@/components/ui/CatalogPageShell';
 import FilterRow from '@/components/ui/FilterRow';
 
@@ -42,17 +40,9 @@ export default function FixtureClient({ description, data = fixtures, publishedR
   const isMobile = useMobile();
 
   const [fixturesSnapshot] = useEditableDomain('fixtures', data);
-  const filteredFixtures = Object.values(fixturesSnapshot as Record<string, Fixture>).filter(
+  const filteredFixtures = Object.values(fixturesSnapshot).filter(
     (fixture) => types.matches(fixture.type) && sources.matches(fixture.source)
   );
-
-  const fixtureCardNodes = useMemo(() => {
-    return filteredFixtures.map((fixture) => (
-      <CatalogGridItem key={fixture.name} clip>
-        <FixtureCardDisplay fixture={fixture} />
-      </CatalogGridItem>
-    ));
-  }, [filteredFixtures]);
 
   return (
     <CatalogPageShell
@@ -78,13 +68,7 @@ export default function FixtureClient({ description, data = fixtures, publishedR
         </>
       }
     >
-      <CatalogGrid
-        items={fixtureCardNodes}
-        minItemWidth={150}
-        mobileMinItemWidth={110}
-        estimatedRowHeight={240}
-        mobileEstimatedRowHeight={180}
-      />
+      <NamedCatalogGrid items={filteredFixtures} Card={FixtureCardDisplay} />
     </CatalogPageShell>
   );
 }

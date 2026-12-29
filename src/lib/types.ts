@@ -28,19 +28,18 @@ export type KnowledgeCardWithFaction = Card & {
 // Component prop types
 export type KnowledgeCardDisplayProps = {
   id: string;
-  name: string;
+  name?: string;
   rank: string;
   cost: number;
   imageUrl: string;
-  onClick: (cardId: string) => void;
+  preload?: boolean;
 };
 
-export type CharacterDisplayProps = {
-  id: string;
-  name: string;
-  imageUrl: string;
-  positioningTags: FactionGridCharacters[string]['positioningTags'];
-  factionId: string;
+export type CharacterDisplayProps = FactionGridCharacters[string] & {
+  name?: string;
+  factionId: FactionId;
+  preload?: boolean;
+  isEntryCard?: boolean;
 };
 
 export type KnowledgeCardDetailsProps = {
