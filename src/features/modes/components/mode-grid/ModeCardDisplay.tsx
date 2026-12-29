@@ -11,6 +11,7 @@ export default function ModeCardDisplay({
   return (
     <CatalogCard
       title={mode.name}
+      truncateTitle
       imageSrc={mode.imageUrl}
       imageAlt=''
       href={`/modes/${encodeURIComponent(mode.name)}`}

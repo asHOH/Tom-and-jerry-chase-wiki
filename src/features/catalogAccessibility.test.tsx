@@ -247,6 +247,14 @@ it.each([
   expect(within(link).queryByRole('img')).not.toBeInTheDocument();
 });
 
+it('signals shortened mode titles while retaining the complete destination name', () => {
+  const name = '奔跑吧老鼠团体赛';
+  render(<ModeGrid model={catalogModel('modes', { [name]: { ...mode, name } })} />);
+  const link = screen.getByRole('link', { name: '查看奔跑吧老鼠团体赛模式详情' });
+  expect(within(link).getByRole('heading', { name })).toHaveClass('truncate');
+  expect(within(link).getByTitle(name)).toBeInTheDocument();
+});
+
 it('keeps fixture labels and clipping for single and multiple types', () => {
   render(
     <FixtureGrid
