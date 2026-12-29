@@ -1,6 +1,7 @@
 import { createElement, type AnchorHTMLAttributes, type ReactNode } from 'react';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 
+import { getCardRankColors } from '@/lib/design';
 import { characters } from '@/data/static';
 import { actorProfilesByName } from '@/features/actor-profiles/data';
 import { rankCharactersByProperty } from '@/features/characters/utils/ranking';
@@ -32,16 +33,17 @@ jest.mock('@/context/EditModeContext', () => ({
 }));
 jest.mock('@/components/Link', () => ({
   __esModule: true,
-  default: (props: AnchorHTMLAttributes<HTMLAnchorElement>) => createElement('a', props),
+  default: ({
+    preserveEditParam: _preserve,
+    ...props
+  }: AnchorHTMLAttributes<HTMLAnchorElement> & { preserveEditParam?: boolean }) =>
+    createElement('a', props),
 }));
 jest.mock('@/components/ui/CatalogGrid', () => ({
   CatalogGrid: ({ items }: { items: ReactNode[] }) => <div>{items}</div>,
   CatalogGridItem: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
-jest.mock('./CharacterRankingCard', () => ({
-  __esModule: true,
-  default: () => <div>角色卡片</div>,
-}));
+jest.mock('@/components/Image', () => () => null);
 
 const cat = characters['汤姆']!;
 const mouse = characters['杰瑞']!;
@@ -96,9 +98,26 @@ it('summarizes the first and last ranked values and rounds the average with its 
   expect(screen.getByText('平均 (s)').previousElementSibling).toHaveTextContent(/^1\.7$/);
 });
 
+it('colors both tags by distinct place without renumbering tied ranks', () => {
+  renderCooldownRanking({ 甲: 1, 乙: 1, 丙: 2, 丁: 3, 戊: 4 });
+  const groups = screen.getAllByRole('group', { name: '角色排名信息' });
+  expect(groups.map((group) => group.textContent)).toEqual([
+    '第1名1s',
+    '第1名1s',
+    '第3名2s',
+    '第4名3s',
+    '第5名4s',
+  ]);
+  groups.forEach((group, index) => {
+    const colors = getCardRankColors(['S', 'S', 'A', 'B', 'C'][index]!, false);
+    expect(group.children).toHaveLength(2);
+    for (const tag of group.children) expect(tag).toHaveStyle(colors);
+  });
+});
+
 it('switches views, customizes columns, and preserves the ranking and choices', () => {
   render(<CharacterRankingGrid initialProperty='maxHp' model={model} />);
-  expect(screen.getAllByText('角色卡片')).toHaveLength(2);
+  expect(screen.getAllByRole('group', { name: '角色排名信息' })).toHaveLength(2);
   fireEvent.click(screen.getByRole('button', { name: '表格视图' }));
 
   const table = screen.getByRole('table', { name: '角色属性排行榜' });

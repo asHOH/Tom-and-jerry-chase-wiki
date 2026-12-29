@@ -78,46 +78,22 @@ export default function CharacterRankingGrid({
     [allCharacters, selectedProperty]
   );
 
-  // Build a map of characterId -> rank group index based on unique rank buckets
-  // Example ranks: 1,1,1,4,4,6,6,6,9 -> groups: 1,1,1 (group 1), 4,4 (group 2), 6,6,6 (group 3), 9+ (group 4)
-  const rankGroupIndexById = useMemo(() => {
-    const map: Record<string, number> = {};
-    if (!rankedCharacters.length) return map;
-
-    // Collect unique ranks in appearance order
-    const uniqueRanks: number[] = [];
-    let lastRank: number | undefined;
-    for (const rc of rankedCharacters) {
-      if (lastRank === undefined || rc.rank !== lastRank) {
-        uniqueRanks.push(rc.rank);
-        lastRank = rc.rank;
-      }
-    }
-
-    // Assign group index for each character
-    for (const rc of rankedCharacters) {
-      const idx = uniqueRanks.indexOf(rc.rank);
-      // group index is 1-based for first 3 groups; anything beyond is treated as 4 (others)
-      const groupIndex = idx >= 0 ? Math.min(idx + 1, 4) : 4;
-      map[rc.character.id] = groupIndex;
-    }
-
-    return map;
-  }, [rankedCharacters]);
-
   const rankingCardNodes = useMemo(() => {
-    return rankedCharacters.map((rankedCharacter, index) => (
-      <CatalogGridItem key={rankedCharacter.character.id}>
-        <CharacterRankingCard
-          rankedCharacter={rankedCharacter}
-          {...(rankGroupIndexById[rankedCharacter.character.id]
-            ? { rankGroupIndex: rankGroupIndexById[rankedCharacter.character.id] }
-            : {})}
-          preload={index < 6}
-        />
-      </CatalogGridItem>
-    ));
-  }, [rankedCharacters, rankGroupIndexById]);
+    // Tied ranks share a color, and the next distinct rank gets the next color.
+    let rankGroupIndex = 0;
+    return rankedCharacters.map((rankedCharacter, index) => {
+      if (rankedCharacter.rank !== rankedCharacters[index - 1]?.rank) rankGroupIndex++;
+      return (
+        <CatalogGridItem key={rankedCharacter.character.id}>
+          <CharacterRankingCard
+            rankedCharacter={rankedCharacter}
+            rankGroupIndex={rankGroupIndex}
+            preload={index < 6}
+          />
+        </CatalogGridItem>
+      );
+    });
+  }, [rankedCharacters]);
 
   const propertyInfo = getPropertyInfo(selectedProperty);
   const charactersWithProperty = useMemo(
