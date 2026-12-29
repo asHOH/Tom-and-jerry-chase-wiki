@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 
 import { cn, getFactionButtonColors, getFilterButtonActiveToneClasses } from '@/lib/design';
 import { useFilterState } from '@/lib/filterUtils';
+import { useMobile } from '@/hooks/useMediaQuery';
 import { FACTION_NAMES } from '@/constants/factions';
 import type { FactionId } from '@/data/types';
 import { winRatesData } from '@/data/winRates';
@@ -50,6 +51,7 @@ type WinRatesClientProps = {
 };
 
 export default function WinRatesClient({ description, characterLookup }: WinRatesClientProps) {
+  const isMobile = useMobile();
   const [selectedSeason, setSelectedSeason] = useState(0);
   const [sortColumn, setSortColumn] = useState<SortColumn>('winRateNum');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
@@ -123,6 +125,15 @@ export default function WinRatesClient({ description, characterLookup }: WinRate
     (column) => column.key !== 'banRate' || hasBanRates
   );
   const displayedColumns = availableColumns.filter((column) => isColVisible(column.key));
+  // Keep the export order stable and show group context immediately after the primary metric.
+  const primaryMetric =
+    displayedColumns.find((c) => c.key === 'winRate') ?? displayedColumns.find((c) => c.sortKey);
+  const priority = (key: ColumnKey) =>
+    key === 'character' ? 0 : key === primaryMetric?.key ? 1 : 2;
+  const tableColumns = isMobile
+    ? [...displayedColumns].sort((a, b) => priority(a.key) - priority(b.key))
+    : displayedColumns;
+  const singleMetric = isMobile && displayedColumns.filter((c) => c.sortKey).length === 1;
   const toggleableColumns = availableColumns.filter(
     (column) => !['character', 'rank', 'faction'].includes(column.key)
   );
@@ -276,19 +287,40 @@ export default function WinRatesClient({ description, characterLookup }: WinRate
           <p className='text-muted-foreground mb-2 text-sm'>本赛季未提供禁用率数据。</p>
         ) : null}
 
-        <Card bordered className='overflow-hidden p-0'>
+        <Card bordered className='@container overflow-hidden p-0'>
+          {isMobile && primaryMetric && (
+            <p
+              className={cn(
+                'text-muted-foreground hidden px-2 py-1 text-right text-xs',
+                singleMetric ? '@max-[23rem]:block' : '@max-[32.5rem]:block'
+              )}
+            >
+              左右滑动查看更多列 ↔
+            </p>
+          )}
           <div className='overflow-x-auto'>
-            <table className={cn(TABLE_CLASS_NAME, 'min-w-130 lg:min-w-200')}>
+            <table
+              className={cn(
+                TABLE_CLASS_NAME,
+                'md:min-w-130 lg:min-w-200',
+                primaryMetric && (singleMetric ? 'min-w-92' : 'min-w-130')
+              )}
+            >
               <caption className='sr-only'>
                 角色数据：按段位和阵营分组，使用表头按钮进行组内排序。
               </caption>
               <thead>
                 <tr className='bg-surface-muted'>
                   {renderTh('No.', 'w-9 sm:w-10 lg:w-16')}
-                  {displayedColumns.map((column) =>
+                  {tableColumns.map((column) =>
                     column.sortKey
                       ? renderSortableTh(column.label, column.sortKey)
-                      : renderTh(column.label, column.widthClassName)
+                      : renderTh(
+                          column.label,
+                          isMobile && !primaryMetric && column.key === 'character'
+                            ? undefined
+                            : column.widthClassName
+                        )
                   )}
                 </tr>
               </thead>
@@ -305,7 +337,7 @@ export default function WinRatesClient({ description, characterLookup }: WinRate
                       className='hover:bg-surface-muted/50'
                     >
                       <td className={cn(cellClass, 'tabular-nums')}>{row.no}</td>
-                      {displayedColumns.map((column) => {
+                      {tableColumns.map((column) => {
                         const value = column.getValue(row);
                         const content = value ?? '—';
                         return (
