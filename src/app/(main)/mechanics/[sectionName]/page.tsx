@@ -4,57 +4,36 @@ import { notFound } from 'next/navigation';
 import { generateArticleMetadata } from '@/lib/metadataUtils';
 import { SITE_URL } from '@/constants/seo';
 import MechanicsSection from '@/features/mechanics/mechanicsSection';
-import {
-  mechanicsSectionsList,
-  NAV_ITEM_CONFIGS,
-  type SectionName,
-} from '@/features/mechanics/sections';
+import { MECHANICS_NAV_ITEMS, mechanicsSectionsList } from '@/features/mechanics/sections';
 
 const DESCRIPTION = '详细介绍游戏内的局内机制（该界面建设中）';
 
-// Generate static params for all mechanics sections
-export function generateStaticParams() {
-  return mechanicsSectionsList.map((sectionName) => ({
-    sectionName,
-  }));
+type PageProps = { params: Promise<{ sectionName: string }> };
+
+function findSection(sectionName: string) {
+  const id = decodeURIComponent(sectionName);
+  return MECHANICS_NAV_ITEMS.find((section) => section.id === id);
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ sectionName: string }>;
-}): Promise<Metadata> {
-  const sectionName = decodeURIComponent((await params).sectionName);
-  const isEffectiveSection = mechanicsSectionsList.includes(sectionName as SectionName);
-  if (!isEffectiveSection) {
-    return {};
-  }
+export function generateStaticParams() {
+  return mechanicsSectionsList.map((sectionName) => ({ sectionName }));
+}
 
-  // 从 NAV_ITEM_CONFIGS 中查找对应的中文名称
-  const sectionConfig = NAV_ITEM_CONFIGS.find((config) => config.id === sectionName);
-  const sectionChineseName = sectionConfig?.label || '局内机制';
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const section = findSection((await params).sectionName);
+  if (!section) return {};
 
   return generateArticleMetadata({
-    title: sectionChineseName,
+    title: section.label,
     description: DESCRIPTION,
-    keywords: [sectionChineseName],
-    canonicalUrl: `${SITE_URL}/mechanics/${encodeURIComponent(sectionName)}`,
+    keywords: [section.label],
+    canonicalUrl: `${SITE_URL}${section.href}`,
   });
 }
 
-export default async function MechanicsDetailPage({
-  params,
-}: {
-  params: Promise<{ sectionName: string }>;
-}) {
-  const sectionName = decodeURIComponent((await params).sectionName);
-  const isEffectiveSection = mechanicsSectionsList.includes(sectionName as SectionName);
-  if (!isEffectiveSection) {
-    notFound();
-  }
+export default async function MechanicsDetailPage({ params }: PageProps) {
+  const section = findSection((await params).sectionName);
+  if (!section) notFound();
 
-  // 将 sectionName 转换为 SectionName 类型
-  const typedSectionName = sectionName as SectionName;
-
-  return <MechanicsSection sectionName={typedSectionName} description={DESCRIPTION} />;
+  return <MechanicsSection sectionName={section.id} description={DESCRIPTION} />;
 }

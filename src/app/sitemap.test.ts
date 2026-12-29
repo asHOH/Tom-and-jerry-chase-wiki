@@ -1,4 +1,5 @@
 import { getPublishedGameDataSnapshot } from '@/lib/gameData/published/publishedSnapshot';
+import { MECHANICS_NAV_ITEMS } from '@/features/mechanics/sections';
 
 import sitemap from './sitemap';
 
@@ -20,10 +21,6 @@ jest.mock('@/features/items/data/itemGroups', () => ({
     泰菲类角色: {},
     '投掷道具-广义': {},
   },
-}));
-
-jest.mock('@/features/mechanics/sections', () => ({
-  mechanicsSectionsList: [],
 }));
 
 jest.mock('@/features/usages/sections', () => ({
@@ -58,6 +55,14 @@ describe('game data sitemap', () => {
 
     expect(result.length).toBeGreaterThan(0);
     expect(result.every((entry) => entry.lastModified === undefined)).toBe(true);
+  });
+
+  it('includes the mechanics guide and every navigable section', async () => {
+    const paths = (await sitemap()).map(({ url }) => new URL(url).pathname);
+    expect(paths.filter((path) => path.startsWith('/mechanics/'))).toEqual([
+      '/mechanics/',
+      ...MECHANICS_NAV_ITEMS.map(({ href }) => `${href}/`),
+    ]);
   });
 
   it('encodes special-skill route segments without encoding their separator', async () => {

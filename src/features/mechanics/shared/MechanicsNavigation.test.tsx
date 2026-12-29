@@ -4,29 +4,7 @@ import type { SectionNavigationShellProps } from '@/components/ui/SectionNavigat
 
 import MechanicsNavigation from './MechanicsNavigation';
 
-const mockMechanicsNavItems = [
-  {
-    id: 'object',
-    label: 'Object',
-    href: '/mechanics/object',
-    iconSrc: '/images/object.png',
-    iconAlt: 'Object',
-  },
-] as const;
-
 const mockSectionNavigationShell = jest.fn();
-
-jest.mock('../sections', () => ({
-  MECHANICS_NAV_ITEMS: [
-    {
-      id: 'object',
-      label: 'Object',
-      href: '/mechanics/object',
-      iconSrc: '/images/object.png',
-      iconAlt: 'Object',
-    },
-  ],
-}));
 
 jest.mock('@/components/ui/SectionNavigationShell', () => ({
   __esModule: true,
@@ -62,8 +40,48 @@ describe('MechanicsNavigation', () => {
     expect(props).toMatchObject({
       title: '局内机制',
       description: 'Mechanics description',
-      items: mockMechanicsNavItems,
       bottomNavigation: 'when-active',
     });
+    expect(props.items.map(({ href }) => href)).toEqual(
+      [
+        'object',
+        'move',
+        'character',
+        'role',
+        'exp',
+        'skill',
+        'buff',
+        'damage',
+        'item',
+        'map',
+        'mode',
+        'prepare',
+        'view',
+        'refresh',
+        'traitCollection',
+      ].map((id) => `/mechanics/${id}`)
+    );
+    expect(props.items).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          href: '/mechanics/object',
+          label: '物体',
+          iconSrc: '/images/entities/方块.png',
+          iconAlt: '物体图标',
+        }),
+        expect.objectContaining({
+          href: '/mechanics/refresh',
+          label: '刷新',
+          iconSrc: '/images/items/神秘饮料.png',
+          iconAlt: '道具刷新图标',
+        }),
+        expect.objectContaining({
+          href: '/mechanics/traitCollection',
+          label: '特性大全',
+          iconSrc: '/images/mouseSkills/莱恩2-蘸水笔.png',
+          iconAlt: '特性图标',
+        }),
+      ])
+    );
   });
 });
