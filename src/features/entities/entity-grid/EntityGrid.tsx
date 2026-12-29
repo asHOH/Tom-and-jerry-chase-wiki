@@ -160,6 +160,7 @@ export default function EntityClient({ description, model }: CatalogProps<'entit
         <>
           {/* 类型筛选 */}
           <FilterRow<Entitytypelist>
+            multiple
             label='类型筛选:'
             options={ENTITY_TYPE_OPTIONS}
             isActive={(type) => selectedTypes.includes(type)}
@@ -183,7 +184,8 @@ export default function EntityClient({ description, model }: CatalogProps<'entit
 
           {/* 阵营筛选 */}
           <FilterRow<FactionId | 'other'>
-            label='阵营筛选（多选）:'
+            multiple
+            label='阵营筛选:'
             options={['cat', 'mouse', 'other']}
             isActive={(f) => selectedFactions.includes(f)}
             activeTone={(f) => (f === 'other' ? 'strongNeutral' : 'default')}
@@ -232,6 +234,7 @@ export default function EntityClient({ description, model }: CatalogProps<'entit
           {/* 条件渲染标签筛选行 */}
           {showTagFilter && (
             <FilterRow<Entitytaglist>
+              multiple
               label='标签筛选:'
               options={ENTITY_TAG_OPTIONS}
               isActive={(tag) => selectedTags.includes(tag)}

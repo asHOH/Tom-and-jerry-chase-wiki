@@ -2,6 +2,21 @@ import { fireEvent, render, screen } from '@testing-library/react';
 
 import FilterRow from './FilterRow';
 
+it('marks only multi-select rows visually and in the group name', () => {
+  const props = {
+    label: '等级筛选:',
+    options: ['A', 'B'],
+    isActive: () => false,
+    onToggle: jest.fn(),
+  };
+  const { rerender } = render(<FilterRow {...props} multiple />);
+  expect(screen.getByText('多选')).toBeVisible();
+  expect(screen.getByRole('group', { name: /等级筛选.*多选/ })).toBeInTheDocument();
+  rerender(<FilterRow {...props} />);
+  expect(screen.queryByText('多选')).not.toBeInTheDocument();
+  expect(screen.getByRole('group', { name: '等级筛选:' })).toBeInTheDocument();
+});
+
 const catColors = {
   color: 'var(--game-factions-cat-text)',
   backgroundColor: 'var(--game-factions-cat-background)',

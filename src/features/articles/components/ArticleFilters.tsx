@@ -38,6 +38,7 @@ const ArticleFilters: React.FC<ArticleFiltersProps> = ({
       {categoriesForFilter.length > 0 && (
         <>
           <FilterRow
+            multiple
             label='分类筛选:'
             options={categoryOptions}
             isActive={(id) => hasCategoryFilter(String(id))}

@@ -15,6 +15,6 @@ export function useCatalogFilter<T extends string>(options: readonly T[]) {
     matches,
     selected: selectedFilters as ReadonlySet<T>,
     clear: clearFilters,
-    rowProps: { options, isActive: hasFilter, onToggle: toggleFilter },
+    rowProps: { multiple: true, options, isActive: hasFilter, onToggle: toggleFilter },
   };
 }
