@@ -3,12 +3,7 @@ import { actorProfilesByName } from '@/features/actor-profiles/data';
 import { getActorJumpHeight, getActorProfile } from '@/features/actor-profiles/selectors';
 import { createActorProfileFixture } from '@/testUtils/actorProfiles';
 
-import {
-  getCharactersWithProperty,
-  getPropertyInfo,
-  rankCharactersByProperty,
-  type RankableProperty,
-} from './ranking';
+import { getPropertyInfo, rankCharactersByProperty, type RankableProperty } from './ranking';
 
 jest.mock('@/features/actor-profiles/pendingProfiles', () => ({
   PENDING_ACTOR_PROFILE_NAMES: new Set(['待补充角色']),
@@ -57,9 +52,8 @@ const selectCharacters = (...ids: string[]): Character[] =>
   });
 
 describe('character ranking utilities', () => {
-  it('excludes pending profiles from rankings and property filters', () => {
+  it('excludes pending profiles from rankings', () => {
     const candidates = selectCharacters('待补充角色', '测试鼠');
-    expect(getCharactersWithProperty(candidates, 'maxHp').map(({ id }) => id)).toEqual(['测试鼠']);
     expect(
       rankCharactersByProperty(candidates, 'maxHp').map(({ character }) => character.id)
     ).toEqual(['测试鼠']);
@@ -139,18 +133,13 @@ describe('character ranking utilities', () => {
     ]);
   });
 
-  it('uses Character.factionId for property and query restrictions', () => {
-    const catAndMouse = selectCharacters('测试猫', '测试鼠');
-
-    expect(getCharactersWithProperty(catAndMouse, 'clawKnifeRange').map(({ id }) => id)).toEqual([
-      '测试猫',
-    ]);
-    expect(getCharactersWithProperty(catAndMouse, 'cheesePushSpeed').map(({ id }) => id)).toEqual([
-      '测试鼠',
-    ]);
-    expect(getCharactersWithProperty(catAndMouse, 'maxHp', 'mouse').map(({ id }) => id)).toEqual([
-      '测试鼠',
-    ]);
+  it.each<[RankableProperty, string]>([
+    ['clawKnifeRange', '测试猫'],
+    ['clawKnifeCdHit', '测试猫'],
+    ['cheesePushSpeed', '测试鼠'],
+  ])('uses Character.factionId to restrict %s rankings', (property, expected) => {
+    const ranked = rankCharactersByProperty(selectCharacters('测试猫', '测试鼠'), property);
+    expect(ranked.map(({ character }) => character.id)).toEqual([expected]);
   });
 
   it('rejects characters without the required playable faction metadata', () => {

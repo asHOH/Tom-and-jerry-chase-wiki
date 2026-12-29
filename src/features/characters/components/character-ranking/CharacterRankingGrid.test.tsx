@@ -172,11 +172,22 @@ it('switches views, customizes columns, and preserves the ranking and choices', 
   );
 });
 
+it.each(['', 'faction='])(
+  'counts only ranked characters for an unfiltered query "%s"',
+  (params) => {
+    query = params;
+    render(<CharacterRankingGrid initialProperty='clawKnifeCdHit' model={model} />);
+    expect(screen.getAllByRole('group', { name: '角色排名信息' })).toHaveLength(1);
+    expect(screen.getByText('共 1 个角色拥有此属性 (数值越低越好)')).toBeInTheDocument();
+  }
+);
+
 it('keeps the faction and custom table layout when switching away from an empty ranking', () => {
   faction = 'mouse';
   query = 'view=table&layout=custom&column=rankingValue&column=character';
   render(<CharacterRankingGrid initialProperty='clawKnifeCdHit' model={model} />);
   expect(screen.getByText('没有角色拥有此属性')).toBeInTheDocument();
+  expect(screen.queryByText(/个角色拥有此属性/)).not.toBeInTheDocument();
   expect(screen.queryByRole('table')).not.toBeInTheDocument();
 
   fireEvent.click(screen.getByRole('button', { name: '移速' }));
@@ -193,6 +204,7 @@ it('keeps the faction and custom table layout when switching away from an empty 
 it('limits available columns and rows to the selected faction', () => {
   faction = 'mouse';
   render(<CharacterRankingGrid initialProperty='maxHp' model={model} />);
+  expect(screen.getByText('共 1 个角色拥有此属性')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: '表格视图' }));
   fireEvent.click(screen.getByText('自定义显示属性'));
   expect(screen.queryByRole('button', { name: '显示爪刀CD(命中)列' })).not.toBeInTheDocument();

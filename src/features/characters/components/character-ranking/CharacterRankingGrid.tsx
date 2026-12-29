@@ -7,7 +7,6 @@ import { getCardRankColors } from '@/lib/design';
 import { FACTION_FULL_NAMES } from '@/constants/factions';
 import { FactionId } from '@/data/types';
 import {
-  getCharactersWithProperty,
   getPropertyInfo,
   RankableProperty,
   rankCharactersByProperty,
@@ -62,7 +61,7 @@ export default function CharacterRankingGrid({
     parseTableColumns(searchParams)
   );
 
-  const factionId = (searchParams.get('faction') ?? undefined) as FactionId | undefined;
+  const factionId = (searchParams.get('faction') || undefined) as FactionId | undefined;
   const characters = useCatalogData(model);
 
   // Get all characters as array and filter by faction if specified
@@ -96,10 +95,6 @@ export default function CharacterRankingGrid({
   }, [rankedCharacters]);
 
   const propertyInfo = getPropertyInfo(selectedProperty);
-  const charactersWithProperty = useMemo(
-    () => getCharactersWithProperty(allCharacters, selectedProperty, factionId),
-    [allCharacters, selectedProperty, factionId]
-  );
 
   const selector = (
     <div className='mx-auto max-w-4xl px-4'>
@@ -141,12 +136,10 @@ export default function CharacterRankingGrid({
         description={
           <>
             {propertyInfo?.description}
-            {charactersWithProperty.length > 0 && (
-              <span className='text-muted-foreground mt-2 block text-sm'>
-                共 {charactersWithProperty.length} 个角色拥有此属性
-                {lowerIsBetter && ' (数值越低越好)'}
-              </span>
-            )}
+            <span className='text-muted-foreground mt-2 block text-sm'>
+              共 {rankedCharacters.length} 个角色拥有此属性
+              {lowerIsBetter && ' (数值越低越好)'}
+            </span>
           </>
         }
         className='mb-8'

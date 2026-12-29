@@ -179,27 +179,6 @@ export function getPropertyInfo(property: RankableProperty): PropertyInfo | unde
   return RANKABLE_PROPERTIES.find((candidate) => candidate.key === property);
 }
 
-export function getCharactersWithProperty(
-  characters: readonly DeepReadonly<Character>[],
-  property: RankableProperty,
-  factionId?: FactionId
-): readonly DeepReadonly<Character>[] {
-  const propertyInfo = getPropertyInfo(property);
-  if (!propertyInfo) return [];
-
-  return characters
-    .flatMap(joinCharacterWithActorProfile)
-    .filter(({ character }) => {
-      const characterFactionId = getRequiredFactionId(character);
-      return (
-        (propertyInfo.faction === undefined || propertyInfo.faction === characterFactionId) &&
-        (factionId === undefined || factionId === characterFactionId)
-      );
-    })
-    .filter(({ actorProfile }) => propertyInfo.getValue(actorProfile) !== undefined)
-    .map(({ character }) => character);
-}
-
 export function rankCharactersByProperty(
   characters: readonly DeepReadonly<Character>[],
   property: RankableProperty
