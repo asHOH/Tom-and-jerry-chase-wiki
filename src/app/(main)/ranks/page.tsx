@@ -29,8 +29,7 @@ export default async function RanksPage() {
       <CharacterRankingGrid
         description={DESCRIPTION}
         initialProperty={DEFAULT_PROPERTY}
-        data={readModel.data}
-        publishedRevision={readModel.revision}
+        model={readModel}
       />
     </PageShell>
   );

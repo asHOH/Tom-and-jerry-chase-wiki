@@ -75,11 +75,7 @@ export default async function PropertyRankPage({ params, searchParams }: PagePro
 
   return (
     <PageShell width='maximum' className='space-y-6 py-6'>
-      <CharacterRankingGrid
-        initialProperty={property}
-        data={readModel.data}
-        publishedRevision={readModel.revision}
-      />
+      <CharacterRankingGrid initialProperty={property} model={readModel} />
     </PageShell>
   );
 }

@@ -4,11 +4,7 @@ import { useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 
 import { getCardRankColors } from '@/lib/design';
-import type { PublishedGameDataByType } from '@/lib/gameData/published/types';
-import { useEditableDomain } from '@/hooks/useEditableGameData';
-import { usePublishedRevision } from '@/hooks/usePublishedRevision';
 import { FACTION_FULL_NAMES } from '@/constants/factions';
-import { characters } from '@/data/static';
 import { FactionId } from '@/data/types';
 import {
   getCharactersWithProperty,
@@ -16,6 +12,7 @@ import {
   RankableProperty,
   rankCharactersByProperty,
 } from '@/features/characters/utils/ranking';
+import { useCatalogData, type CatalogProps } from '@/features/shared/catalog/useCatalogData';
 import { CatalogGrid, CatalogGridItem } from '@/components/ui/CatalogGrid';
 import FilterRow from '@/components/ui/FilterRow';
 import PageHeader from '@/components/ui/PageHeader';
@@ -25,20 +22,15 @@ import CharacterRankingTable from './CharacterRankingTable';
 import PropertySelector from './PropertySelector';
 import { parseTableColumns, type TableColumn } from './tableProperties';
 
-interface CharacterRankingGridProps {
+type CharacterRankingGridProps = CatalogProps<'characters'> & {
   initialProperty?: RankableProperty;
-  description?: string;
-  data?: PublishedGameDataByType['characters'];
-  publishedRevision?: `v1:${string}`;
-}
+};
 
 export default function CharacterRankingGrid({
   initialProperty,
   description,
-  data = characters,
-  publishedRevision,
+  model,
 }: CharacterRankingGridProps) {
-  usePublishedRevision('characters', publishedRevision);
   const [selectedProperty, setSelectedProperty] = useState<RankableProperty | undefined>(
     initialProperty
   );
@@ -52,7 +44,7 @@ export default function CharacterRankingGrid({
   );
 
   const factionId = (searchParams.get('faction') ?? undefined) as FactionId | undefined;
-  const [charactersSnap] = useEditableDomain('characters', data);
+  const characters = useCatalogData(model);
 
   // Helpers to create softer backgrounds from token colors
   const hexToRgba = (hex: string, alpha: number) => {
@@ -95,11 +87,11 @@ export default function CharacterRankingGrid({
 
   // Get all characters as array and filter by faction if specified
   const allCharacters = useMemo(() => {
-    const characterArray = Object.values(charactersSnap);
+    const characterArray = Object.values(characters);
     return factionId
       ? characterArray.filter((char) => char.factionId === factionId)
       : characterArray;
-  }, [factionId, charactersSnap]);
+  }, [factionId, characters]);
 
   // Get ranked characters for the selected property
   const rankedCharacters = useMemo(() => {
