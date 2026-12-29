@@ -1,18 +1,18 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 import { getMapLevelColors, getMapSizeColors, getMapTypeColors } from '@/lib/design';
 import type { PublishedGameDataByType } from '@/lib/gameData/published/types';
-import { getSpecifyTypePositioningTagTooltipContent } from '@/lib/tooltipUtils';
 import { useEditableDomain } from '@/hooks/useEditableGameData';
 import { usePublishedRevision } from '@/hooks/usePublishedRevision';
 import { maps } from '@/data/static';
 import { type Map, type MapSize, type mapTypes, type studyLevel } from '@/data/types';
+import { catalogTagTooltip } from '@/features/shared/catalog/catalogTagTooltip';
+import { useCatalogFilter } from '@/features/shared/catalog/useCatalogFilter';
 import { CatalogGrid, CatalogGridItem } from '@/components/ui/CatalogGrid';
 import CatalogPageShell from '@/components/ui/CatalogPageShell';
 import FilterRow from '@/components/ui/FilterRow';
-import Tooltip from '@/components/ui/Tooltip';
 
 import MapCardDisplay from './MapCardDisplay';
 
@@ -34,21 +34,17 @@ type Props = {
 
 export default function MapClient({ description, data = maps, publishedRevision }: Props) {
   usePublishedRevision('maps', publishedRevision);
-  const [selectedTypes, setSelectedTypes] = useState<mapTypes[]>([]);
-  const [selectedSizes, setSelectedSizes] = useState<MapSize[]>([]);
-  const [selectedLevels, setSelectedLevels] = useState<(studyLevel | '其它')[]>([]);
+  const types = useCatalogFilter(MAP_TYPE_OPTIONS);
+  const sizes = useCatalogFilter(MAP_SIZE_OPTIONS);
+  const levels = useCatalogFilter(MAP_LEVEL_OPTIONS);
 
   const [mapsSnapshot] = useEditableDomain('maps', data);
-  const filteredMaps = Object.values(mapsSnapshot as Record<string, Map>).filter((map: Map) => {
-    const typeMatch = selectedTypes.length === 0 || selectedTypes.includes(map.type);
-    const sizeMatch = selectedSizes.length === 0 || (map.size && selectedSizes.includes(map.size));
-    const levelMatch =
-      selectedLevels.length === 0 ||
-      (map.studyLevelUnlock && selectedLevels.includes(map.studyLevelUnlock)) ||
-      (!map.studyLevelUnlock && selectedLevels.includes('其它'));
-
-    return typeMatch && sizeMatch && levelMatch;
-  });
+  const filteredMaps = Object.values(mapsSnapshot as Record<string, Map>).filter(
+    (map) =>
+      types.matches(map.type) &&
+      sizes.matches(map.size) &&
+      levels.matches(map.studyLevelUnlock || '其它')
+  );
 
   const mapCardNodes = useMemo(() => {
     return filteredMaps.map((map) => (
@@ -64,53 +60,16 @@ export default function MapClient({ description, data = maps, publishedRevision 
       description={description ?? ''}
       filters={
         <>
-          <FilterRow<mapTypes>
+          <FilterRow
             label='地图类型:'
-            options={MAP_TYPE_OPTIONS}
-            isActive={(type) => selectedTypes.includes(type)}
-            onToggle={(type) =>
-              setSelectedTypes((prev) =>
-                prev.includes(type) ? prev.filter((t) => t !== type) : [...prev, type]
-              )
-            }
-            getOptionLabel={(opt) => opt}
+            {...types.rowProps}
             getOptionColors={getMapTypeColors}
-            renderOption={(tag, button) => (
-              <Tooltip
-                key={String(tag)}
-                content={getSpecifyTypePositioningTagTooltipContent(tag, 'map')}
-                className='cursor-pointer border-none'
-              >
-                {button}
-              </Tooltip>
-            )}
+            renderOption={catalogTagTooltip('map')}
           />
 
-          <FilterRow<MapSize>
-            label='地图规模:'
-            options={MAP_SIZE_OPTIONS}
-            isActive={(size) => selectedSizes.includes(size)}
-            onToggle={(size) =>
-              setSelectedSizes((prev) =>
-                prev.includes(size) ? prev.filter((s) => s !== size) : [...prev, size]
-              )
-            }
-            getOptionLabel={(size) => size}
-            getOptionColors={getMapSizeColors}
-          />
+          <FilterRow label='地图规模:' {...sizes.rowProps} getOptionColors={getMapSizeColors} />
 
-          <FilterRow<studyLevel | '其它'>
-            label='解锁等级:'
-            options={MAP_LEVEL_OPTIONS}
-            isActive={(level) => selectedLevels.includes(level)}
-            onToggle={(level) =>
-              setSelectedLevels((prev) =>
-                prev.includes(level) ? prev.filter((l) => l !== level) : [...prev, level]
-              )
-            }
-            getOptionLabel={(level) => level}
-            getOptionColors={getMapLevelColors}
-          />
+          <FilterRow label='解锁等级:' {...levels.rowProps} getOptionColors={getMapLevelColors} />
         </>
       }
     >

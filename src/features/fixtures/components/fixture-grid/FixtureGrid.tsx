@@ -1,19 +1,19 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 import { getFixtureSourceColors, getFixtureTypeColors } from '@/lib/design';
 import type { PublishedGameDataByType } from '@/lib/gameData/published/types';
-import { getSpecifyTypePositioningTagTooltipContent } from '@/lib/tooltipUtils';
 import { useEditableDomain } from '@/hooks/useEditableGameData';
 import { useMobile } from '@/hooks/useMediaQuery';
 import { usePublishedRevision } from '@/hooks/usePublishedRevision';
 import { fixtures } from '@/data/static';
 import type { Fixture, FixtureSourceList, FixtureTypeList } from '@/data/types';
+import { catalogTagTooltip } from '@/features/shared/catalog/catalogTagTooltip';
+import { useCatalogFilter } from '@/features/shared/catalog/useCatalogFilter';
 import { CatalogGrid, CatalogGridItem } from '@/components/ui/CatalogGrid';
 import CatalogPageShell from '@/components/ui/CatalogPageShell';
 import FilterRow from '@/components/ui/FilterRow';
-import Tooltip from '@/components/ui/Tooltip';
 
 import FixtureCardDisplay from './FixtureCardDisplay';
 
@@ -37,28 +37,13 @@ const FIXTURE_SOURCE_OPTIONS: FixtureSourceList[] = ['通用组件', '地图组�
 
 export default function FixtureClient({ description, data = fixtures, publishedRevision }: Props) {
   usePublishedRevision('fixtures', publishedRevision);
-  const [selectedTypes, setSelectedTypes] = useState<FixtureTypeList[]>([]);
-  const [selectedSources, setSelectedSources] = useState<FixtureSourceList[]>([]);
+  const types = useCatalogFilter(FIXTURE_TYPE_OPTIONS);
+  const sources = useCatalogFilter(FIXTURE_SOURCE_OPTIONS);
   const isMobile = useMobile();
 
   const [fixturesSnapshot] = useEditableDomain('fixtures', data);
   const filteredFixtures = Object.values(fixturesSnapshot as Record<string, Fixture>).filter(
-    (fixture: Fixture) => {
-      let typeMatch = true;
-      if (selectedTypes.length > 0) {
-        if (Array.isArray(fixture.type)) {
-          typeMatch = fixture.type.some((type) => selectedTypes.includes(type));
-        } else {
-          typeMatch = selectedTypes.includes(fixture.type);
-        }
-      }
-
-      const sourceMatch =
-        selectedSources.length === 0 ||
-        (fixture.source && selectedSources.includes(fixture.source));
-
-      return typeMatch && sourceMatch;
-    }
+    (fixture) => types.matches(fixture.type) && sources.matches(fixture.source)
   );
 
   const fixtureCardNodes = useMemo(() => {
@@ -75,48 +60,20 @@ export default function FixtureClient({ description, data = fixtures, publishedR
       description={description}
       filters={
         <>
-          <FilterRow<FixtureTypeList>
+          <FilterRow
             label='类型筛选:'
-            options={FIXTURE_TYPE_OPTIONS}
-            isActive={(type) => selectedTypes.includes(type)}
-            onToggle={(type) =>
-              setSelectedTypes((prev) =>
-                prev.includes(type) ? prev.filter((t) => t !== type) : [...prev, type]
-              )
-            }
+            {...types.rowProps}
             getOptionLabel={(opt) => (isMobile ? opt.slice(0, 3) : opt)}
             getOptionColors={getFixtureTypeColors}
-            renderOption={(tag, button) => (
-              <Tooltip
-                key={String(tag)}
-                content={getSpecifyTypePositioningTagTooltipContent(tag, 'fixture')}
-                className='cursor-pointer border-none'
-              >
-                {button}
-              </Tooltip>
-            )}
+            renderOption={catalogTagTooltip('fixture')}
           />
 
-          <FilterRow<FixtureSourceList>
+          <FilterRow
             label='来源筛选:'
-            options={FIXTURE_SOURCE_OPTIONS}
-            isActive={(source) => selectedSources.includes(source)}
-            onToggle={(source) =>
-              setSelectedSources((prev) =>
-                prev.includes(source) ? prev.filter((s) => s !== source) : [...prev, source]
-              )
-            }
+            {...sources.rowProps}
             getOptionLabel={(opt) => (isMobile ? opt.slice(0, 2) : opt)}
             getOptionColors={getFixtureSourceColors}
-            renderOption={(tag, button) => (
-              <Tooltip
-                key={String(tag)}
-                content={getSpecifyTypePositioningTagTooltipContent(tag, 'fixture')}
-                className='cursor-pointer border-none'
-              >
-                {button}
-              </Tooltip>
-            )}
+            renderOption={catalogTagTooltip('fixture')}
           />
         </>
       }

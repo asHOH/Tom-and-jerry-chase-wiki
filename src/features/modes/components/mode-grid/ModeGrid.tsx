@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 import { getModeTypeColors } from '@/lib/design';
 import type { PublishedGameDataByType } from '@/lib/gameData/published/types';
@@ -8,6 +8,7 @@ import { useEditableDomain } from '@/hooks/useEditableGameData';
 import { usePublishedRevision } from '@/hooks/usePublishedRevision';
 import { modes } from '@/data/static';
 import type { Mode, ModeTypeList } from '@/data/types';
+import { useCatalogFilter } from '@/features/shared/catalog/useCatalogFilter';
 import { CatalogGrid, CatalogGridItem } from '@/components/ui/CatalogGrid';
 import CatalogPageShell from '@/components/ui/CatalogPageShell';
 import FilterRow from '@/components/ui/FilterRow';
@@ -24,22 +25,11 @@ const MODE_TYPE_OPTIONS: ModeTypeList[] = ['经典模式', '休闲模式', '特�
 
 export default function ModeClient({ description, data = modes, publishedRevision }: Props) {
   usePublishedRevision('modes', publishedRevision);
-  const [selectedTypes, setSelectedTypes] = useState<ModeTypeList[]>([]);
+  const types = useCatalogFilter(MODE_TYPE_OPTIONS);
 
   const [modesSnapshot] = useEditableDomain('modes', data);
-  const filteredModes = Object.values(modesSnapshot as Record<string, Mode>).filter(
-    (mode: Mode) => {
-      let typeMatch = true;
-      if (selectedTypes.length > 0) {
-        if (Array.isArray(mode.type)) {
-          typeMatch = mode.type.some((type) => selectedTypes.includes(type));
-        } else {
-          typeMatch = selectedTypes.includes(mode.type);
-        }
-      }
-
-      return typeMatch;
-    }
+  const filteredModes = Object.values(modesSnapshot as Record<string, Mode>).filter((mode) =>
+    types.matches(mode.type)
   );
 
   const modeCardNodes = useMemo(() => {
@@ -56,18 +46,7 @@ export default function ModeClient({ description, data = modes, publishedRevisio
       description={description}
       descriptionVisibility='desktop'
       filters={
-        <FilterRow<ModeTypeList>
-          label='类型筛选:'
-          options={MODE_TYPE_OPTIONS}
-          isActive={(type) => selectedTypes.includes(type)}
-          onToggle={(type) =>
-            setSelectedTypes((prev) =>
-              prev.includes(type) ? prev.filter((t) => t !== type) : [...prev, type]
-            )
-          }
-          getOptionLabel={(opt) => opt}
-          getOptionColors={getModeTypeColors}
-        />
+        <FilterRow label='类型筛选:' {...types.rowProps} getOptionColors={getModeTypeColors} />
       }
     >
       <CatalogGrid

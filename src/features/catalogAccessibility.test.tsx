@@ -71,6 +71,18 @@ jest.mock('@/components/Image', () => ({
     createElement('img', props),
 }));
 
+const originalResizeObserver = global.ResizeObserver;
+beforeAll(() => {
+  global.ResizeObserver = jest.fn(() => ({
+    observe: jest.fn(),
+    unobserve: jest.fn(),
+    disconnect: jest.fn(),
+  }));
+});
+afterAll(() => {
+  global.ResizeObserver = originalResizeObserver;
+});
+
 const map = Object.values(maps)[0]!;
 const fixture = Object.values(fixtures)[0]!;
 const mode = Object.values(modes)[0]!;
@@ -204,6 +216,96 @@ it.each([
   expect(container.querySelector('a a')).not.toBeInTheDocument();
   expect(within(link).getByRole('presentation')).toHaveAttribute('alt', '');
   expect(within(link).queryByRole('img')).not.toBeInTheDocument();
+});
+
+describe('catalog multi-select filters', () => {
+  function toggle(name: string) {
+    const button = screen.getByRole('button', { name });
+    const pressed = button.getAttribute('aria-pressed') === 'true';
+    fireEvent.click(button);
+    expect(button).toHaveAttribute('aria-pressed', String(!pressed));
+  }
+
+  function results() {
+    return screen.queryAllByRole('heading', { level: 3 }).map((title) => title.textContent);
+  }
+
+  it('combines item rows, admits either selected faction and restores the original order', () => {
+    const shared = { imageUrl: item.imageUrl, itemtype: '投掷类', itemsource: '常规道具' } as const;
+    render(
+      <ItemGrid
+        data={{
+          D: { ...shared, name: 'D', itemsource: '地图道具' },
+          A: { ...shared, name: 'A' },
+          B: { ...shared, name: 'B', factionId: 'cat' },
+          C: { ...shared, name: 'C', factionId: 'mouse', itemtype: '手持类' },
+        }}
+      />
+    );
+    toggle('猫阵营专用');
+    expect(results()).toEqual(['B']);
+    toggle('通用');
+    expect(results()).toEqual(['D', 'A', 'B']);
+    toggle('常规道具');
+    expect(results()).toEqual(['A', 'B']);
+    toggle('手持类');
+    expect(results()).toEqual([]);
+    toggle('通用');
+    toggle('猫阵营专用');
+    expect(results()).toEqual(['C']);
+    toggle('手持类');
+    toggle('常规道具');
+    expect(results()).toEqual(['D', 'A', 'B', 'C']);
+  });
+
+  it('matches any fixture type and restricts the result to the selected source', () => {
+    render(
+      <FixtureGrid
+        data={{
+          A: { ...fixture, name: 'A', type: ['组件类', '平台类'], source: '地图组件' },
+          B: { ...fixture, name: 'B', type: '平台类', source: '通用组件' },
+          C: { ...fixture, name: 'C', type: '地面类', source: '地图组件' },
+        }}
+      />
+    );
+    toggle('平台类');
+    expect(results()).toEqual(['A', 'B']);
+    toggle('地图组件');
+    expect(results()).toEqual(['A']);
+    toggle('地面类');
+    expect(results()).toEqual(['A', 'C']);
+  });
+
+  it('groups missing map levels under 其它 and excludes missing sizes only when filtered', () => {
+    const base = { imageUrl: map.imageUrl, type: '常规地图' } as const;
+    render(
+      <MapGrid
+        data={{
+          A: { ...base, name: 'A' },
+          B: { ...base, name: 'B', size: '小型', type: '娱乐地图' },
+          C: { ...base, name: 'C', size: '小型', studyLevelUnlock: '高级学业' },
+        }}
+      />
+    );
+    toggle('其它');
+    expect(results()).toEqual(['A', 'B']);
+    toggle('小型');
+    expect(results()).toEqual(['B']);
+    toggle('高级学业');
+    toggle('常规地图');
+    expect(results()).toEqual(['C']);
+  });
+
+  it('applies the active mode filter to replacement data, including runtime type arrays', () => {
+    const classic = { ...mode, name: 'A', type: '经典模式' } as const;
+    const { rerender } = render(<ModeGrid data={{ A: classic }} />);
+    toggle('限时模式');
+    expect(results()).toEqual([]);
+    // Mode.type declares a single value, but the grid also accepts lists at runtime.
+    const type = ['休闲模式', '限时模式'] as unknown as typeof mode.type;
+    rerender(<ModeGrid data={{ A: classic, B: { ...mode, name: 'B', type } }} />);
+    expect(results()).toEqual(['B']);
+  });
 });
 
 it('switches achievement factions and clears the active faction on a second tap', () => {
@@ -417,32 +519,22 @@ it('projects only this faction from a ready draft and restores the published gri
 });
 
 it('filters projected faction cards by visible tags, sorting matches by descending level', () => {
-  const original = global.ResizeObserver;
-  global.ResizeObserver = jest.fn(() => ({
-    observe: jest.fn(),
-    unobserve: jest.fn(),
-    disconnect: jest.fn(),
-  }));
-  try {
-    const row = (id: string, level: 1 | 2 | 4) => ({
-      id,
-      imageUrl: character.imageUrl,
-      positioningTags: [{ tagName: '进攻' as const, level }],
-    });
-    render(
-      <CharacterGrid
-        factionId='cat'
-        characters={{ 汤姆: row('汤姆', 2), 布奇: row('布奇', 4), 托普斯: row('托普斯', 1) }}
-      />
-    );
-    const names = () =>
-      screen.getAllByRole('link', { name: /角色详情/ }).map((el) => el.getAttribute('aria-label'));
-    expect(names()).toEqual(['查看汤姆角色详情', '查看布奇角色详情', '查看托普斯角色详情']);
-    fireEvent.click(screen.getByRole('button', { name: '进攻' }));
-    expect(names()).toEqual(['查看布奇角色详情', '查看汤姆角色详情']);
-    fireEvent.click(screen.getByRole('button', { name: '汤姆' }));
-    expect(names()).toEqual(['查看汤姆角色详情']);
-  } finally {
-    global.ResizeObserver = original;
-  }
+  const row = (id: string, level: 1 | 2 | 4) => ({
+    id,
+    imageUrl: character.imageUrl,
+    positioningTags: [{ tagName: '进攻' as const, level }],
+  });
+  render(
+    <CharacterGrid
+      factionId='cat'
+      characters={{ 汤姆: row('汤姆', 2), 布奇: row('布奇', 4), 托普斯: row('托普斯', 1) }}
+    />
+  );
+  const names = () =>
+    screen.getAllByRole('link', { name: /角色详情/ }).map((el) => el.getAttribute('aria-label'));
+  expect(names()).toEqual(['查看汤姆角色详情', '查看布奇角色详情', '查看托普斯角色详情']);
+  fireEvent.click(screen.getByRole('button', { name: '进攻' }));
+  expect(names()).toEqual(['查看布奇角色详情', '查看汤姆角色详情']);
+  fireEvent.click(screen.getByRole('button', { name: '汤姆' }));
+  expect(names()).toEqual(['查看汤姆角色详情']);
 });

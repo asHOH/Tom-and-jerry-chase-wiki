@@ -1,20 +1,20 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 import { getFactionButtonColors, getItemSourceColors, getItemTypeColors } from '@/lib/design';
 import type { PublishedGameDataByType } from '@/lib/gameData/published/types';
-import { getSpecifyTypePositioningTagTooltipContent } from '@/lib/tooltipUtils';
 import { useEditableDomain } from '@/hooks/useEditableGameData';
 import { useMobile } from '@/hooks/useMediaQuery';
 import { usePublishedRevision } from '@/hooks/usePublishedRevision';
 import { FACTION_FULL_NAMES, FACTION_NAMES } from '@/constants/factions';
 import { items } from '@/data/static';
 import type { FactionId, Item, Itemsourcelist, Itemtypelist } from '@/data/types';
+import { catalogTagTooltip } from '@/features/shared/catalog/catalogTagTooltip';
+import { useCatalogFilter } from '@/features/shared/catalog/useCatalogFilter';
 import { CatalogGrid, CatalogGridItem } from '@/components/ui/CatalogGrid';
 import CatalogPageShell from '@/components/ui/CatalogPageShell';
 import FilterRow from '@/components/ui/FilterRow';
-import Tooltip from '@/components/ui/Tooltip';
 
 import ItemCardDisplay from './ItemCardDisplay';
 
@@ -36,28 +36,17 @@ const ITEM_SOURCE_OPTIONS: Itemsourcelist[] = ['常规道具', '地图道具'];
 
 export default function ItemClient({ description, data = items, publishedRevision }: Props) {
   usePublishedRevision('items', publishedRevision);
-  const [selectedTypes, setSelectedTypes] = useState<Itemtypelist[]>([]);
-  const [selectedSources, setSelectedSources] = useState<Itemsourcelist[]>([]);
-  const [selectedFactions, setSelectedFactions] = useState<(FactionId | 'none')[]>([]);
+  const types = useCatalogFilter(ITEM_TYPE_OPTIONS);
+  const sources = useCatalogFilter(ITEM_SOURCE_OPTIONS);
+  const factions = useCatalogFilter<FactionId | 'none'>(['cat', 'mouse', 'none']);
   const isMobile = useMobile();
 
   const [itemsSnapshot] = useEditableDomain('items', data);
   const filteredItems = Object.values(itemsSnapshot as Record<string, Item>).filter(
-    (item: Item) => {
-      const typeMatch = selectedTypes.length === 0 || selectedTypes.includes(item.itemtype);
-      const sourceMatch = selectedSources.length === 0 || selectedSources.includes(item.itemsource);
-      let factionMatch = true;
-      if (selectedFactions.length > 0) {
-        const isNone = selectedFactions.includes('none');
-        const isCat = selectedFactions.includes('cat');
-        const isMouse = selectedFactions.includes('mouse');
-        factionMatch =
-          (isNone && item.factionId == null) ||
-          (isCat && item.factionId === 'cat') ||
-          (isMouse && item.factionId === 'mouse');
-      }
-      return typeMatch && sourceMatch && factionMatch;
-    }
+    (item) =>
+      types.matches(item.itemtype) &&
+      sources.matches(item.itemsource) &&
+      factions.matches(item.factionId ?? 'none')
   );
 
   const itemCardNodes = useMemo(() => {
@@ -74,60 +63,26 @@ export default function ItemClient({ description, data = items, publishedRevisio
       description={description}
       filters={
         <>
-          <FilterRow<Itemtypelist>
+          <FilterRow
             label='类型筛选:'
-            options={ITEM_TYPE_OPTIONS}
-            isActive={(type) => selectedTypes.includes(type)}
-            onToggle={(type) =>
-              setSelectedTypes((prev) =>
-                prev.includes(type) ? prev.filter((t) => t !== type) : [...prev, type]
-              )
-            }
+            {...types.rowProps}
             getOptionLabel={(opt) => (isMobile ? opt.slice(0, 2) : opt)}
             getOptionColors={getItemTypeColors}
-            renderOption={(tag, button) => (
-              <Tooltip
-                key={String(tag)}
-                content={getSpecifyTypePositioningTagTooltipContent(tag, 'item')}
-                className='cursor-pointer border-none'
-              >
-                {button}
-              </Tooltip>
-            )}
+            renderOption={catalogTagTooltip('item')}
           />
 
-          <FilterRow<Itemsourcelist>
+          <FilterRow
             label='来源筛选:'
-            options={ITEM_SOURCE_OPTIONS}
-            isActive={(source) => selectedSources.includes(source)}
-            onToggle={(source) =>
-              setSelectedSources((prev) =>
-                prev.includes(source) ? prev.filter((s) => s !== source) : [...prev, source]
-              )
-            }
+            {...sources.rowProps}
             getOptionLabel={(opt) => (isMobile ? opt.slice(0, 2) : opt)}
             getOptionColors={getItemSourceColors}
-            renderOption={(tag, button) => (
-              <Tooltip
-                key={String(tag)}
-                content={getSpecifyTypePositioningTagTooltipContent(tag, 'item')}
-                className='cursor-pointer border-none'
-              >
-                {button}
-              </Tooltip>
-            )}
+            renderOption={catalogTagTooltip('item')}
           />
 
-          <FilterRow<FactionId | 'none'>
+          <FilterRow
             label='阵营筛选（多选）:'
-            options={['cat', 'mouse', 'none']}
-            isActive={(f) => selectedFactions.includes(f)}
+            {...factions.rowProps}
             activeTone={(f) => (f === 'none' ? 'strongNeutral' : 'default')}
-            onToggle={(f) =>
-              setSelectedFactions((prev) =>
-                prev.includes(f) ? prev.filter((x) => x !== f) : [...prev, f]
-              )
-            }
             getOptionLabel={(f) =>
               f === 'none' ? '通用' : `${isMobile ? FACTION_NAMES[f] : FACTION_FULL_NAMES[f]}专用`
             }
