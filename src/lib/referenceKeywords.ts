@@ -3,7 +3,7 @@ import { resolveSpecialSkill } from '@/features/special-skills/resolveSpecialSki
 
 import type { ReferenceCatalog } from './referenceSources';
 import { buildReferenceKeywords, type CategorizedKeywords } from './referenceText';
-import { compareSingleItem } from './singleItemIdentity';
+import { compareSingleItem } from './singleItemComparison';
 
 export function getReferenceKeywords(
   data: ReferenceCatalog,

@@ -9,10 +9,8 @@ import type { Snapshot } from 'valtio';
 import type { DeepReadonly } from '@/types/deep-readonly';
 import type { FactionGridCharacters } from '@/lib/gameData/published/clientProjections';
 import type { HistoryEntry } from '@/lib/historyUtils';
-import type {
-  PublishedEntityHistory,
-  PublishedRelatedEntityHistory,
-} from '@/context/PublishedEntityHistoryContext';
+import type { PublishedRelatedEntityHistory } from '@/lib/wikiHistoryEntries';
+import type { PublishedEntityHistory } from '@/context/PublishedEntityHistoryContext';
 import type { CharacterRelation, SkillType } from '@/data/types';
 import { Card, Character, FactionId } from '@/data';
 

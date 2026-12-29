@@ -100,6 +100,65 @@ describe('published route and history selectors', () => {
     expect(result.revision).toMatch(/^v1:[a-f0-9]{64}$/);
   });
 
+  it('includes synced changes only for the matching entity', async () => {
+    jest.mocked(fetchPublicGameDataActionHistory).mockResolvedValue([
+      {
+        id: 'synced-item',
+        entity_type: 'items',
+        entry: {
+          op: 'set',
+          path: 'Public Test Item.description',
+          oldValue: 'old',
+          newValue: 'new',
+        },
+        created_at: '2026-05-10T00:00:00.000Z',
+        status: 'synced',
+        message: null,
+        reviewed_at: null,
+        created_by: null,
+      },
+    ]);
+    const snapshot = createApprovedActionSnapshotFromRows([]);
+    const matching = await getPublishedEntityRouteReadModel(
+      'items',
+      'Public Test Item',
+      undefined,
+      snapshot
+    );
+    const unrelated = await getPublishedEntityRouteReadModel(
+      'items',
+      'Other Public Test Item',
+      undefined,
+      snapshot
+    );
+    expect(matching.history.entries).toEqual([
+      expect.objectContaining({ year: 2026, date: '5.10', type: WikiChangeType.UPDATE }),
+    ]);
+    expect(unrelated.history.entries).toEqual([]);
+  });
+
+  it('keeps synced history separate for same-name skills in opposite factions', async () => {
+    jest.mocked(fetchPublicGameDataActionHistory).mockResolvedValue([
+      {
+        id: 'synced-skill',
+        entity_type: 'specialSkills',
+        entry: { op: 'set', path: 'cat.测试特技.cooldown', oldValue: 1, newValue: 2 },
+        created_at: '2026-05-10T00:00:00.000Z',
+        status: 'synced',
+        message: null,
+        reviewed_at: null,
+        created_by: null,
+      },
+    ]);
+    const snapshot = createApprovedActionSnapshotFromRows([]);
+    const read = (faction: 'cat' | 'mouse') =>
+      getPublishedEntityRouteReadModel('specialSkills', '测试特技', faction, snapshot);
+    expect((await read('cat')).history.entries).toEqual([
+      expect.objectContaining({ date: '5.10', description: '更新 冷却时间' }),
+    ]);
+    expect((await read('mouse')).history.entries).toEqual([]);
+  });
+
   it('preserves static history when there are no approved rows', async () => {
     const snapshot = createApprovedActionSnapshotFromRows([]);
     const result = await getPublishedEntityRouteReadModel('items', '火箭', undefined, snapshot);

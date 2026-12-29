@@ -13,7 +13,8 @@ import {
   type ReferenceLocation,
 } from '@/lib/referenceSources';
 import { getReferenceExcerpt, type CategorizedKeywords } from '@/lib/referenceText';
-import { compareSingleItem, getSingleItemPrototype } from '@/lib/singleItemIdentity';
+import { compareSingleItem } from '@/lib/singleItemComparison';
+import { getSingleItemPrototype } from '@/lib/singleItemIdentity';
 import { getFactionLabel } from '@/constants/factions';
 import { createAutoWrapNames } from '@/data/createAutoWrapNames';
 import type { FactionId, SingleItem } from '@/data/types';
