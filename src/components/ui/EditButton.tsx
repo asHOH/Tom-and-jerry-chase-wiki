@@ -1,5 +1,7 @@
 'use client';
 
+import { useIsClient } from 'usehooks-ts';
+
 import { cn } from '@/lib/design';
 import { useFeatureDiscovery } from '@/hooks/useFeatureDiscovery';
 import { useSearchParamEditMode } from '@/hooks/useSearchParamEditMode';
@@ -14,6 +16,7 @@ export type EditButtonProps = {
 };
 
 export default function EditButton({ className, compact = false }: EditButtonProps) {
+  const isClient = useIsClient();
   const { isEditMode, enterEditMode } = useSearchParamEditMode();
   const { shouldPrompt: showEditHint, dismiss: dismissEditHint } =
     useFeatureDiscovery('edit_button');
@@ -25,7 +28,7 @@ export default function EditButton({ className, compact = false }: EditButtonPro
     enterEditMode();
   };
 
-  if (isEditMode) return null;
+  if (isClient && isEditMode) return null;
 
   if (compact) {
     return (

@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 
 import EditButton from '@/components/ui/EditButton';
 
@@ -45,6 +46,23 @@ describe('EditButton', () => {
 
     render(<EditButton />);
 
+    expect(screen.queryByRole('button', { name: '编辑' })).not.toBeInTheDocument();
+  });
+
+  it('hydrates the public edit button before hiding it for a direct edit link', () => {
+    const actions = (
+      <span>
+        <EditButton />
+      </span>
+    );
+    const container = document.body.appendChild(document.createElement('div'));
+    container.innerHTML = renderToString(actions);
+    mockIsEditMode = true;
+    const onRecoverableError = jest.fn();
+
+    render(actions, { container, hydrate: true, onRecoverableError });
+
+    expect(onRecoverableError).not.toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: '编辑' })).not.toBeInTheDocument();
   });
 });

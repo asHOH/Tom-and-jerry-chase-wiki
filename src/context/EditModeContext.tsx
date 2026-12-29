@@ -12,6 +12,7 @@ import {
 } from 'react';
 import dynamic from 'next/dynamic';
 import { usePathname, useSearchParams } from 'next/navigation';
+import { useIsClient } from 'usehooks-ts';
 
 import type { EditRuntimeStatus } from '@/lib/edit/editRuntimeStatus';
 import type { PublishableEntityType } from '@/lib/gameData/publishableEntityTypes';
@@ -70,6 +71,7 @@ type EditModeContextInput = Pick<
 export const EditModeContext = createContext<EditModeContextInput | undefined>(undefined);
 
 export const EditModeProvider = ({ children }: { children: ReactNode }) => {
+  const isClient = useIsClient();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [hasUnsavedDrafts, setHasUnsavedDrafts] = useState(false);
@@ -208,7 +210,8 @@ export const EditModeProvider = ({ children }: { children: ReactNode }) => {
   return (
     <EditModeContext.Provider value={contextValue}>
       {children}
-      {isEditModeRequested || hasUnsavedDrafts ? (
+      {/* Static HTML has no query. Delay only the runtime, not the requested edit state. */}
+      {(isClient && isEditModeRequested) || hasUnsavedDrafts ? (
         <EditRuntime
           key={retryKey}
           visibleRevisions={visibleRevisions}
