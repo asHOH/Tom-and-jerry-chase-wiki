@@ -100,7 +100,6 @@ export type MediaWikiCatalog = Readonly<{
   pages: readonly MediaWikiPage[];
   articlePages: readonly MediaWikiPage[];
   pagesById: ReadonlyMap<number, MediaWikiPage>;
-  pagesByRoute: ReadonlyMap<string, MediaWikiPage>;
   /**
    * Effective title lookup. A unique canonical name wins over alias-only
    * collisions; otherwise ambiguous names resolve to a disambiguation page.
@@ -454,7 +453,7 @@ function makeDisambiguationPage(name: string, candidates: readonly MediaWikiPage
   });
 }
 
-function assertUniquePageIds(pages: readonly MediaWikiPage[]): void {
+function indexPagesById(pages: readonly MediaWikiPage[]): ReadonlyMap<number, MediaWikiPage> {
   const byId = new Map<number, MediaWikiPage>();
   for (const page of pages) {
     const existing = byId.get(page.pageid);
@@ -465,6 +464,7 @@ function assertUniquePageIds(pages: readonly MediaWikiPage[]): void {
     }
     byId.set(page.pageid, page);
   }
+  return byId;
 }
 
 function comparePages(a: MediaWikiPage, b: MediaWikiPage): number {
@@ -581,13 +581,6 @@ export function getMediaWikiPageById(
   pageid: number
 ): MediaWikiPage | undefined {
   return catalog.pagesById.get(pageid);
-}
-
-export function getMediaWikiPageByRoute(
-  catalog: MediaWikiCatalog,
-  route: string
-): MediaWikiPage | undefined {
-  return catalog.pagesByRoute.get(route);
 }
 
 /** Build a catalog for a published game-data object. */
@@ -782,20 +775,11 @@ async function buildMediaWikiCatalog(gameData: PublishedGameDataByType): Promise
   }
 
   const allPages = Object.freeze([...canonicalPages, ...disambiguationPages].sort(comparePages));
-  assertUniquePageIds(allPages);
-
-  const pagesById = new Map<number, MediaWikiPage>();
-  const pagesByRoute = new Map<string, MediaWikiPage>();
-  for (const page of allPages) {
-    pagesById.set(page.pageid, page);
-    pagesByRoute.set(page.route, page);
-  }
 
   return Object.freeze({
     pages: allPages,
     articlePages: canonicalPages,
-    pagesById,
-    pagesByRoute,
+    pagesById: indexPagesById(allPages),
     pagesByTitle: effectiveTitlePages,
     pagesByName,
   });

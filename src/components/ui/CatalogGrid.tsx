@@ -21,20 +21,6 @@ export function getCatalogGridRowClassName(rowClassName?: string | undefined) {
   return cn('auto-fit-grid grid-container grid', rowClassName);
 }
 
-export function getCatalogGridItemClassName({
-  clip,
-  className,
-}: {
-  clip?: boolean | undefined;
-  className?: string | undefined;
-} = {}) {
-  return cn(
-    'character-card transform transition-transform hover:-translate-y-1',
-    clip && 'overflow-hidden rounded-lg',
-    className
-  );
-}
-
 export function CatalogGrid({
   estimatedRowHeight,
   minItemWidth,
@@ -69,7 +55,14 @@ export function CatalogGridItem({
   ...props
 }: CatalogGridItemProps & { children?: ReactNode }) {
   return (
-    <div className={getCatalogGridItemClassName({ clip, className })} {...props}>
+    <div
+      className={cn(
+        'character-card transform transition-transform hover:-translate-y-1',
+        clip && 'overflow-hidden rounded-lg',
+        className
+      )}
+      {...props}
+    >
       {children}
     </div>
   );

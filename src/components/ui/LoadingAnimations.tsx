@@ -68,28 +68,3 @@ export function SpinningBars({ size = 'md', className = '' }: LoadingAnimationPr
     </div>
   );
 }
-
-/**
- * Progress bar animation
- */
-export function ProgressBar({
-  progress = 0,
-  animated = true,
-  className = '',
-}: {
-  progress?: number;
-  animated?: boolean;
-  className?: string;
-}) {
-  return (
-    <div className={cn('h-2 w-full rounded-full bg-gray-200 dark:bg-gray-700', className)}>
-      <div
-        className={cn(
-          'h-2 rounded-full bg-blue-500 transition-all duration-300 dark:bg-blue-400',
-          animated && 'animate-pulse'
-        )}
-        style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
-      ></div>
-    </div>
-  );
-}

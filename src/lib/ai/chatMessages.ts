@@ -7,7 +7,7 @@ export const CHAT_MAX_QUESTION_LENGTH = 4000;
 // A verified window plus one new question; trim only after authentication.
 export const CHAT_MAX_REQUEST_BYTES = CHAT_MAX_MESSAGE_BYTES + CHAT_MAX_QUESTION_LENGTH * 6 + 4096;
 
-export const chatHistoryTokenSchema = z
+const chatHistoryTokenSchema = z
   .string()
   .min(1)
   .max(2048)

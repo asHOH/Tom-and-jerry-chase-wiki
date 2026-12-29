@@ -48,12 +48,6 @@ export type ContributionCalendarDay = {
 
 export type ContributionCalendar = ContributionCalendarDay[];
 
-export type ContributionCategory = {
-  key: string;
-  label: string;
-  count: number;
-};
-
 export type ContributionBreakdownItem = {
   category: string;
   label: string;
@@ -61,14 +55,6 @@ export type ContributionBreakdownItem = {
 };
 
 export type ContributionBreakdown = ContributionBreakdownItem[];
-
-export type ContributionMonth = {
-  key: string;
-  label: string;
-  count: number;
-  articleCount: number;
-  gameDataCount: number;
-};
 
 export type ContributionMonthlyBucket = {
   month: string;

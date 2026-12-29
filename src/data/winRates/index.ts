@@ -8,7 +8,7 @@ import s26Data from './s26';
 import s26Data2 from './s26-2';
 import s27Data from './s27';
 import s28Data from './s28';
-import { CharacterTable, CharacterWinRateEntry, WinRatesEntry } from './types';
+import type { CharacterWinRateEntry, WinRatesEntry } from './types';
 
 export const winRatesData: WinRatesEntry[] = [
   s28Data,
@@ -47,4 +47,4 @@ export function getCharacterWinRates(
   return results;
 }
 
-export type { CharacterTable, WinRatesEntry, CharacterWinRateEntry };
+export type { WinRatesEntry, CharacterWinRateEntry };

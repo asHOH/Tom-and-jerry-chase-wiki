@@ -10,16 +10,6 @@ export type DiscussionTopic = {
   status: string;
 };
 
-export type DiscussionPost = {
-  id: string;
-  parentId: string | null;
-  authorId: string;
-  authorNickname: string | null;
-  content: string;
-  createdAt: string;
-  status: string;
-};
-
 /** Comment node in a reply tree, with nested children and indentation depth. */
 export type CommentNode = {
   id: string;

@@ -28,7 +28,6 @@ v1.0.6 mappings:
 - `SearchIcon` → `optimized/outline/search.svg`
 - `CheckIcon` → `optimized/outline/check.svg`
 - `ChatBubbleIcon` → `optimized/outline/chat.svg`
-- `UserIcon` → `optimized/outline/user.svg`
 - `ArrowPathIcon` → `optimized/outline/refresh.svg`
 - `DocumentTextIcon` → `optimized/outline/document-text.svg`
 - `CalendarIcon` → `optimized/outline/calendar.svg`

@@ -69,7 +69,6 @@ export type EditDiscardResult =
   { status: 'discarded' } | { status: 'busy' } | { status: 'storage-failed'; error: Error };
 
 export { EditDraftCleanupError } from './draftJournal';
-export { EditDraftPersistenceError } from './draftPersistence';
 
 type EditSubscriptionTarget =
   | { kind: 'domain'; entityType: PublishableEntityType }

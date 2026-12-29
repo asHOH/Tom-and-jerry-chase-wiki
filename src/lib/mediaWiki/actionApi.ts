@@ -24,7 +24,6 @@ type TitleTarget = Readonly<{
 
 type CatalogIndex = Readonly<{
   catalog: MediaWikiCatalog;
-  byId: ReadonlyMap<number, MediaWikiPage>;
   byTitle: ReadonlyMap<string, TitleTarget>;
 }>;
 
@@ -132,7 +131,7 @@ function createCatalogIndex(catalog: MediaWikiCatalog): CatalogIndex {
     }
   }
 
-  return { catalog, byId: catalog.pagesById, byTitle };
+  return { catalog, byTitle };
 }
 
 async function loadCatalog(): Promise<MediaWikiCatalog> {
@@ -167,7 +166,7 @@ function lookupPageById(index: CatalogIndex, rawId: string): MediaWikiPage | nul
   if (!/^\d+$/.test(rawId)) return null;
   const pageid = Number(rawId);
   if (!Number.isSafeInteger(pageid) || pageid <= 0) return null;
-  return getMediaWikiPageById(index.catalog, pageid) ?? index.byId.get(pageid) ?? null;
+  return getMediaWikiPageById(index.catalog, pageid) ?? null;
 }
 
 function isValidPageId(value: string): boolean {
