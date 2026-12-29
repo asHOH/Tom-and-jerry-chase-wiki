@@ -1,15 +1,15 @@
 import { NextResponse } from 'next/server';
 
 import {
-  canAccess,
   canAccessAll,
+  canAccessAny,
   hasPermission,
   type PermissionGrant,
   type PermissionKey,
   type ResourceContext,
 } from '@/lib/auth/permissions';
-import { blockedResponse, getActiveBlock } from '@/lib/blocks/server';
-import type { BlockAction, BlockResourceContext } from '@/lib/blocks/types';
+import { requireNotBlocked } from '@/lib/blocks/server';
+import type { BlockAction } from '@/lib/blocks/types';
 import { createClient } from '@/lib/supabase/server';
 
 type RequirePermissionSuccess = {
@@ -23,13 +23,8 @@ type RequirePermissionResult =
   | { error: NextResponse; supabase?: never; userId?: never; grants?: never };
 
 type RequirePermissionOrAnonymousResult =
-  | RequirePermissionSuccess
-  | {
-      supabase: Awaited<ReturnType<typeof createClient>>;
-      userId: null;
-      grants: [];
-    }
-  | { error: NextResponse; supabase?: never; userId?: never; grants?: never };
+  | RequirePermissionResult
+  | { supabase: RequirePermissionSuccess['supabase']; userId: null; grants: [] };
 
 export type PermissionCheckOptions = {
   request?: Request | undefined;
@@ -49,23 +44,44 @@ export async function loadPermissionGrants(
   }));
 }
 
-export async function requirePermission(
+type PermissionContexts = ResourceContext | readonly ResourceContext[];
+
+async function getCaller() {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  return { supabase, userId: data?.claims.sub };
+}
+
+function contextList(contexts?: PermissionContexts): readonly ResourceContext[] {
+  if (!contexts) return [];
+  return 'resourceType' in contexts ? [contexts] : contexts;
+}
+
+function checkBlock(
+  userId: string | null,
+  contexts: readonly ResourceContext[],
+  options?: PermissionCheckOptions
+) {
+  if (!options?.blockAction) return null;
+  return requireNotBlocked({
+    request: options.request,
+    userId,
+    action: options.blockAction,
+    contexts,
+  });
+}
+
+async function checkAuthenticatedPermission(
+  supabase: RequirePermissionSuccess['supabase'],
+  userId: string,
   permission: PermissionKey | readonly PermissionKey[],
-  contexts?: ResourceContext | readonly ResourceContext[],
-  mode: 'any' | 'all' = 'all',
+  contexts: readonly ResourceContext[],
+  mode: 'any' | 'all',
   options?: PermissionCheckOptions
 ): Promise<RequirePermissionResult> {
-  const supabase = await createClient();
-  const { data: claimsData } = await supabase.auth.getClaims();
-  const userId = claimsData?.claims.sub;
-  if (!userId) {
-    return { error: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }) };
-  }
-
   const grants = await loadPermissionGrants(supabase);
-  const list = contexts ? (Array.isArray(contexts) ? contexts : [contexts]) : [];
   if (
-    list.some(
+    contexts.some(
       (context) =>
         !context.resourceType.trim() ||
         (context.resourceId !== undefined && !context.resourceId.trim())
@@ -73,89 +89,52 @@ export async function requirePermission(
   ) {
     return { error: NextResponse.json({ error: 'Forbidden' }, { status: 403 }) };
   }
-  const permissionKeys = Array.isArray(permission) ? permission : [permission];
-  const allowed = permissionKeys.some((permissionKey) =>
-    list.length === 0
-      ? hasPermission(grants, permissionKey)
-      : mode === 'all'
-        ? canAccessAll(grants, permissionKey, list)
-        : list.some((context) => canAccess(grants, permissionKey, context))
+  const permissionKeys = typeof permission === 'string' ? [permission] : permission;
+  const canAccessResources = mode === 'all' ? canAccessAll : canAccessAny;
+  const allowed = permissionKeys.some((key) =>
+    contexts.length === 0 ? hasPermission(grants, key) : canAccessResources(grants, key, contexts)
   );
   if (!allowed) {
     return { error: NextResponse.json({ error: 'Forbidden' }, { status: 403 }) };
   }
-  if (options?.blockAction) {
-    const block = await getActiveBlock({
-      request: options.request,
-      userId,
-      action: options.blockAction,
-      contexts: list as BlockResourceContext[],
-    });
-    if (block) return { error: blockedResponse(block) };
-  }
+  const error = await checkBlock(userId, contexts, options);
+  if (error) return { error };
   return { supabase, userId, grants };
 }
 
-/**
- * Require a permission for authenticated callers while preserving the anonymous contributor
- * path used by game-data submissions.
- */
+export async function requirePermission(
+  permission: PermissionKey | readonly PermissionKey[],
+  contexts?: PermissionContexts,
+  mode: 'any' | 'all' = 'all',
+  options?: PermissionCheckOptions
+): Promise<RequirePermissionResult> {
+  const { supabase, userId } = await getCaller();
+  if (!userId) {
+    return { error: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }) };
+  }
+  return checkAuthenticatedPermission(
+    supabase,
+    userId,
+    permission,
+    contextList(contexts),
+    mode,
+    options
+  );
+}
+
+/** Game-data submissions allow anonymous contributors, subject to the same block checks. */
 export async function requirePermissionOrAnonymous(
   permission: PermissionKey | readonly PermissionKey[],
-  contexts?: ResourceContext | readonly ResourceContext[],
+  contexts?: PermissionContexts,
   mode: 'any' | 'all' = 'all',
   options?: PermissionCheckOptions
 ): Promise<RequirePermissionOrAnonymousResult> {
-  const supabase = await createClient();
-  const { data: claimsData } = await supabase.auth.getClaims();
-  const userId = claimsData?.claims.sub;
-  if (!userId) {
-    if (options?.blockAction) {
-      const block = await getActiveBlock({
-        request: options.request,
-        userId: null,
-        action: options.blockAction,
-        contexts: (contexts
-          ? Array.isArray(contexts)
-            ? contexts
-            : [contexts]
-          : []) as BlockResourceContext[],
-      });
-      if (block) return { error: blockedResponse(block) };
-    }
-    return { supabase, userId: null, grants: [] };
+  const { supabase, userId } = await getCaller();
+  const list = contextList(contexts);
+  if (userId) {
+    return checkAuthenticatedPermission(supabase, userId, permission, list, mode, options);
   }
-
-  const grants = await loadPermissionGrants(supabase);
-  const list = contexts ? (Array.isArray(contexts) ? contexts : [contexts]) : [];
-  if (
-    list.some(
-      (context) =>
-        !context.resourceType.trim() ||
-        (context.resourceId !== undefined && !context.resourceId.trim())
-    )
-  ) {
-    return { error: NextResponse.json({ error: 'Forbidden' }, { status: 403 }) };
-  }
-  const permissionKeys = Array.isArray(permission) ? permission : [permission];
-  const allowed = permissionKeys.some((permissionKey) =>
-    list.length === 0
-      ? hasPermission(grants, permissionKey)
-      : mode === 'all'
-        ? canAccessAll(grants, permissionKey, list)
-        : list.some((context) => canAccess(grants, permissionKey, context))
-  );
-  if (!allowed) {
-    return { error: NextResponse.json({ error: 'Forbidden' }, { status: 403 }) };
-  }
-  if (options?.blockAction) {
-    const block = await getActiveBlock({
-      request: options.request,
-      userId,
-      action: options.blockAction,
-      contexts: list as BlockResourceContext[],
-    });
-    if (block) return { error: blockedResponse(block) };
-  }
-  return { supabase, userId, grants };
+  const error = await checkBlock(null, list, options);
+  if (error) return { error };
+  return { supabase, userId: null, grants: [] };
 }
