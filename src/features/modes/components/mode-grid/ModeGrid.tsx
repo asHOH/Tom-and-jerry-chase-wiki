@@ -16,13 +16,20 @@ export default function ModeClient({ description, model }: CatalogProps<'modes'>
   const types = useCatalogFilter(MODE_TYPE_OPTIONS);
 
   const modesSnapshot = useCatalogData(model);
-  const filteredModes = Object.values(modesSnapshot).filter((mode) => types.matches(mode.type));
+  const all = Object.values(modesSnapshot);
+  const filteredModes = all.filter((mode) => types.matches(mode.type));
 
   return (
     <CatalogPageShell
       title='游戏模式'
       description={description}
       descriptionVisibility='desktop'
+      results={{
+        noun: '游戏模式',
+        count: filteredModes.length,
+        hasData: all.length > 0,
+        onClear: types.clear,
+      }}
       filters={
         <FilterRow label='类型筛选:' {...types.rowProps} getOptionColors={getModeTypeColors} />
       }

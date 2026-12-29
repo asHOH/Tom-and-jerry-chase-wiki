@@ -31,6 +31,15 @@ export default function AchievementGrid({ model }: CatalogProps<'achievements'>)
     <CatalogPageShell
       title='对局成就'
       description='获取对局评分的方式'
+      results={{
+        noun: '对局成就',
+        count: achievementCardNodes.length,
+        hasData:
+          Object.keys(achievementsSnapshot.cat).length +
+            Object.keys(achievementsSnapshot.mouse).length >
+          0,
+        onClear: () => setSelectedFaction(null),
+      }}
       filters={
         <FilterRow<FactionId>
           label='阵营筛选:'

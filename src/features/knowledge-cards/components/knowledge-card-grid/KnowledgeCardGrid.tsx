@@ -10,7 +10,6 @@ import { useCatalogData, type CatalogProps } from '@/features/shared/catalog/use
 import { useCatalogFilter } from '@/features/shared/catalog/useCatalogFilter';
 import { CatalogGrid, CatalogGridItem, STANDARD_CATALOG_LAYOUT } from '@/components/ui/CatalogGrid';
 import CatalogPageShell from '@/components/ui/CatalogPageShell';
-import ClearFiltersButton from '@/components/ui/ClearFiltersButton';
 import FilterLabel from '@/components/ui/FilterLabel';
 import FilterRow from '@/components/ui/FilterRow';
 
@@ -59,6 +58,12 @@ export default function KnowledgeCardGrid({ description, model }: CatalogProps<'
     <CatalogPageShell
       title='知识卡'
       description={description ?? ''}
+      results={{
+        noun: '知识卡',
+        count: cardNodes.length,
+        hasData: sourceCards.length > 0,
+        onClear: clearFilters,
+      }}
       filters={
         <>
           <FilterRow<FactionId>
@@ -103,16 +108,7 @@ export default function KnowledgeCardGrid({ description, model }: CatalogProps<'
         </>
       }
     >
-      {cardNodes.length === 0 ? (
-        <div className='space-y-3 py-8 text-center'>
-          <p role='status' className='text-muted-foreground'>
-            {sourceCards.length ? '没有符合条件的知识卡' : '暂无知识卡'}
-          </p>
-          {sourceCards.length > 0 && <ClearFiltersButton onClick={clearFilters} />}
-        </div>
-      ) : (
-        <CatalogGrid items={cardNodes} {...STANDARD_CATALOG_LAYOUT} />
-      )}
+      <CatalogGrid items={cardNodes} {...STANDARD_CATALOG_LAYOUT} />
     </CatalogPageShell>
   );
 }

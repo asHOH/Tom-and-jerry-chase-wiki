@@ -30,7 +30,8 @@ export default function ItemClient({ description, model }: CatalogProps<'items'>
   const isMobile = useMobile();
 
   const itemsSnapshot = useCatalogData(model);
-  const filteredItems = Object.values(itemsSnapshot).filter(
+  const all = Object.values(itemsSnapshot);
+  const filteredItems = all.filter(
     (item) =>
       types.matches(item.itemtype) &&
       sources.matches(item.itemsource) &&
@@ -41,6 +42,16 @@ export default function ItemClient({ description, model }: CatalogProps<'items'>
     <CatalogPageShell
       title='道具'
       description={description}
+      results={{
+        noun: '道具',
+        count: filteredItems.length,
+        hasData: all.length > 0,
+        onClear: () => {
+          types.clear();
+          sources.clear();
+          factions.clear();
+        },
+      }}
       filters={
         <>
           <FilterRow

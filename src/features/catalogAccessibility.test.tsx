@@ -44,8 +44,12 @@ import SingleItemButton from '@/components/ui/SingleItemButton';
 import { clearTestEditSession, installTestEditSession } from '@/testUtils/editRuntime';
 
 jest.mock('@/context/DarkModeContext', () => ({ useDarkMode: () => [false] }));
-jest.mock('@/features/characters/components/character-grid/CharacterImport', () => () => null);
-jest.mock('@/features/characters/components/character-grid/CharacterCreate', () => () => null);
+jest.mock('@/features/characters/components/character-grid/CharacterImport', () => () => (
+  <button>导入角色</button>
+));
+jest.mock('@/features/characters/components/character-grid/CharacterCreate', () => () => (
+  <button>创建角色</button>
+));
 let mockEditing = false;
 const mockRegisterPublishedRevision = jest.fn(() => () => undefined);
 jest.mock('@/context/EditModeContext', () => ({
@@ -341,6 +345,49 @@ describe('catalog multi-select filters', () => {
     expect(names()).toEqual(['罗宾汉杰瑞', '杰瑞']);
     toggle('泰菲');
     expect(names()).toEqual(['泰菲', '罗宾汉杰瑞', '杰瑞']);
+  });
+
+  it('explains empty item results and resets only the catalog filters with focus', () => {
+    render(
+      <ItemGrid
+        model={catalogModel('items', {
+          A: { ...item, name: 'A', itemtype: '投掷类', itemsource: '常规道具' },
+          B: { ...item, name: 'B', itemtype: '手持类', itemsource: '地图道具' },
+        })}
+      />
+    );
+    toggle('投掷类');
+    toggle('地图道具');
+    expect(screen.getByRole('status')).toHaveTextContent('没有符合条件的道具');
+    fireEvent.click(screen.getByRole('button', { name: '清除筛选' }));
+    expect(results()).toEqual(['A', 'B']);
+    expect(screen.getByRole('button', { name: '投掷类' })).toHaveFocus();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it('distinguishes a missing character source from a filter mismatch', () => {
+    const { rerender } = render(<CharacterGrid factionId='mouse' characters={{}} />);
+    expect(screen.getByRole('status')).toHaveTextContent('暂无角色');
+    expect(screen.queryByRole('button', { name: '清除筛选' })).not.toBeInTheDocument();
+    rerender(
+      <CharacterGrid
+        factionId='mouse'
+        characters={{
+          杰瑞: {
+            id: '杰瑞',
+            imageUrl: character.imageUrl,
+            positioningTags: [{ tagName: '奶酪', level: 3 }],
+          },
+        }}
+      />
+    );
+    toggle('奶酪');
+    toggle('泰菲');
+    expect(screen.getByRole('status')).toHaveTextContent('没有符合条件的角色');
+    fireEvent.click(screen.getByRole('button', { name: '清除筛选' }));
+    expect(screen.getByRole('heading', { name: '杰瑞' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '奶酪' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: '泰菲' })).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('combines item rows, admits either selected faction and restores the original order', () => {
@@ -674,6 +721,13 @@ it('projects only this faction from a ready draft and restores the published gri
       '/characters/user/' + encodeURIComponent('自定义') + '?edit=1'
     );
     expect(screen.queryByText('自定义鼠')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '汤姆' }));
+    expect(screen.getByRole('status')).toHaveTextContent('没有符合条件的自定义角色');
+    expect(screen.getByRole('button', { name: '导入角色' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: '创建角色' })).toBeEnabled();
+    expect(screen.getByRole('link', { name: '查看汤姆角色详情' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '清除筛选' }));
+    expect(screen.getByRole('link', { name: '查看自定义角色详情' })).toBeInTheDocument();
     mockEditing = false;
     rerender(<CharacterGrid factionId='cat' characters={published} />);
     expect(screen.getByAltText('武器1')).toHaveAttribute('src', '/images/published.png');

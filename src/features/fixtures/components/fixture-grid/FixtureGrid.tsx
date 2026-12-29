@@ -30,7 +30,8 @@ export default function FixtureClient({ description, model }: CatalogProps<'fixt
   const isMobile = useMobile();
 
   const fixturesSnapshot = useCatalogData(model);
-  const filteredFixtures = Object.values(fixturesSnapshot).filter(
+  const all = Object.values(fixturesSnapshot);
+  const filteredFixtures = all.filter(
     (fixture) => types.matches(fixture.type) && sources.matches(fixture.source)
   );
 
@@ -38,6 +39,15 @@ export default function FixtureClient({ description, model }: CatalogProps<'fixt
     <CatalogPageShell
       title='地图组件'
       description={description}
+      results={{
+        noun: '地图组件',
+        count: filteredFixtures.length,
+        hasData: all.length > 0,
+        onClear: () => {
+          types.clear();
+          sources.clear();
+        },
+      }}
       filters={
         <>
           <FilterRow

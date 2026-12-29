@@ -27,7 +27,8 @@ export default function MapClient({ description, model }: CatalogProps<'maps'>) 
   const levels = useCatalogFilter(MAP_LEVEL_OPTIONS);
 
   const mapsSnapshot = useCatalogData(model);
-  const filteredMaps = Object.values(mapsSnapshot).filter(
+  const all = Object.values(mapsSnapshot);
+  const filteredMaps = all.filter(
     (map) =>
       types.matches(map.type) &&
       sizes.matches(map.size) &&
@@ -38,6 +39,16 @@ export default function MapClient({ description, model }: CatalogProps<'maps'>) 
     <CatalogPageShell
       title='地图'
       description={description ?? ''}
+      results={{
+        noun: '地图',
+        count: filteredMaps.length,
+        hasData: all.length > 0,
+        onClear: () => {
+          types.clear();
+          sizes.clear();
+          levels.clear();
+        },
+      }}
       filters={
         <>
           <FilterRow

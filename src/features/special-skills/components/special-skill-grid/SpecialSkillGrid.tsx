@@ -51,6 +51,12 @@ export default function SpecialSkillClient({ description, model }: CatalogProps<
     <CatalogPageShell
       title='特技'
       description={description ?? ''}
+      results={{
+        noun: '特技',
+        count: filteredSkills.length,
+        hasData: allSkills.length > 0,
+        onClear: () => setSelectedFaction(null),
+      }}
       filters={
         <FilterRow<FactionId>
           label='阵营筛选:'

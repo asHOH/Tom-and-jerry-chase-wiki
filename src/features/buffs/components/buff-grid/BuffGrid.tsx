@@ -99,6 +99,12 @@ export default function BuffClient({ description, model }: CatalogProps<'buffs'>
     <CatalogPageShell
       title='状态和效果'
       description={description ?? ''}
+      results={{
+        noun: '状态或效果',
+        count: filteredAll.length,
+        hasData: allBuffs.length > 0,
+        onClear: () => setSelectedTypes([]),
+      }}
       filters={
         <FilterRow<'状态' | '类状态' | '瞬时效果' | '持续效果' | '底层效果' | '属性'>
           label='类型:'

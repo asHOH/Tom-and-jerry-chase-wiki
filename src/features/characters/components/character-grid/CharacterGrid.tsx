@@ -71,8 +71,12 @@ export default function CharacterGrid({ factionId, characters }: FactionCharacte
   }, [effectiveCharacters, factionId]);
 
   const avatarOptions = AVATAR_OPTIONS[factionId];
-  const { selected: tags, rowProps: tagRow } = useCatalogFilter(tagOptions);
-  const { selected: avatars, rowProps: avatarRow } = useCatalogFilter(avatarOptions);
+  const { selected: tags, clear: clearTags, rowProps: tagRow } = useCatalogFilter(tagOptions);
+  const {
+    selected: avatars,
+    clear: clearAvatars,
+    rowProps: avatarRow,
+  } = useCatalogFilter(avatarOptions);
 
   const filteredCharacters = useMemo(() => {
     const selectedTags = [...tags];
@@ -131,6 +135,15 @@ export default function CharacterGrid({ factionId, characters }: FactionCharacte
     <CatalogPageShell
       title={faction.name}
       description={faction.description}
+      results={{
+        noun: isEditMode ? '自定义角色' : '角色',
+        count: filteredCharacters.length,
+        hasData: Object.keys(effectiveCharacters).some((id) => !originalIds.has(id)),
+        onClear: () => {
+          clearTags();
+          clearAvatars();
+        },
+      }}
       filters={
         <>
           <FilterRow

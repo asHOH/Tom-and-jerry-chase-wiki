@@ -129,11 +129,10 @@ export default function EntityClient({ description, model }: CatalogProps<'entit
   }
 
   const entitiesSnapshot = useCatalogData(model);
-  const filteredEntities = Object.values(entitiesSnapshot as Record<string, Entity>).filter(
-    (entity: Entity) => {
-      return matchesType(entity) && matchesFaction(entity) && matchesTag(entity);
-    }
-  );
+  const all = Object.values(entitiesSnapshot as Record<string, Entity>);
+  const filteredEntities = all.filter((entity: Entity) => {
+    return matchesType(entity) && matchesFaction(entity) && matchesTag(entity);
+  });
 
   const entityCardNodes = useMemo(() => {
     return filteredEntities.map((entity) => (
@@ -147,6 +146,16 @@ export default function EntityClient({ description, model }: CatalogProps<'entit
     <CatalogPageShell
       title='衍生物'
       description={description ?? ''}
+      results={{
+        noun: '衍生物',
+        count: filteredEntities.length,
+        hasData: all.length > 0,
+        onClear: () => {
+          setSelectedTypes([]);
+          setSelectedFactions([]);
+          setSelectedTags([]);
+        },
+      }}
       filters={
         <>
           {/* 类型筛选 */}
@@ -248,19 +257,13 @@ export default function EntityClient({ description, model }: CatalogProps<'entit
         </>
       }
     >
-      {entityCardNodes.length > 0 ? (
-        <CatalogGrid
-          items={entityCardNodes}
-          minItemWidth={150}
-          mobileMinItemWidth={110}
-          estimatedRowHeight={240}
-          mobileEstimatedRowHeight={180}
-        />
-      ) : (
-        <div className='col-span-full flex items-center justify-center py-12 text-lg text-gray-500 dark:text-gray-400'>
-          未筛选到任何结果
-        </div>
-      )}
+      <CatalogGrid
+        items={entityCardNodes}
+        minItemWidth={150}
+        mobileMinItemWidth={110}
+        estimatedRowHeight={240}
+        mobileEstimatedRowHeight={180}
+      />
     </CatalogPageShell>
   );
 }
