@@ -3,13 +3,10 @@
 import { useMemo, useState } from 'react';
 
 import { getEntityTypeColors, getFactionButtonColors } from '@/lib/design';
-import type { PublishedGameDataByType } from '@/lib/gameData/published/types';
 import { getSpecifyTypePositioningTagTooltipContent } from '@/lib/tooltipUtils';
-import { useEditableDomain } from '@/hooks/useEditableGameData';
-import { usePublishedRevision } from '@/hooks/usePublishedRevision';
 import { FACTION_FULL_NAMES } from '@/constants/factions';
-import { entities } from '@/data/static';
 import type { Entity, Entitytaglist, Entitytypelist, FactionId } from '@/data/types';
+import { useCatalogData, type CatalogProps } from '@/features/shared/catalog/useCatalogData';
 import { CatalogGrid, CatalogGridItem } from '@/components/ui/CatalogGrid';
 import CatalogPageShell from '@/components/ui/CatalogPageShell';
 import FilterRow from '@/components/ui/FilterRow';
@@ -58,14 +55,7 @@ const ENTITY_TAG_OPTIONS: Entitytaglist[] = [
   '特殊',
 ];
 
-type Props = {
-  description?: string;
-  data?: PublishedGameDataByType['entities'];
-  publishedRevision?: `v1:${string}`;
-};
-
-export default function EntityClient({ description, data = entities, publishedRevision }: Props) {
-  usePublishedRevision('entities', publishedRevision);
+export default function EntityClient({ description, model }: CatalogProps<'entities'>) {
   // 基础筛选状态
   const [selectedTypes, setSelectedTypes] = useState<Entitytypelist[]>([]);
   const [selectedFactions, setSelectedFactions] = useState<(FactionId | 'other')[]>([]);
@@ -138,7 +128,7 @@ export default function EntityClient({ description, data = entities, publishedRe
     }
   }
 
-  const [entitiesSnapshot] = useEditableDomain('entities', data);
+  const entitiesSnapshot = useCatalogData(model);
   const filteredEntities = Object.values(entitiesSnapshot as Record<string, Entity>).filter(
     (entity: Entity) => {
       return matchesType(entity) && matchesFaction(entity) && matchesTag(entity);

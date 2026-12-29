@@ -19,11 +19,5 @@ export const metadata: Metadata = generatePageMetadata({
 
 export default async function FixturesPage() {
   const readModel = await getPublishedDomainReadModel('fixtures');
-  return (
-    <FixtureClient
-      description={DESCRIPTION}
-      data={readModel.data}
-      publishedRevision={readModel.revision}
-    />
-  );
+  return <FixtureClient description={DESCRIPTION} model={readModel} />;
 }

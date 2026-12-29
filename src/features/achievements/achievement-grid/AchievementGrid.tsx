@@ -3,31 +3,19 @@
 import { useMemo, useState } from 'react';
 
 import { getFactionButtonColors } from '@/lib/design';
-import type { PublishedGameDataByType } from '@/lib/gameData/published/types';
-import { useEditableDomain } from '@/hooks/useEditableGameData';
-import { usePublishedRevision } from '@/hooks/usePublishedRevision';
 import { FACTION_FULL_NAMES } from '@/constants/factions';
-import { achievements } from '@/data/static';
 import type { FactionId } from '@/data/types';
+import { useCatalogData, type CatalogProps } from '@/features/shared/catalog/useCatalogData';
 import { CatalogGrid, CatalogGridItem } from '@/components/ui/CatalogGrid';
 import CatalogPageShell from '@/components/ui/CatalogPageShell';
 import FilterRow from '@/components/ui/FilterRow';
 
 import AchievementCardDisplay from './AchievementCardDisplay';
 
-type AchievementGridProps = {
-  data?: PublishedGameDataByType['achievements'];
-  publishedRevision?: `v1:${string}`;
-};
-
-export default function AchievementGridClient({
-  data = achievements,
-  publishedRevision,
-}: AchievementGridProps) {
-  usePublishedRevision('achievements', publishedRevision);
+export default function AchievementGrid({ model }: CatalogProps<'achievements'>) {
   const [selectedFaction, setSelectedFaction] = useState<FactionId | null>(null);
 
-  const [achievementsSnapshot] = useEditableDomain('achievements', data);
+  const achievementsSnapshot = useCatalogData(model);
   const achievementCardNodes = useMemo(() => {
     const filteredAchievements = selectedFaction
       ? Object.values(achievementsSnapshot[selectedFaction])

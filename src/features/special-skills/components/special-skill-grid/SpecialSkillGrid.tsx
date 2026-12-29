@@ -3,33 +3,19 @@
 import { useMemo, useState } from 'react';
 
 import { getFactionButtonColors } from '@/lib/design';
-import type { PublishedGameDataByType } from '@/lib/gameData/published/types';
-import { useEditableDomain } from '@/hooks/useEditableGameData';
-import { usePublishedRevision } from '@/hooks/usePublishedRevision';
 import { FACTION_FULL_NAMES } from '@/constants/factions';
-import { specialSkills } from '@/data/static';
 import type { FactionId } from '@/data/types';
+import { useCatalogData, type CatalogProps } from '@/features/shared/catalog/useCatalogData';
 import { CatalogGrid, CatalogGridItem } from '@/components/ui/CatalogGrid';
 import CatalogPageShell from '@/components/ui/CatalogPageShell';
 import EntityCardFrame from '@/components/ui/EntityCardFrame';
 import FilterRow from '@/components/ui/FilterRow';
 import GameImage from '@/components/ui/GameImage';
 
-type Props = {
-  description?: string;
-  data?: PublishedGameDataByType['specialSkills'];
-  publishedRevision?: `v1:${string}`;
-};
-
-export default function SpecialSkillClient({
-  description,
-  data = specialSkills,
-  publishedRevision,
-}: Props) {
-  usePublishedRevision('specialSkills', publishedRevision);
+export default function SpecialSkillClient({ description, model }: CatalogProps<'specialSkills'>) {
   const [selectedFaction, setSelectedFaction] = useState<FactionId | null>(null);
 
-  const [specialSkillsSnapshot] = useEditableDomain('specialSkills', data);
+  const specialSkillsSnapshot = useCatalogData(model);
   const allSkills = [
     ...Object.values(specialSkillsSnapshot.cat),
     ...Object.values(specialSkillsSnapshot.mouse),

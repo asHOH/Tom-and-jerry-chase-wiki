@@ -2,9 +2,8 @@ import type { Metadata } from 'next';
 
 import { getPublishedDomainReadModel } from '@/lib/gameData/published/publishedSnapshot';
 import { generatePageMetadata, getCanonicalUrl } from '@/lib/metadataUtils';
+import AchievementGrid from '@/features/achievements/achievement-grid/AchievementGrid';
 import PageShell from '@/components/ui/PageShell';
-
-import AchievementGridClient from './AchievementGridClient';
 
 export const dynamic = 'force-static';
 
@@ -19,7 +18,7 @@ export default async function AchievementsPage() {
 
   return (
     <PageShell width='maximum' className='py-8'>
-      <AchievementGridClient data={readModel.data} publishedRevision={readModel.revision} />
+      <AchievementGrid model={readModel} />
     </PageShell>
   );
 }

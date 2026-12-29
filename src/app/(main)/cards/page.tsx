@@ -19,11 +19,5 @@ export const metadata: Metadata = generatePageMetadata({
 
 export default async function CardsPage() {
   const readModel = await getPublishedDomainReadModel('cards');
-  return (
-    <KnowledgeCardClient
-      description={DESCRIPTION}
-      data={readModel.data}
-      publishedRevision={readModel.revision}
-    />
-  );
+  return <KnowledgeCardClient description={DESCRIPTION} model={readModel} />;
 }

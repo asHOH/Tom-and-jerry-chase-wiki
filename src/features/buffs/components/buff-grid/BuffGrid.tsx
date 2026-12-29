@@ -4,11 +4,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 
 import { getBuffTypeColors } from '@/lib/design';
-import type { PublishedGameDataByType } from '@/lib/gameData/published/types';
-import { useEditableDomain } from '@/hooks/useEditableGameData';
-import { usePublishedRevision } from '@/hooks/usePublishedRevision';
-import { buffs } from '@/data/static';
 import type { Buff } from '@/data/types';
+import { useCatalogData, type CatalogProps } from '@/features/shared/catalog/useCatalogData';
 import { CatalogGridItem } from '@/components/ui/CatalogGrid';
 import CatalogPageShell from '@/components/ui/CatalogPageShell';
 import FilterRow from '@/components/ui/FilterRow';
@@ -79,19 +76,12 @@ function BuffSection({ title, buffs }: BuffSectionProps) {
   );
 }
 
-type Props = {
-  description?: string;
-  data?: PublishedGameDataByType['buffs'];
-  publishedRevision?: `v1:${string}`;
-};
-
-export default function BuffClient({ description, data = buffs, publishedRevision }: Props) {
-  usePublishedRevision('buffs', publishedRevision);
+export default function BuffClient({ description, model }: CatalogProps<'buffs'>) {
   const [selectedTypes, setSelectedTypes] = useState<
     ('状态' | '类状态' | '瞬时效果' | '持续效果' | '底层效果' | '属性')[]
   >([]);
 
-  const [buffsSnapshot] = useEditableDomain('buffs', data);
+  const buffsSnapshot = useCatalogData(model);
   const allBuffs = Object.values(buffsSnapshot as Record<string, Buff>);
   const filteredAll = allBuffs.filter((buff) => {
     if (selectedTypes.length === 0) return true;

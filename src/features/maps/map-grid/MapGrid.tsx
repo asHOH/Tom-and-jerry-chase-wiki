@@ -1,12 +1,9 @@
 'use client';
 
 import { getMapLevelColors, getMapSizeColors, getMapTypeColors } from '@/lib/design';
-import type { PublishedGameDataByType } from '@/lib/gameData/published/types';
-import { useEditableDomain } from '@/hooks/useEditableGameData';
-import { usePublishedRevision } from '@/hooks/usePublishedRevision';
-import { maps } from '@/data/static';
 import type { MapSize, mapTypes, studyLevel } from '@/data/types';
 import { catalogTagTooltip } from '@/features/shared/catalog/catalogTagTooltip';
+import { useCatalogData, type CatalogProps } from '@/features/shared/catalog/useCatalogData';
 import { useCatalogFilter } from '@/features/shared/catalog/useCatalogFilter';
 import { NamedCatalogGrid } from '@/components/ui/CatalogGrid';
 import CatalogPageShell from '@/components/ui/CatalogPageShell';
@@ -24,19 +21,12 @@ const MAP_LEVEL_OPTIONS: (studyLevel | '其它')[] = [
   '其它',
 ];
 
-type Props = {
-  description?: string;
-  data?: PublishedGameDataByType['maps'];
-  publishedRevision?: `v1:${string}`;
-};
-
-export default function MapClient({ description, data = maps, publishedRevision }: Props) {
-  usePublishedRevision('maps', publishedRevision);
+export default function MapClient({ description, model }: CatalogProps<'maps'>) {
   const types = useCatalogFilter(MAP_TYPE_OPTIONS);
   const sizes = useCatalogFilter(MAP_SIZE_OPTIONS);
   const levels = useCatalogFilter(MAP_LEVEL_OPTIONS);
 
-  const [mapsSnapshot] = useEditableDomain('maps', data);
+  const mapsSnapshot = useCatalogData(model);
   const filteredMaps = Object.values(mapsSnapshot).filter(
     (map) =>
       types.matches(map.type) &&

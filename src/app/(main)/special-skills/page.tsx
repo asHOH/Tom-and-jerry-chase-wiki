@@ -19,11 +19,5 @@ export const metadata: Metadata = generatePageMetadata({
 
 export default async function SpecialSkillsPage() {
   const readModel = await getPublishedDomainReadModel('specialSkills');
-  return (
-    <SpecialSkillClient
-      description={DESCRIPTION}
-      data={readModel.data}
-      publishedRevision={readModel.revision}
-    />
-  );
+  return <SpecialSkillClient description={DESCRIPTION} model={readModel} />;
 }

@@ -3,14 +3,10 @@
 import { useId, useRef, useState } from 'react';
 
 import { getCardRankColors, getFactionButtonColors } from '@/lib/design';
-import type { PublishedGameDataByType } from '@/lib/gameData/published/types';
 import { sortCardsByRank } from '@/lib/sortingUtils';
-import { useEditableDomain } from '@/hooks/useEditableGameData';
-import { usePublishedRevision } from '@/hooks/usePublishedRevision';
-import { useEditMode } from '@/context/EditModeContext';
 import { FACTION_FULL_NAMES } from '@/constants/factions';
-import { cards } from '@/data/static';
 import type { FactionId } from '@/data/types';
+import { useCatalogData, type CatalogProps } from '@/features/shared/catalog/useCatalogData';
 import { useCatalogFilter } from '@/features/shared/catalog/useCatalogFilter';
 import { CatalogGrid, CatalogGridItem, STANDARD_CATALOG_LAYOUT } from '@/components/ui/CatalogGrid';
 import CatalogPageShell from '@/components/ui/CatalogPageShell';
@@ -24,23 +20,14 @@ import KnowledgeCardDisplay from './KnowledgeCardDisplay';
 const COST_LIMITS: [number, number] = [2, 7];
 const RANK_OPTIONS = ['S', 'A', 'B', 'C'] as const;
 
-type Props = {
-  description?: string;
-  data?: PublishedGameDataByType['cards'];
-  publishedRevision?: `v1:${string}`;
-};
-
-export default function KnowledgeCardGrid({ description, data = cards, publishedRevision }: Props) {
-  usePublishedRevision('cards', publishedRevision);
-  const { isEditMode } = useEditMode();
-  const [cardsEditSnapshot] = useEditableDomain('cards', data);
+export default function KnowledgeCardGrid({ description, model }: CatalogProps<'cards'>) {
+  const sourceCards = Object.values(useCatalogData(model));
   const ranks = useCatalogFilter(RANK_OPTIONS);
   const [costRange, setCostRange] = useState(COST_LIMITS);
   const [selectedFaction, setSelectedFaction] = useState<FactionId | null>(null);
   const costLabelId = useId();
   const lowerInputRef = useRef<HTMLInputElement>(null);
 
-  const sourceCards = Object.values(isEditMode ? cardsEditSnapshot : data);
   const filteredCards = sourceCards.filter(
     (card) =>
       ranks.matches(card.rank) &&

@@ -1,11 +1,8 @@
 'use client';
 
 import { getModeTypeColors } from '@/lib/design';
-import type { PublishedGameDataByType } from '@/lib/gameData/published/types';
-import { useEditableDomain } from '@/hooks/useEditableGameData';
-import { usePublishedRevision } from '@/hooks/usePublishedRevision';
-import { modes } from '@/data/static';
 import type { ModeTypeList } from '@/data/types';
+import { useCatalogData, type CatalogProps } from '@/features/shared/catalog/useCatalogData';
 import { useCatalogFilter } from '@/features/shared/catalog/useCatalogFilter';
 import { NamedCatalogGrid } from '@/components/ui/CatalogGrid';
 import CatalogPageShell from '@/components/ui/CatalogPageShell';
@@ -13,19 +10,12 @@ import FilterRow from '@/components/ui/FilterRow';
 
 import ModeCardDisplay from './ModeCardDisplay';
 
-type Props = {
-  description?: string;
-  data?: PublishedGameDataByType['modes'];
-  publishedRevision?: `v1:${string}`;
-};
-
 const MODE_TYPE_OPTIONS: ModeTypeList[] = ['经典模式', '休闲模式', '特殊模式', '限时模式'];
 
-export default function ModeClient({ description, data = modes, publishedRevision }: Props) {
-  usePublishedRevision('modes', publishedRevision);
+export default function ModeClient({ description, model }: CatalogProps<'modes'>) {
   const types = useCatalogFilter(MODE_TYPE_OPTIONS);
 
-  const [modesSnapshot] = useEditableDomain('modes', data);
+  const modesSnapshot = useCatalogData(model);
   const filteredModes = Object.values(modesSnapshot).filter((mode) => types.matches(mode.type));
 
   return (

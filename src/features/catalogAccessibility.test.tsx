@@ -6,6 +6,10 @@ import {
 } from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 
+import type {
+  PublishedDomainReadModel,
+  PublishedGameDataByType,
+} from '@/lib/gameData/published/types';
 import { useMobile } from '@/hooks/useMediaQuery';
 import {
   achievements,
@@ -43,8 +47,10 @@ jest.mock('@/context/DarkModeContext', () => ({ useDarkMode: () => [false] }));
 jest.mock('@/features/characters/components/character-grid/CharacterImport', () => () => null);
 jest.mock('@/features/characters/components/character-grid/CharacterCreate', () => () => null);
 let mockEditing = false;
+const mockRegisterPublishedRevision = jest.fn(() => () => undefined);
 jest.mock('@/context/EditModeContext', () => ({
   useEditMode: () => ({
+    registerPublishedRevision: mockRegisterPublishedRevision,
     isEditMode: mockEditing,
     isEditModeRequested: mockEditing,
     runtimeStatus: 'ready',
@@ -84,6 +90,14 @@ afterAll(() => {
   global.ResizeObserver = originalResizeObserver;
 });
 
+function catalogModel<K extends keyof PublishedGameDataByType>(
+  entityType: K,
+  data: PublishedGameDataByType[K],
+  revision: PublishedDomainReadModel<K>['revision'] = 'v1:test'
+): PublishedDomainReadModel<K> {
+  return { entityType, data, revision };
+}
+
 const map = Object.values(maps)[0]!;
 const fixture = Object.values(fixtures)[0]!;
 const mode = Object.values(modes)[0]!;
@@ -98,49 +112,60 @@ const character = characters['汤姆']!;
 it.each([
   {
     kind: 'map grid',
-    content: <MapGrid data={{ [map.name]: map }} />,
+    content: <MapGrid model={catalogModel('maps', { [map.name]: map })} />,
     label: `查看${map.name}地图详情`,
     href: `/maps/${encodeURIComponent(map.name)}`,
   },
   {
     kind: 'fixture grid',
-    content: <FixtureGrid data={{ [fixture.name]: fixture }} />,
+    content: <FixtureGrid model={catalogModel('fixtures', { [fixture.name]: fixture })} />,
     label: `查看${fixture.name}物件详情`,
     href: `/fixtures/${encodeURIComponent(fixture.name)}`,
   },
   {
     kind: 'mode grid',
-    content: <ModeGrid data={{ [mode.name]: mode }} />,
+    content: <ModeGrid model={catalogModel('modes', { [mode.name]: mode })} />,
     label: `查看${mode.name}模式详情`,
     href: `/modes/${encodeURIComponent(mode.name)}`,
   },
   {
     kind: 'item grid',
-    content: <ItemGrid data={{ [item.name]: item }} />,
+    content: <ItemGrid model={catalogModel('items', { [item.name]: item })} />,
     label: `查看${item.name}道具详情`,
     href: `/items/${encodeURIComponent(item.name)}`,
   },
   {
     kind: 'entity grid',
-    content: <EntityGrid data={{ [entity.name]: entity }} />,
+    content: <EntityGrid model={catalogModel('entities', { [entity.name]: entity })} />,
     label: `查看${entity.name}衍生物详情`,
     href: `/entities/${encodeURIComponent(entity.name)}`,
   },
   {
     kind: 'buff grid',
-    content: <BuffGrid data={{ [buff.name]: buff }} />,
+    content: <BuffGrid model={catalogModel('buffs', { [buff.name]: buff })} />,
     label: `查看${buff.name}效果详情`,
     href: `/buffs/${encodeURIComponent(buff.name)}`,
   },
   {
     kind: 'achievement grid',
-    content: <AchievementGrid data={{ cat: { [achievement.name]: achievement }, mouse: {} }} />,
+    content: (
+      <AchievementGrid
+        model={catalogModel('achievements', {
+          cat: { [achievement.name]: achievement },
+          mouse: {},
+        })}
+      />
+    ),
     label: `查看${achievement.name}成就详情`,
     href: `/achievements/cat/${encodeURIComponent(achievement.name)}`,
   },
   {
     kind: 'special-skill grid',
-    content: <SpecialSkillGrid data={{ cat: { [skill.name]: skill }, mouse: {} }} />,
+    content: (
+      <SpecialSkillGrid
+        model={catalogModel('specialSkills', { cat: { [skill.name]: skill }, mouse: {} })}
+      />
+    ),
     label: `查看${skill.name}特技详情`,
     href: `/special-skills/cat/${encodeURIComponent(skill.name)}`,
   },
@@ -221,10 +246,10 @@ it.each([
 it('keeps fixture labels and clipping for single and multiple types', () => {
   render(
     <FixtureGrid
-      data={{
+      model={catalogModel('fixtures', {
         A: { ...fixture, name: 'A', type: '可交互' },
         B: { ...fixture, name: 'B', type: ['NPC', '可交互', '平台类'] },
-      }}
+      })}
     />
   );
   const [single, multiple] = screen.getAllByRole('group', { name: '物件属性' });
@@ -237,7 +262,9 @@ it('retains full-size long knowledge-card titles and padding on mobile', () => {
   jest.mocked(useMobile).mockReturnValue(true);
   try {
     const id = '六字知识卡名';
-    render(<KnowledgeCardGrid data={{ [id]: { ...cards['回家']!, id } }} />);
+    render(
+      <KnowledgeCardGrid model={catalogModel('cards', { [id]: { ...cards['回家']!, id } })} />
+    );
     const title = screen.getByRole('heading', { name: id });
     expect(title).toHaveClass('mb-1', 'text-lg');
     expect(title.parentElement).toHaveClass('px-3');
@@ -263,13 +290,13 @@ describe('catalog multi-select filters', () => {
     const base = { ...cards['回家']!, cost: 5 };
     render(
       <KnowledgeCardGrid
-        data={{
+        model={catalogModel('cards', {
           A: { ...base, id: 'A', rank: 'A' },
           B: { ...base, id: 'B', rank: 'S' },
           C: { ...base, id: 'C', rank: 'A', cost: 6 },
           D: { ...base, id: 'D', rank: 'S', factionId: 'cat' },
           E: { ...base, id: 'E', rank: 'B' },
-        }}
+        })}
       />
     );
     toggle('鼠阵营');
@@ -320,12 +347,12 @@ describe('catalog multi-select filters', () => {
     const shared = { imageUrl: item.imageUrl, itemtype: '投掷类', itemsource: '常规道具' } as const;
     render(
       <ItemGrid
-        data={{
+        model={catalogModel('items', {
           D: { ...shared, name: 'D', itemsource: '地图道具' },
           A: { ...shared, name: 'A' },
           B: { ...shared, name: 'B', factionId: 'cat' },
           C: { ...shared, name: 'C', factionId: 'mouse', itemtype: '手持类' },
-        }}
+        })}
       />
     );
     toggle('猫阵营专用');
@@ -347,11 +374,11 @@ describe('catalog multi-select filters', () => {
   it('matches any fixture type and restricts the result to the selected source', () => {
     render(
       <FixtureGrid
-        data={{
+        model={catalogModel('fixtures', {
           A: { ...fixture, name: 'A', type: ['组件类', '平台类'], source: '地图组件' },
           B: { ...fixture, name: 'B', type: '平台类', source: '通用组件' },
           C: { ...fixture, name: 'C', type: '地面类', source: '地图组件' },
-        }}
+        })}
       />
     );
     toggle('平台类');
@@ -366,11 +393,11 @@ describe('catalog multi-select filters', () => {
     const base = { imageUrl: map.imageUrl, type: '常规地图' } as const;
     render(
       <MapGrid
-        data={{
+        model={catalogModel('maps', {
           A: { ...base, name: 'A' },
           B: { ...base, name: 'B', size: '小型', type: '娱乐地图' },
           C: { ...base, name: 'C', size: '小型', studyLevelUnlock: '高级学业' },
-        }}
+        })}
       />
     );
     toggle('其它');
@@ -384,12 +411,14 @@ describe('catalog multi-select filters', () => {
 
   it('applies the active mode filter to replacement data, including runtime type arrays', () => {
     const classic = { ...mode, name: 'A', type: '经典模式' } as const;
-    const { rerender } = render(<ModeGrid data={{ A: classic }} />);
+    const { rerender } = render(<ModeGrid model={catalogModel('modes', { A: classic })} />);
     toggle('限时模式');
     expect(results()).toEqual([]);
     // Mode.type declares a single value, but the grid also accepts lists at runtime.
     const type = ['休闲模式', '限时模式'] as unknown as typeof mode.type;
-    rerender(<ModeGrid data={{ A: classic, B: { ...mode, name: 'B', type } }} />);
+    rerender(
+      <ModeGrid model={catalogModel('modes', { A: classic, B: { ...mode, name: 'B', type } })} />
+    );
     expect(results()).toEqual(['B']);
   });
 });
@@ -398,7 +427,10 @@ it('switches achievement factions and clears the active faction on a second tap'
   const mouse = Object.values(achievements.mouse)[0]!;
   render(
     <AchievementGrid
-      data={{ cat: { [achievement.name]: achievement }, mouse: { [mouse.name]: mouse } }}
+      model={catalogModel('achievements', {
+        cat: { [achievement.name]: achievement },
+        mouse: { [mouse.name]: mouse },
+      })}
     />
   );
   const catButton = screen.getByRole('button', { name: '猫阵营' });
@@ -417,7 +449,10 @@ it('switches achievement factions and clears the active faction on a second tap'
 it('keeps achievement text accessible after a failed thumbnail and retries a changed URL', () => {
   const grid = (imageUrl: string) => (
     <AchievementGrid
-      data={{ cat: { [achievement.name]: { ...achievement, imageUrl } }, mouse: {} }}
+      model={catalogModel('achievements', {
+        cat: { [achievement.name]: { ...achievement, imageUrl } },
+        mouse: {},
+      })}
     />
   );
   const { rerender } = render(grid('/missing.png'));
@@ -433,7 +468,11 @@ it('keeps achievement text accessible after a failed thumbnail and retries a cha
 it('exposes both cost bounds, permits equal costs and resets every filter from no results', () => {
   const catCard = cards['乘胜追击']!;
   const mouseCard = cards['回家']!;
-  render(<KnowledgeCardGrid data={{ [catCard.id]: catCard, [mouseCard.id]: mouseCard }} />);
+  render(
+    <KnowledgeCardGrid
+      model={catalogModel('cards', { [catCard.id]: catCard, [mouseCard.id]: mouseCard })}
+    />
+  );
   const lower = screen.getByRole('slider', { name: '最低费用' });
   const upper = screen.getByRole('slider', { name: '最高费用' });
   const faction = screen.getByRole('button', { name: '鼠阵营' });
@@ -460,7 +499,7 @@ it('exposes both cost bounds, permits equal costs and resets every filter from n
 });
 
 it('distinguishes scrolling from a cost tap and keeps the opposite bound fixed across a drag', () => {
-  render(<KnowledgeCardGrid data={{}} />);
+  render(<KnowledgeCardGrid model={catalogModel('cards', {})} />);
   const lower = screen.getByRole('slider', { name: '最低费用' });
   const upper = screen.getByRole('slider', { name: '最高费用' });
   const track = screen
@@ -494,9 +533,22 @@ it('distinguishes scrolling from a cost tap and keeps the opposite bound fixed a
 });
 
 it('does not suggest clearing filters when no knowledge cards were supplied', () => {
-  render(<KnowledgeCardGrid data={{}} />);
+  render(<KnowledgeCardGrid model={catalogModel('cards', {})} />);
   expect(screen.getByRole('status')).toHaveTextContent('暂无知识卡');
   expect(screen.queryByRole('button', { name: '清除筛选' })).not.toBeInTheDocument();
+});
+
+it('registers the cards revision and shows a ready draft even when the published list is empty', () => {
+  const session = installTestEditSession({ cards: { 回家: cards['回家']! } });
+  try {
+    mockEditing = true;
+    render(<KnowledgeCardGrid model={catalogModel('cards', {})} />);
+    expect(mockRegisterPublishedRevision).toHaveBeenCalledWith('cards', 'v1:test');
+    expect(screen.getByRole('heading', { name: '回家' })).toBeInTheDocument();
+  } finally {
+    mockEditing = false;
+    clearTestEditSession(session);
+  }
 });
 
 it('keeps buff groups and cards in first-seen order before ungrouped cards when filtering', () => {
@@ -512,7 +564,9 @@ it('keeps buff groups and cards in first-seen order before ungrouped cards when 
     { ...buff, name: '独立状态乙', type: '状态', class: '' },
   ];
   const { rerender } = render(
-    <BuffGrid data={Object.fromEntries(entries.map((entry) => [entry.name, entry]))} />
+    <BuffGrid
+      model={catalogModel('buffs', Object.fromEntries(entries.map((entry) => [entry.name, entry])))}
+    />
   );
   const cardNames = () => screen.queryAllByRole('heading', { level: 3 }).map((h) => h.textContent);
   const sectionNames = () =>
@@ -548,9 +602,35 @@ it('keeps buff groups and cards in first-seen order before ungrouped cards when 
   expect(sectionNames()).toEqual(['状态']);
   expect(cardNames()).toEqual(allNames.slice(0, 5));
 
-  rerender(<BuffGrid data={{}} />);
+  rerender(<BuffGrid model={catalogModel('buffs', {})} />);
   expect(sectionNames()).toEqual([]);
   expect(cardNames()).toEqual([]);
+});
+
+it('replaces the registered catalog revision and restores the latest published data after editing', () => {
+  const unregister = jest.fn();
+  mockRegisterPublishedRevision.mockReturnValueOnce(unregister);
+  const published = catalogModel('items', { A: { ...item, name: 'A' } }, 'v1:first');
+  const updated = catalogModel('items', { B: { ...item, name: 'B' } }, 'v1:second');
+  const session = installTestEditSession({ items: { C: { ...item, name: 'C' } } });
+  try {
+    const { rerender } = render(<ItemGrid model={published} />);
+    expect(mockRegisterPublishedRevision).toHaveBeenCalledWith('items', 'v1:first');
+    expect(screen.getByRole('link')).toHaveAccessibleName('查看A道具详情');
+
+    mockEditing = true;
+    rerender(<ItemGrid model={updated} />);
+    expect(unregister).toHaveBeenCalledTimes(1);
+    expect(mockRegisterPublishedRevision).toHaveBeenLastCalledWith('items', 'v1:second');
+    expect(screen.getByRole('link')).toHaveAccessibleName('查看C道具详情');
+
+    mockEditing = false;
+    rerender(<ItemGrid model={updated} />);
+    expect(screen.getByRole('link')).toHaveAccessibleName('查看B道具详情');
+  } finally {
+    mockEditing = false;
+    clearTestEditSession(session);
+  }
 });
 
 it('projects only this faction from a ready draft and restores the published grid on exit', () => {
