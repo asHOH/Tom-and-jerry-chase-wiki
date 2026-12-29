@@ -34,6 +34,7 @@ beforeEach(() => {
   const profiles = [
     createActorProfileFixture({
       name: '测试猫',
+      hpRecovery: 3.456,
       attackRange: 250,
       deformCooldown: 12,
       shoppingDelay: 1.25,
@@ -86,6 +87,16 @@ describe('character ranking utilities', () => {
     expect(propertyInfo).toBeDefined();
     expect(propertyInfo?.getValue(getActorProfile('测试猫'))).toBe(getExpectedValue('测试猫'));
     expect(propertyInfo?.getValue(getActorProfile('测试鼠'))).toBe(getExpectedValue('测试鼠'));
+  });
+
+  it.each<[string, RankableProperty, string]>([
+    ['测试猫', 'hpRecovery', '3.46'],
+    ['测试猫', 'shoppingDelay', '1.25s'],
+    ['测试鼠', 'jumpSpeed', '16/s'],
+    ['测试鼠', 'cheesePushSpeed', '3.5%/s'],
+  ])('formats %s %s with its declared unit', (name, property, expected) => {
+    const [ranked] = rankCharactersByProperty(selectCharacters(name), property);
+    expect(ranked?.formattedValue).toBe(expected);
   });
 
   it('sorts lower cooldowns first', () => {
