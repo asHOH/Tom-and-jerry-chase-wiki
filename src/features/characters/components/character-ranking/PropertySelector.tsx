@@ -1,14 +1,14 @@
 'use client';
 
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 
 import { getFactionButtonColors } from '@/lib/design';
 import { FACTION_FULL_NAMES } from '@/constants/factions';
 import type { FactionId } from '@/data/types';
 import {
   getPropertiesForFaction,
-  PropertyInfo,
-  RankableProperty,
+  type PropertyInfo,
+  type RankableProperty,
 } from '@/features/characters/utils/ranking';
 import FilterRow from '@/components/ui/FilterRow';
 import Tooltip from '@/components/ui/Tooltip';
@@ -25,13 +25,12 @@ interface PropertySelectorProps {
 
 function PropertySelector({
   currentProperty,
+  factionId,
   view = 'cards',
   tableColumns = ['rank', 'character', 'rankingValue'],
   onPropertyChange,
 }: PropertySelectorProps) {
   const router = useRouter();
-
-  const factionId = (useSearchParams().get('faction') ?? undefined) as FactionId | undefined;
 
   const availableProperties = getPropertiesForFaction(factionId);
 
@@ -50,16 +49,24 @@ function PropertySelector({
 
   const handlePropertySelect = (property: RankableProperty) => {
     onPropertyChange(property);
-    // Update URL without causing page reload
-    const url = rankingUrl(property, factionId);
-    router.push(url, { scroll: false });
+    router.push(rankingUrl(property, factionId), { scroll: false });
   };
 
-  // Helper to render label with tooltip
-  const propertyLabel = (p: PropertyInfo) => (
-    <Tooltip content={p.description} className='cursor-pointer border-none'>
-      {p.label}
-    </Tooltip>
+  const propertyRow = (label: string, properties: readonly PropertyInfo[]) => (
+    <FilterRow
+      label={label}
+      options={properties.map(({ key }) => key)}
+      isActive={(key) => key === currentProperty}
+      onToggle={handlePropertySelect}
+      getOptionLabel={(key) => {
+        const property = properties.find((option) => option.key === key)!;
+        return (
+          <Tooltip content={property.description} className='cursor-pointer border-none'>
+            {property.label}
+          </Tooltip>
+        );
+      }}
+    />
   );
 
   const exclusiveProperty = factionSpecificProperties.find((p) => p.key === currentProperty);
@@ -69,35 +76,14 @@ function PropertySelector({
       <header className='mb-8 space-y-4 px-4 text-center'>
         {/* Filters wrapper */}
         <div className='mx-auto w-full max-w-2xl space-y-0 md:px-2'>
-          {/* 通用属性 */}
-          <FilterRow<RankableProperty>
-            label='通用属性:'
-            options={commonProperties.map((p) => p.key)}
-            isActive={(opt) => currentProperty === opt}
-            onToggle={(opt) => handlePropertySelect(opt)}
-            getOptionLabel={(opt) => {
-              const p = commonProperties.find((x) => x.key === opt)!;
-              return propertyLabel(p);
-            }}
-          />
-
-          {/* 阵营专属属性 */}
-          {factionSpecificProperties.length > 0 && (
-            <FilterRow<RankableProperty>
-              label={
-                factionId === 'cat' || factionId === 'mouse'
-                  ? `${FACTION_FULL_NAMES[factionId]}专属:`
-                  : '阵营专属:'
-              }
-              options={factionSpecificProperties.map((p) => p.key)}
-              isActive={(opt) => currentProperty === opt}
-              onToggle={(opt) => handlePropertySelect(opt)}
-              getOptionLabel={(opt) => {
-                const p = factionSpecificProperties.find((x) => x.key === opt)!;
-                return propertyLabel(p);
-              }}
-            />
-          )}
+          {propertyRow('通用属性:', commonProperties)}
+          {factionSpecificProperties.length > 0 &&
+            propertyRow(
+              factionId === 'cat' || factionId === 'mouse'
+                ? `${FACTION_FULL_NAMES[factionId]}专属:`
+                : '阵营专属:',
+              factionSpecificProperties
+            )}
 
           {/* 阵营筛选 */}
           <FilterRow<'all' | FactionId>

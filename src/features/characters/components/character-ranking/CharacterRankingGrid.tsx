@@ -101,6 +101,18 @@ export default function CharacterRankingGrid({
     [allCharacters, selectedProperty, factionId]
   );
 
+  const selector = (
+    <div className='mx-auto max-w-4xl px-4'>
+      <PropertySelector
+        currentProperty={selectedProperty}
+        factionId={factionId}
+        view={view}
+        tableColumns={tableColumns}
+        onPropertyChange={setSelectedProperty}
+      />
+    </div>
+  );
+
   const first = rankedCharacters[0];
   const last = rankedCharacters.at(-1);
   if (!first || !last) {
@@ -108,15 +120,7 @@ export default function CharacterRankingGrid({
       <div className='space-y-8'>
         <PageHeader title='角色属性排行榜' description='没有角色拥有此属性' className='mb-8' />
 
-        <div className='mx-auto max-w-4xl px-4'>
-          <PropertySelector
-            currentProperty={selectedProperty}
-            factionId={factionId}
-            view={view}
-            tableColumns={tableColumns}
-            onPropertyChange={setSelectedProperty}
-          />
-        </div>
+        {selector}
       </div>
     );
   }
@@ -147,16 +151,7 @@ export default function CharacterRankingGrid({
         className='mb-8'
       />
 
-      {/* Property Selector */}
-      <div className='mx-auto max-w-4xl px-4'>
-        <PropertySelector
-          currentProperty={selectedProperty}
-          factionId={factionId}
-          view={view}
-          tableColumns={tableColumns}
-          onPropertyChange={setSelectedProperty}
-        />
-      </div>
+      {selector}
 
       <FilterRow<'cards' | 'table'>
         label='显示方式:'
