@@ -1,7 +1,7 @@
 import { createElement, type ImgHTMLAttributes } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 
-import type { NavEntry } from '@/constants/navigation';
+import { NAV_ITEMS, type NavEntry } from '@/constants/navigation';
 
 import TabNavigation from './TabNavigation';
 
@@ -223,6 +223,28 @@ describe('TabNavigation', () => {
       width.mockRestore();
       menuWidth.mockRestore();
       rect.mockRestore();
+    }
+  });
+  it.each([
+    ['/win-rates/', '资料'],
+    ['/games/guess-character', '资料'],
+    ['/games/stat-showdown/cat/', '资料'],
+    ['/special-skills/advice/', '备战'],
+    ['/mechanics/traitCollection/', '资料'],
+  ])('keeps a single current section on %s', (pathname, section) => {
+    mockUsePathname.mockReturnValue(pathname);
+    mockUseNavigationTabs.mockReturnValue({
+      items: NAV_ITEMS,
+      isActive: (href) => pathname.startsWith(href),
+      pathname,
+    });
+    render(<TabNavigation />);
+    const current = screen.getByRole('button', { current: true });
+    expect(current).toHaveAccessibleName(section);
+    if (pathname === '/mechanics/traitCollection/') {
+      fireEvent.click(current);
+      expect(screen.getByRole('link', { name: '机制' })).toHaveClass('font-semibold');
+      expect(screen.getByRole('link', { name: '工具' })).not.toHaveClass('font-semibold');
     }
   });
 });

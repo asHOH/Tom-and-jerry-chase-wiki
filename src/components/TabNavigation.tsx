@@ -26,7 +26,7 @@ import { useNavigationProgress } from '@/hooks/useNavigationProgress';
 import { useNavigationTabs } from '@/hooks/useNavigationTabs';
 import { useNotificationCount } from '@/hooks/useNotificationCount';
 import { useUser } from '@/hooks/useUser';
-import { isNavGroup, NavEntry, NavItem } from '@/constants/navigation';
+import { isNavGroup, NavEntry, NavItem, TOOL_NAV_ITEMS } from '@/constants/navigation';
 import Button from '@/components/ui/Button';
 import { DarkModeToggleButton } from '@/components/ui/DarkModeToggleButton';
 import MotionButton from '@/components/ui/MotionButton';
@@ -291,7 +291,20 @@ export default function TabNavigation({ showDetailToggle = false }: TabNavigatio
     return () => document.removeEventListener('click', onDocClick);
   }, [mounted, openGroupId]);
 
-  const isTabActive = (tabPath: string) => isActive(tabPath);
+  // Only the top navigation inherits a section from the tools directory.
+  const isToolDestination = TOOL_NAV_ITEMS.some(({ href }) => {
+    const path = href.replace(/\/$/, '');
+    return pathname === path || pathname.startsWith(path + '/');
+  });
+  const highlightTools =
+    isToolDestination &&
+    !items.some((entry) =>
+      isNavGroup(entry)
+        ? entry.children.some((child) => isActive(child.href))
+        : isActive(entry.href)
+    );
+  const isTabActive = (tabPath: string) =>
+    isActive(tabPath) || (highlightTools && tabPath === '/tools');
 
   const isHomeActive = () => {
     return pathname === '/';
@@ -393,6 +406,7 @@ export default function TabNavigation({ showDetailToggle = false }: TabNavigatio
                       type='button'
                       aria-label={entry.label}
                       aria-expanded={isGroupOpen}
+                      aria-current={isGroupActive ? 'true' : undefined}
                       aria-haspopup='true'
                       className={cn(
                         getNavigationButtonClasses(false, isGroupActive || isGroupOpen, false),
