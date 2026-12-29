@@ -21,7 +21,7 @@ import { PlusIcon } from '@/components/icons/CommonIcons';
 
 import CharacterSection from '../sections/CharacterSection';
 import AdvancedCardGroupEditor from './AdvancedCardGroupEditor';
-import { KnowledgeCardGroupDisplay, type ViewMode } from './KnowledgeCardGroupDisplay';
+import { KnowledgeCardGroupDisplay } from './KnowledgeCardGroupDisplay';
 import KnowledgeCardGroupSetDisplay from './KnowledgeCardGroupSetDisplay';
 
 const cardGroupHasTreeStructure = (card: unknown): boolean => {
@@ -89,8 +89,7 @@ export default function KnowledgeCardSection({
     topIndex: number;
     innerIndex?: number;
   } | null>(null);
-  const [storedViewMode, setStoredViewMode] = useLocalPreference('knowledgeCardViewMode');
-  const viewMode: ViewMode = storedViewMode;
+  const [viewMode, setViewMode] = useLocalPreference('knowledgeCardViewMode');
   const hasTreeStructure = useMemo(() => {
     return knowledgeCardGroups.some((group) => {
       if (isKnowledgeCardGroupSet(group)) {
@@ -101,10 +100,10 @@ export default function KnowledgeCardSection({
   }, [knowledgeCardGroups]);
 
   useEffect(() => {
-    if (!hasTreeStructure && viewMode === 'hybrid' /* || viewMode === 'tree-folded' */) {
-      setStoredViewMode('tree');
+    if (!hasTreeStructure && viewMode === 'hybrid') {
+      setViewMode('tree');
     }
-  }, [hasTreeStructure, setStoredViewMode, viewMode]);
+  }, [hasTreeStructure, setViewMode, viewMode]);
 
   const imageBasePath = factionId === 'cat' ? '/images/catCards/' : '/images/mouseCards/';
 

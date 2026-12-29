@@ -4,12 +4,13 @@ import type { DeepReadonly } from '@/types/deep-readonly';
 import { cn } from '@/lib/design';
 import { useAppContext } from '@/context/AppContext';
 import type { KnowledgeCardGroupSet } from '@/data/types';
+import type { KnowledgeCardViewMode } from '@/features/settings/localPreferences';
 import Button from '@/components/ui/Button';
 import { editable } from '@/components/ui/editable';
 import IconButton, { getIconButtonIconClassName } from '@/components/ui/IconButton';
 import { PlusIcon, TrashIcon } from '@/components/icons/CommonIcons';
 
-import { KnowledgeCardGroupDisplay, type ViewMode } from './KnowledgeCardGroupDisplay';
+import { KnowledgeCardGroupDisplay } from './KnowledgeCardGroupDisplay';
 
 const e = editable('characters');
 
@@ -18,7 +19,7 @@ type KnowledgeCardGroupSetDisplayProps = {
   topIndex: number;
   isEditMode: boolean;
   characterId: string;
-  viewMode: ViewMode;
+  viewMode: KnowledgeCardViewMode;
   handleSelectCard: (cardName: string, characterId: string) => void;
   handleEditClick: (topIndex: number, innerIndex?: number) => void;
   onRemoveInnerGroup: (topIndex: number, innerIndex: number) => void;
