@@ -1,5 +1,6 @@
 import { getPublishedGameDataSnapshot } from '@/lib/gameData/published/publishedSnapshot';
 import { MECHANICS_NAV_ITEMS } from '@/features/mechanics/sections';
+import { USAGES_NAV_ITEMS } from '@/features/usages/sections';
 
 import sitemap from './sitemap';
 
@@ -21,10 +22,6 @@ jest.mock('@/features/items/data/itemGroups', () => ({
     泰菲类角色: {},
     '投掷道具-广义': {},
   },
-}));
-
-jest.mock('@/features/usages/sections', () => ({
-  usagesSectionsList: [],
 }));
 
 const getPublishedGameDataSnapshotMock = jest.mocked(getPublishedGameDataSnapshot);
@@ -57,11 +54,14 @@ describe('game data sitemap', () => {
     expect(result.every((entry) => entry.lastModified === undefined)).toBe(true);
   });
 
-  it('includes the mechanics guide and every navigable section', async () => {
+  it.each([
+    { root: '/mechanics/', items: MECHANICS_NAV_ITEMS },
+    { root: '/usages/', items: USAGES_NAV_ITEMS },
+  ])('includes $root and every navigable section', async ({ root, items }) => {
     const paths = (await sitemap()).map(({ url }) => new URL(url).pathname);
-    expect(paths.filter((path) => path.startsWith('/mechanics/'))).toEqual([
-      '/mechanics/',
-      ...MECHANICS_NAV_ITEMS.map(({ href }) => `${href}/`),
+    expect(paths.filter((path) => path.startsWith(root))).toEqual([
+      root,
+      ...items.map(({ href }) => `${href}/`),
     ]);
   });
 

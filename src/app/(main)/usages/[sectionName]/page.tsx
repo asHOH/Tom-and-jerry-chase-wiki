@@ -3,54 +3,37 @@ import { notFound } from 'next/navigation';
 
 import { generateArticleMetadata } from '@/lib/metadataUtils';
 import { SITE_URL } from '@/constants/seo';
-import { NAV_ITEM_CONFIGS, usagesSectionsList, type SectionName } from '@/features/usages/sections';
+import { USAGES_NAV_ITEMS, usagesSectionsList } from '@/features/usages/sections';
 import UsagesSection from '@/features/usages/usagesSection';
 
 const DESCRIPTION = '本网站的使用指南';
 
-// Generate static params for all usages sections
-export function generateStaticParams() {
-  return usagesSectionsList.map((sectionName) => ({
-    sectionName,
-  }));
+type PageProps = { params: Promise<{ sectionName: string }> };
+
+function findSection(sectionName: string) {
+  const id = decodeURIComponent(sectionName);
+  return USAGES_NAV_ITEMS.find((section) => section.id === id);
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ sectionName: string }>;
-}): Promise<Metadata> {
-  const sectionName = decodeURIComponent((await params).sectionName);
-  const isEffectiveSection = usagesSectionsList.includes(sectionName as SectionName);
-  if (!isEffectiveSection) {
-    return {};
-  }
+export function generateStaticParams() {
+  return usagesSectionsList.map((sectionName) => ({ sectionName }));
+}
 
-  // 从 NAV_ITEM_CONFIGS 中查找对应的中文名称
-  const sectionConfig = NAV_ITEM_CONFIGS.find((config) => config.id === sectionName);
-  const sectionChineseName = sectionConfig?.label || '使用指南';
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const section = findSection((await params).sectionName);
+  if (!section) return {};
 
   return generateArticleMetadata({
-    title: sectionChineseName,
+    title: section.label,
     description: DESCRIPTION,
-    keywords: [sectionChineseName],
-    canonicalUrl: `${SITE_URL}/usages/${encodeURIComponent(sectionName)}`,
+    keywords: [section.label],
+    canonicalUrl: `${SITE_URL}${section.href}`,
   });
 }
 
-export default async function UsagesDetailPage({
-  params,
-}: {
-  params: Promise<{ sectionName: string }>;
-}) {
-  const sectionName = decodeURIComponent((await params).sectionName);
-  const isEffectiveSection = usagesSectionsList.includes(sectionName as SectionName);
-  if (!isEffectiveSection) {
-    notFound();
-  }
+export default async function UsagesDetailPage({ params }: PageProps) {
+  const section = findSection((await params).sectionName);
+  if (!section) notFound();
 
-  // 将 sectionName 转换为 SectionName 类型
-  const typedSectionName = sectionName as SectionName;
-
-  return <UsagesSection sectionName={typedSectionName} description={DESCRIPTION} />;
+  return <UsagesSection sectionName={section.id} description={DESCRIPTION} />;
 }
