@@ -71,7 +71,7 @@ export default function ItemClient({ description, model }: CatalogProps<'items'>
           />
 
           <FilterRow
-            label='阵营筛选:'
+            label='阵营筛选（多选）:'
             {...factions.rowProps}
             activeTone={(f) => (f === 'none' ? 'strongNeutral' : 'default')}
             getOptionLabel={(f) =>

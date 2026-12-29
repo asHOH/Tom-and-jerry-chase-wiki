@@ -107,7 +107,6 @@ export default function BuffClient({ description, model }: CatalogProps<'buffs'>
       }}
       filters={
         <FilterRow<'状态' | '类状态' | '瞬时效果' | '持续效果' | '底层效果' | '属性'>
-          multiple
           label='类型:'
           options={TYPE_OPTIONS}
           isActive={(f) => selectedTypes.includes(f)}

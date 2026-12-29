@@ -17,7 +17,6 @@ type FilterOptionColors = Pick<
 
 export type FilterRowProps<T extends string | number> = {
   label: string;
-  multiple?: boolean;
   options: readonly T[] | T[];
   isActive: (opt: T) => boolean;
   onToggle: (opt: T) => void;
@@ -40,7 +39,6 @@ export type FilterRowProps<T extends string | number> = {
 export default function FilterRow<T extends string | number>(props: FilterRowProps<T>) {
   const {
     label,
-    multiple = false,
     options,
     isActive,
     onToggle,
@@ -59,18 +57,9 @@ export default function FilterRow<T extends string | number>(props: FilterRowPro
     <div
       className={cn('mt-1 flex items-center justify-center gap-2 md:mt-4', className)}
       role='group'
-      aria-labelledby={multiple ? `${labelId} ${labelId}-multiple` : labelId}
+      aria-labelledby={labelId}
     >
-      {multiple ? (
-        <span className='flex shrink-0 flex-col items-center'>
-          <FilterLabel id={labelId} full={label} className='leading-5' />
-          <span id={`${labelId}-multiple`} className='text-muted-foreground text-xs'>
-            多选
-          </span>
-        </span>
-      ) : (
-        <FilterLabel id={labelId} full={label} />
-      )}
+      <FilterLabel id={labelId} full={label} />
       <div className='flex'>
         <div
           className={cn('flex flex-wrap gap-1 md:gap-2', innerClassName)}

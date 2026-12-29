@@ -235,7 +235,6 @@ export default function WinRatesClient({ description, characterLookup }: WinRate
 
           {availableRanks.length > 0 && (
             <FilterRow<string>
-              multiple
               label='段位筛选:'
               options={availableRanks}
               isActive={(opt) => selectedRanks.has(opt)}
@@ -256,7 +255,6 @@ export default function WinRatesClient({ description, characterLookup }: WinRate
           )}
 
           <FilterRow<ColumnKey>
-            multiple
             label='显示列:'
             options={toggleableColumns.map((column) => column.key)}
             isActive={isColVisible}
