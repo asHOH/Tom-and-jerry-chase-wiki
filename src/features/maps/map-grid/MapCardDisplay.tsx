@@ -15,7 +15,7 @@ export default function MapCardDisplay({
       imageAlt=''
       href={`/maps/${encodeURIComponent(map.name)}`}
       ariaLabel={`查看${map.name}地图详情`}
-      truncateTitle
+      twoLineTitle
       tagsAriaLabel='地图属性'
       tags={
         <>

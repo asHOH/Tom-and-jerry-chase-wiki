@@ -247,13 +247,38 @@ it.each([
   expect(within(link).queryByRole('img')).not.toBeInTheDocument();
 });
 
-it('signals shortened mode titles while retaining the complete destination name', () => {
-  const name = '奔跑吧老鼠团体赛';
-  render(<ModeGrid model={catalogModel('modes', { [name]: { ...mode, name } })} />);
-  const link = screen.getByRole('link', { name: '查看奔跑吧老鼠团体赛模式详情' });
-  expect(within(link).getByRole('heading', { name })).toHaveClass('truncate');
-  expect(within(link).getByTitle(name)).toBeInTheDocument();
-});
+it.each([false, true])(
+  'keeps two-line titles in the original mode and map heading slot (mobile: %s)',
+  (mobile) => {
+    jest.mocked(useMobile).mockReturnValue(mobile);
+    const modeName = '奔跑吧老鼠团体赛';
+    const mapName = '经典之家-疯狂奶酪赛';
+    try {
+      render(
+        <>
+          <ModeGrid model={catalogModel('modes', { [modeName]: { ...mode, name: modeName } })} />
+          <MapGrid model={catalogModel('maps', { [mapName]: { ...map, name: mapName } })} />
+        </>
+      );
+      for (const [name, kind] of [
+        [modeName, '模式'],
+        [mapName, '地图'],
+      ] as const) {
+        const link = screen.getByRole('link', { name: `查看${name}${kind}详情` });
+        const heading = within(link).getByRole('heading', { name });
+        expect(heading.textContent).toBe(name);
+        expect(heading).toHaveAttribute('title', name);
+        expect(heading).toHaveClass('h-6', 'flex', 'items-end');
+        expect(heading.firstElementChild).toHaveClass(
+          'line-clamp-2',
+          mobile ? 'leading-4.5' : 'leading-5'
+        );
+      }
+    } finally {
+      jest.mocked(useMobile).mockReturnValue(false);
+    }
+  }
+);
 
 it('keeps fixture labels and clipping for single and multiple types', () => {
   render(
