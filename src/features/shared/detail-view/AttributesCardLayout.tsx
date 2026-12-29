@@ -9,6 +9,8 @@ import EntityCardFrame from '@/components/ui/EntityCardFrame';
 import GameImage from '@/components/ui/GameImage';
 import PageTitle from '@/components/ui/PageTitle';
 
+import MobileDetailHeading from './MobileDetailHeading';
+
 interface AttributesCardLayoutProps {
   imageUrl: string;
   alt: string;
@@ -57,12 +59,8 @@ export default function AttributesCardLayout({
                   height: '6rem',
                 }}
               />
-              <div>
-                <PageTitle className='py-0 pt-2 text-2xl md:text-2xl'>{title} </PageTitle>
-                <DiscussEditButtons compact isEditMode={isEditMode} className='mt-1' />
-                {subtitle && (
-                  <p className='text-muted-foreground text-lg font-normal'>{subtitle}</p>
-                )}
+              <div className='min-w-0 pt-2 pr-4'>
+                <MobileDetailHeading title={title} subtitle={subtitle} isEditMode={isEditMode} />
                 {aliasList.length > 0 && (
                   <p className='text-muted-foreground text-xs'>
                     {aliasLabel}: {aliasList.join('、')}
