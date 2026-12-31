@@ -85,6 +85,11 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: '/mechanics/hp/',
+        destination: '/mechanics/role/',
+        permanent: true,
+      },
+      {
         source: '/special-skills/:factionId/:skillId/discussion/',
         destination: '/discuss/special-skills/:factionId/:skillId/',
         permanent: true,
